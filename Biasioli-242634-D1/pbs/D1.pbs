@@ -16,8 +16,8 @@ cd ../src/Serial_code
 make
 
 #compile parallel code
-cd ../Parallel_code
-make
+#cd ../Parallel_code
+#make
 
 # return to pbs dir
 cd ../../pbs
