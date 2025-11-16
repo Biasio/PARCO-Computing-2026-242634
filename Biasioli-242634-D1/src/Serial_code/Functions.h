@@ -1,6 +1,8 @@
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
 
+#define _POSIX_C_SOURCE 200809L		// required for clock_gettime, struct timespec
+#define _GNU_SOURCE					// required for random()
 
 // PREPROCESSOR COSTANTs
 
@@ -13,16 +15,12 @@
 #define RANDOM_FUNCTION_MAX 2147483647
 
 // INCLUDED LIBRARIEs
-#define _POSIX_C_SOURCE 200809L		// required for clock_gettime, struct timespec
-#define _GNU_SOURCE					// required for random()
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <inttypes.h>
 #include <stdint.h>
-#include <time.h>
-#include <stdio.h>
-#include <stdlib.h>
+
 #include "mmio.h"
 
 
