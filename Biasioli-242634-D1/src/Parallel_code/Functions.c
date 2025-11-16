@@ -3,14 +3,16 @@
 void IsPointerNull (void* ptr) {
 	if(ptr==NULL)					 
 	{
+		#if LOGGING
 		printf("Error! pointer is NULL.\n");
+		#endif
 		exit(1);
 	}
 }
 
 
 VECTOR* init_VEC (const int rows){
-	VECTOR* ptr = malloc(sizeof(VECTOR*));
+	VECTOR* ptr = malloc(sizeof(VECTOR));
 	
 	ptr->length=rows;
 	ptr->val=(double*)malloc(rows*(sizeof(double)));
@@ -19,8 +21,8 @@ VECTOR* init_VEC (const int rows){
 	return ptr;
 }
 
-VECTOR* init_rand_VEC(const int rows){
-	VECTOR* ptr=NULL;
+VECTOR* init_rand_VEC(const int rows, const char* vec_pattern){
+	VECTOR* ptr;
 
 	ptr = init_VEC(rows);
 
@@ -29,18 +31,24 @@ VECTOR* init_rand_VEC(const int rows){
 	#endif
 
 	for (int i=0; i<rows; ++i){
-			#if !VEC_PATTERN
+			if(*vec_pattern=='0'){
+
 				ptr->val[i] =( (double)random() / (double)RANDOM_FUNCTION_MAX ) * ((double) (RAND_max - RAND_min)) + (double) RAND_min;
-			#endif
 
-			#if VEC_PATTERN
+			} else if(*vec_pattern=='1'){
+
 				ptr->val[i] =(double) 1;
-			#endif
 
-			#if VEC_PATTERN==2
+			} else if(*vec_pattern=='2'){
+
 				ptr->val[i] = (double) 0;
-			#endif
-
+				
+			} else {
+				#if LOGGING
+					printf("\nERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");
+				#endif
+				exit(1);
+			}
 			
 			#if LOGGING
 			printf(SPACING_FLOAT, ptr->val[i]);
@@ -107,9 +115,9 @@ void print_CSR_matrix(CSR_MATRIX* ptr){
 
 CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int col_length){
 
-	CSR_MATRIX* ptr=NULL;
+	CSR_MATRIX* ptr;
 	
-	ptr=(CSR_MATRIX*) malloc(sizeof(CSR_MATRIX));
+	ptr = malloc(sizeof(CSR_MATRIX));
 	IsPointerNull(ptr);
 
 	//allocate indptr array
@@ -190,9 +198,10 @@ int cmp_coo_entries(const void *a, const void *b)
 	if (A->col < B->col) return -1;
 	if (A->col > B->col) return  1;
 
+	#if LOGGING
 	printf("ERROR in SORTING read elements: duplicate element found for [%d][%d]\n", A->row, A->col);
+	#endif
 	exit(1);
-	//return 0; // A and B are at the same element
 }
 
 
@@ -204,23 +213,28 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	MM_typecode matcode;
 	
 	if ( mm_read_mtx_crd(file_path, rows, cols, nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
+		#if LOGGING
 		fprintf(stderr, "\nError: Could not read the matrix file %s\n", file_path);
+		#endif
 		exit(1);
 	}
 	#if LOGGING
 		printf("\n Read matrix with size:%dx%d  and  nnz:%d\n", *rows, *cols, *nnz);
-	#endif
-	// CHECK FOR COMPLEX ELEMENTS
 
-	printf("\nBANNER for %s\n[%s]\n", file_path, mm_typecode_to_str(matcode));
+		printf("\nBANNER for %s\n[%s]\n", file_path, mm_typecode_to_str(matcode));
+	#endif
+
+	// CHECKS for complex elements (not supported)
 	if (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
 			mm_is_sparse(matcode) )
 	{
+		#if LOGGING
 		printf("Sorry, this application does not support ");
 		printf("Market Market type: [%s]\n", mm_typecode_to_str(matcode));
+		#endif
 		free(rows_array);
 		free(cols_array);
-		if(val_array!=NULL) free(val_array);
+		free(val_array);
 		exit(1);
 	}
 		
@@ -237,7 +251,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	}
 	free(rows_array);
 	free(cols_array);
-	free(val_array);
+	if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor 
 	
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_entries);
@@ -268,12 +282,12 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 }
 
 
-uint64_t time_nano(){
+uint64_t* time_nano(){
 	struct timespec time_struct;
-	uint64_t time_now;
+	uint64_t* time_now = malloc(sizeof(uint64_t));
 
 	clock_gettime(CLOCK_MONOTONIC, &time_struct);
-	time_now = (uint64_t) (time_struct.tv_sec * (1000000000ULL) + time_struct.tv_nsec);
+	*time_now = (uint64_t) (time_struct.tv_sec * (1000000000ULL) + time_struct.tv_nsec);
 	
 	return time_now;
 }

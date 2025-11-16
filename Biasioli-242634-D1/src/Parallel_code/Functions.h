@@ -8,10 +8,6 @@
 #define SPACING "%6d "  //Define the spacing (%*d) of printf for int elements 
 #define SPACING_FLOAT "%10.7f " //Define the spacing (%*f) of printf for floats elements 
 
-//Defines the randomness pattern for the init_rand_VEC function
-// 0=random for the full range of RAND_MIN and RAND_MAX. 1=All ones. 2=All zeroes
-#define VEC_PATTERN 0
-
 #define RAND_min 0  //min random range value
 #define RAND_max 100  //max random range value
 #define RANDOM_FUNCTION_MAX 2147483647
@@ -53,7 +49,7 @@ void IsPointerNull(void* ptr);									// check's if the pointer passed is a NUL
 
 VECTOR* init_VEC (const int rows);
 
-VECTOR* init_rand_VEC(const int rows);
+VECTOR* init_rand_VEC(const int rows, const char* vec_pattern);
 
 void print_VEC(VECTOR* ptr);
 
@@ -74,6 +70,6 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nzz);
 
 // MEASUREMENTS FUNCTIONS
 
-uint64_t time_nano();
+uint64_t* time_nano();
 
 #endif
