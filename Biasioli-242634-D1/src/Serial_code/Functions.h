@@ -13,8 +13,8 @@
 #define RANDOM_FUNCTION_MAX 2147483647
 
 // INCLUDED LIBRARIEs
-#define _POSIX_C_SOURCE 200809L   // required for clock_gettime, struct timespec
-#define _GNU_SOURCE               // required for random()
+#define _POSIX_C_SOURCE 200809L		// required for clock_gettime, struct timespec
+#define _GNU_SOURCE					// required for random()
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
