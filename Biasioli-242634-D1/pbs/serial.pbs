@@ -1,0 +1,13 @@
+//Remember to clean csv before running the programs
+
+
+
+
+
+
+for
+
+
+if [ -z rm ../Data/data.csv ] then;
+	
+fi
