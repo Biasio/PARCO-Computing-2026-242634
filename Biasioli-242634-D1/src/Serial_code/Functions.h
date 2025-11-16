@@ -11,7 +11,7 @@
 
 #define RAND_min 0  //min random range value
 #define RAND_max 100  //max random range value
-#define RANDOM_FUNCTION_MAX 2147483647
+
 
 // INCLUDED LIBRARIEs
 #include <time.h>
