@@ -11,9 +11,9 @@ int main(int argc, char *argv[]) {
     
 	uint64_t *t0, *t1;
 
-	if (argc < 4) {
+	if (argc != 3) {
 		#if LOGGING
-		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <path-to-csv-file> <rand-vec-pattern>\n \nNOTE:There are some mtx in the ../../MATRICES/ path, while for csv there's the ../../Data/ path\n\n rand-vec-pattern is one of: 0=random for the full range of RAND_MIN and RAND_MAX. 1=All ones. 2=All zeroes", argv[0]);
+		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <rand-vec-pattern>\n \nNOTE:There are some mtx in the ../../MATRICES/ path, while for csv there's the ../../Data/ path\n\n rand-vec-pattern is one of: 0=random for the full range of RAND_MIN and RAND_MAX. 1=All ones. 2=All zeroes", argv[0]);
 		#endif
 		return EXIT_FAILURE;
 	}
@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
 	CSR_MATRIX_A = read_matrix_MTX(argv[1], &ROWS_DIM, &COLS_DIM, &NNZ);
 
 	//INIT CSR MATRIX B
-	VEC_B = init_rand_VEC(ROWS_DIM, argv[3]);
+	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
 	
 	t0 = time_nano();
 
