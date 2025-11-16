@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-O2 -Wall -Wextra -march=native -lrt
+CFLAGS=-O2 -Wall -Wextra -march=native -std=c99
 LDFLAGS=-lrt
 SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
