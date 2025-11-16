@@ -1,3 +1,6 @@
+#define _POSIX_C_SOURCE 200809L		// required for clock_gettime, struct timespec
+#define _GNU_SOURCE					// required for random()
+
 #include "Functions.h"
 
 
