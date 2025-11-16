@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 199309L
 #include "Functions.h"
 
 void IsPointerNull (void* ptr) {
@@ -33,7 +34,7 @@ VECTOR* init_rand_VEC(const int rows, const char* vec_pattern){
 	for (int i=0; i<rows; ++i){
 			if(*vec_pattern=='0'){
 
-				ptr->val[i] =( (double)random() / (double)RANDOM_FUNCTION_MAX ) * ((double) (RAND_max - RAND_min)) + (double) RAND_min;
+				ptr->val[i] =( (double)rand() / (double)RAND_MAX ) * (RAND_max - RAND_min) + RAND_min;
 
 			} else if(*vec_pattern=='1'){
 

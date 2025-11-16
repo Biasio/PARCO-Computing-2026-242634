@@ -2,6 +2,7 @@
 #define FUNCTIONS_H
 
 
+
 // PREPROCESSOR COSTANTs
 
 #define LOGGING 0 //ON=1 OFF=0
@@ -10,15 +11,17 @@
 
 #define RAND_min 0  //min random range value
 #define RAND_max 100  //max random range value
-#define RANDOM_FUNCTION_MAX 2147483647
+
 
 // INCLUDED LIBRARIEs
+#include <time.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <inttypes.h>
 #include <stdint.h>
-#include <time.h>
-#include <stdio.h>
-#include <stdlib.h>
+
 #include "mmio.h"
+
 
 // CUSTOM DATA STRUCTUREs
 
