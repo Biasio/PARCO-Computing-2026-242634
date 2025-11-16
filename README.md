@@ -7,6 +7,6 @@ In each you can find a README.md file explaining the content and reproducibility
 
 # Author
 
-Developed by Alessandro Biasioli  2025
+Developed by Alessandro Biasioli
 
 MMIO.c and MMIO.h library files and MATRIX taken from https://math.nist.gov/MatrixMarket/mmio-c.html 
