@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
 	
 	#if !LOGGING
 	//print csv style output
-	printf("%s, %" PRIu64 "\n", argv[1], *t0);
+	printf("%s,%s,%" PRIu64 "\n", argv[2], argv[1], *t0);
 
 	#endif
 	

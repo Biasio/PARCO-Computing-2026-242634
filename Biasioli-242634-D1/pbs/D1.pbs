@@ -1,0 +1,86 @@
+#!/bin/bash
+#PBS -N D1_benchmark
+#PBS -o ./D1_benchmark.log
+#PBS -e ./D1_benchmark.err
+#PBS -q short_cpuQ
+#PBS -l walltime=0:20:00
+#PBS -l select=1:ncpus=8:mem=3gb
+#PBS -d /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/pbs
+
+module load gcc91
+gcc() { gcc-9.1.0 "$@"; }
+
+cd $PBS_O_WORKDIR
+
+#compile serial code
+cd ../src/Serial_code
+make
+
+#compile parallel code
+cd ../Parallel_code
+make
+
+# return to pbs dir
+cd ../../pbs
+
+NTHREADS=0
+SCHEDULER=1
+RAM=0
+# NUM of times to run the program for cache warming
+WARM_ROUNDS=3
+# NUM of times the program is executed for matrix type and for vec rand pattern, first for serial and then for parallel
+ROUNDS=15
+#vec-pattern is one of: 
+#0=random for the full range of RAND_MIN and RAND_MAX. 
+#1=All ones
+#2=All zeroes
+VEC_PATTERN=0
+
+SERIAL_DATA_PATH="../Data/data_serial.csv"
+PARALLEL_DATA_PATH="../Data/data_parallel_N_$NTHREADS_$SCHEDULER.csv"
+
+#write the hardware config
+echo -e	"RAM $RAM,Warm rounds $WARM_ROUNDS,Rounds $ROUNDS" > $SERIAL_DATA_PATH
+#echo -e "Vec_rand_pattern,Matrix,Exec time [ns]" > $PARALLEL_DATA_PATH
+
+#write the intestation
+echo -e ",," >> $SERIAL_DATA_PATH
+echo -e "Vec_rand_pattern,Matrix,Exec time [ns]" >> $SERIAL_DATA_PATH
+
+#echo -e ",," >> $PARALLEL_DATA_PATH
+#echo -e "Vec_rand_pattern,Matrix,Exec time [ns]" >> $PARALLEL_DATA_PATH
+
+
+## FUNCTION DECLARATION ##
+
+#first param is the matrix file, the second is the vec_rand_pattern, 
+#and the third is the CSV for writing
+serial_call() {
+	../src/Serial_code/main_serial "$1" "$2" >> "$3"
+}
+
+parallel_call() {
+	../src/Parallel_code/main_parallel "$1" "$2" >> "$3"
+}
+
+## END OF FUNCTION DECLARATION ##
+
+
+
+#cycle through each mtx file and execute 30 rounds
+for matrix in ../MATRICES/*.mtx; do
+	# 3 ROUNDS TO "WARM" THE CACHE
+	for ((j=0; j< $WARM_ROUNDS; j++)); do
+		serial_call "$matrix" 2 "/dev/null"
+	done
+	#MEASURED ROUNDS
+	for ((i=0; i<3; i++)); do
+		VEC_PATTERN=$i
+		for ((k=0; k< $ROUNDS; k++)); do
+			serial_call "$matrix" "$VEC_PATTERN" "$SERIAL_DATA_PATH"
+		done
+	done
+done
+
+echo -e "\nDONE\n"
+exit 0

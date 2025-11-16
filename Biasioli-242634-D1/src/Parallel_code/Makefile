@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-O2 -Wall -Wextra -march=native -fopenmp
+CFLAGS=-O2 -Wall -Wextra -march=native -fopenmp -std=c99
 SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main_parallel

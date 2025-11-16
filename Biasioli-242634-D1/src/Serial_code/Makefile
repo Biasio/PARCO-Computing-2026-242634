@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-O2 -Wall -Wextra -march=native
+CFLAGS=-O2 -Wall -Wextra -march=native -std=c99
 SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main_serial
