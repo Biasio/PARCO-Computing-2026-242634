@@ -3,5 +3,5 @@
 *.log
 *.aux
 *.synctex.gz
-src/main
+src/main_*
 .~lock.*#
