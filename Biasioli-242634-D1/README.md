@@ -5,10 +5,8 @@ The "matrix.txt" is where the matrix is read from, it should contain each elemen
 It can be randomly generated with a good sparsity degree precision (see RANDOMIZE_FILE and SPARSITY definitions in Functions.h). Otherwise if RANDOMIZE is set to 0 the file is only read.
 
 ## Folder ordering
-All source code is inside the "src" folder.
-
-Latex source and generated pdf is inside the "Latex" folder.
-
-# Author
-
-Developed by Alessandro Biasioli © 2025
+In each you can find
+- "Data" folder: contains the data obtained for the different tests used for the analysis.
+- "Latex" folder: contains the source .tex files and the generated .pdf.
+- "pbs" folder: contains the pbs used to submit the various test to the HPC, useful for	reproducibility
+- "src" folder: contains all code and library necessary for compilation.
