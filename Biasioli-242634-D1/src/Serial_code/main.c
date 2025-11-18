@@ -1,4 +1,7 @@
-#define _POSIX_C_SOURCE 199309L
+//#define _POSIX_C_SOURCE 199309L
+
+#define ROUNDS=15 //number of rounds per execution of program
+
 #include "Functions.h"
 
 
@@ -13,9 +16,8 @@ int main(int argc, char *argv[]) {
 	uint64_t *t0, *t1;
 
 	if (argc != 3) {
-		#if LOGGING
-		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <rand-vec-pattern>\n \nNOTE:There are some mtx in the ../../MATRICES/ path, while for csv there's the ../../Data/ path\n\n rand-vec-pattern is one of: 0=random for the full range of RAND_MIN and RAND_MAX. 1=All ones. 2=All zeroes", argv[0]);
-		#endif
+		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <rand-vec-pattern>\n", argv[0]);
+		fprintf(stderr, "\nrand-vec-pattern is one of:\n0=random for the full range of RAND_MIN and RAND_MAX.\n1=All ones.\n2=All zeroes\n");
 		return EXIT_FAILURE;
 	}
 
@@ -26,21 +28,35 @@ int main(int argc, char *argv[]) {
 
 	//INIT CSR MATRIX B
 	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
-	
-	t0 = time_nano();
 
-		RESULT_VEC = CSR_matrix_and_VEC_mult(CSR_MATRIX_A,VEC_B);
-		
-	t1 = time_nano();
-
-	*t0 = *t1 - *t0;
-	
 	#if !LOGGING
-	//print csv style output
-	printf("%s,%s,%" PRIu64 "\n", argv[2], argv[1], *t0);
-
+		printf(",,,,\n"); //void line in CSV
+		printf(",MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,\n"); //print csv "header"
+		printf(",%s,%s,\n", argv[1], argv[2]);
+		printf("Rows number,Cols number,Non-Zero elements,\n");
+		printf("%d,%d,%d,\n",ROWS_DIM,COLS_DIM,NNZ);
+		printf(",,,,\n"); //void line in CSV
+		printf(",,,,\n"); //void line in CSV
+		printf(",Test round,Execution time [ns],\n");
 	#endif
+
+	//cache warm up round
+	RESULT_VEC = CSR_matrix_and_VEC_mult(CSR_MATRIX_A,VEC_B);
 	
+	for(int i=0; i<ROUNDS; ++i){
+		t0 = time_nano();
+
+			RESULT_VEC = CSR_matrix_and_VEC_mult(CSR_MATRIX_A,VEC_B);
+			
+		t1 = time_nano();
+
+		*t0 = *t1 - *t0;
+		
+		#if !LOGGING
+		//print csv style output
+		printf(",%d,%" PRIu64 ",\n", i, *t0);
+		#endif
+	}
 	//CLEAN ON EXIT
 	#if LOGGING
 	printf("\n\nCleaning memory....");

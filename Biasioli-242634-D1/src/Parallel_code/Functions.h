@@ -45,10 +45,19 @@ typedef struct {
 	double* val;
 } VECTOR;
 
+typedef enum{
+	 none=0,
+	 sch1=1,
+	 sch2=2
+} SCHEDULER;
 
 // FUNCTIONs PROTOTYPEs
 
 void IsPointerNull(void* ptr);									// check's if the pointer passed is a NULL pointer, in that
+
+const char* Enum_to_String(enum SCHEDULER sched_enum);
+
+enum SCHEDULER String_to_Enum(const char* string) ;
 
 VECTOR* init_VEC (const int rows);
 

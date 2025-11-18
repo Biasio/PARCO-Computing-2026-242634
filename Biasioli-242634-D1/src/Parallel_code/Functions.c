@@ -11,6 +11,27 @@ void IsPointerNull (void* ptr) {
 	}
 }
 
+const char* Enum_to_String(enum SCHEDULER sched_enum) {
+    switch (sched_enum) {
+        case none: return "none";
+        case GREEN: return "";
+        case BLUE: return "BLUE";
+        default: return "unknown";
+    }
+}
+
+enum SCHEDULER String_to_Enum(const char* string) {
+    if (strcmp(string, "none") == 0) {
+        return none;
+    } else if (strcmp(colorStr, "GREEN") == 0) {
+        return GREEN;
+    } else if (strcmp(colorStr, "BLUE") == 0) {
+        return BLUE;
+    } else {
+        fprintf(stderr, "Error: Invalid color. Use RED, GREEN, or BLUE.\n");
+        exit(EXIT_FAILURE);
+    }
+}
 
 VECTOR* init_VEC (const int rows){
 	VECTOR* ptr = malloc(sizeof(VECTOR));
