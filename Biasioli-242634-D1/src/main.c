@@ -60,7 +60,7 @@ int main(int argc, char *argv[]) {
 
 #if CSV_MODE	
 		double t1 = omp_get_wtime();
-		TIMES_array[j] = (t1 - t0) / 1000000;
+		TIMES_array[j] = (t1 - t0) * 1000.0;
 		total_time_serial += TIMES_array[j];
 #endif
 	}
@@ -140,8 +140,8 @@ int main(int argc, char *argv[]) {
 #if CSV_MODE					
 				double t1 = omp_get_wtime();
 
-				TIMES_array[k] = (t1 - t0) / 1000000;
-				total_time_parallel += TIMES_array[k];
+				TIMES_array[i] = (t1 - t0) * 1000.0;
+				total_time_parallel += TIMES_array[i];
 #endif
 			}
 #if CSV_MODE
