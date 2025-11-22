@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
 	VECTOR *VEC_B, *RESULT_VEC;
 
 	if (argc != 4) {
-		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <rand-vec-pattern> <max-num-of-threads>\n", argv[0]);
+		fprintf(stderr, "\nUsage: %s <path-to-mtx-file> <rand-vec-pattern> <max-num-of-threads>\n <perf_run>", argv[0]);
 		fprintf(stderr, "\nrand-vec-pattern is one of:\n0=random for the full range of RAND_MIN and RAND_MAX.\n1=All ones.\n2=All zeroes\n");
 		return EXIT_FAILURE;
 	}
@@ -26,7 +26,10 @@ int main(int argc, char *argv[]) {
 	//INIT CSR MATRIX B
 	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
 
+#ifdef SERIAL_MODE
+	
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
+#ifdef CSV_MODE
 	
 		FILE *FILE_SERIAL = fopen("../Data/data_serial.csv", "a");
 			if (FILE_SERIAL == NULL) {
@@ -41,7 +44,7 @@ int main(int argc, char *argv[]) {
 		fprintf(FILE_SERIAL, "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
 		fprintf(FILE_SERIAL, "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
 		fprintf(FILE_SERIAL, ",,,,\n"); //void line in CSV
-
+#endif
 
 	double total_time_serial = 0.0;
 	double TIMES_array[ROUNDS];
@@ -50,33 +53,36 @@ int main(int argc, char *argv[]) {
 
 		//cache warm up round
 		RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
-		
+#ifdef CSV_MODE
 		double t0 = omp_get_wtime();
-
+#endif
 			RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
-			
+
+#ifdef CSV_MODE	
 		double t1 = omp_get_wtime();
 		TIMES_array[j] = (t1 - t0) / 1000000;
 		total_time_serial += TIMES_array[j];
+#endif
 	}
-	
+#ifdef CSV_MODE
 	double avg_time_serial = total_time_serial / ROUNDS;
 	double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
 
 	//print csv style output
 	fprintf(FILE_SERIAL, ",Total wall time SERIAL [ms],%lf,,\n", total_time_serial);
 	fprintf(FILE_SERIAL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_serial, percentile_val);
-
 	
 	fclose(FILE_SERIAL);
+#endif
 ///////////////////////// END_SERIAL_PROG /////////////////////////////////
+#endif
 
-
-
+#ifdef PARALLEL_MODE	
 ///////////////////////// PARALLEL_PROG ///////////////////////////////////
 
 	int thread_count_max = strtol(argv[3], NULL, 10); // long int strtol(const char *str, char **endptr, int base)
-	
+
+#ifdef CSV_MODE
 		FILE *FILE_PARALLEL = fopen("../Data/data_parallel.csv", "a");
 			if (FILE_PARALLEL == NULL) {
 				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
@@ -90,10 +96,11 @@ int main(int argc, char *argv[]) {
 		fprintf(FILE_PARALLEL, "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
 		fprintf(FILE_PARALLEL, "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
 		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
-	
+#endif
 	
 	for(int c=0; c<4; ++c){  // cycle through schedulers
 
+#ifdef CSV_MODE
 		switch (c){
 			case 0:
 				omp_set_schedule(omp_sched_static,1);
@@ -112,7 +119,8 @@ int main(int argc, char *argv[]) {
 				fprintf(FILE_PARALLEL, ",SCHEDULER:, auto,,\n"); 
 				break;
 		}
-		
+#endif
+	
 		for(int k=1; k <= thread_count_max; k=k*2){ // cycle through thread counts
 			// Sets threads count, scheduler and chunck size for OPENMP
 			omp_set_num_threads(k);
@@ -120,41 +128,51 @@ int main(int argc, char *argv[]) {
 
 			//cache warm up round
 			RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-			
+#ifdef CSV_MODE
 			double total_time_parallel = 0.0;
 			double TIMES_array[ROUNDS];
-			
+#endif	
 			for(int i=0; i<ROUNDS; ++i){  	// cycle trhough rounds
-				
+#ifdef CSV_MODE			
 				double t0 = omp_get_wtime();
-
+#endif
 					RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-					
+#ifdef CSV_MODE					
 				double t1 = omp_get_wtime();
 
 				TIMES_array[k] = (t1 - t0) / 1000000;
 				total_time_parallel += TIMES_array[k];
+#endif
 			}
-
+#ifdef CSV_MODE
 			// compute some statistics
 			double avg_time_parallel = total_time_parallel / ROUNDS;
 			double avg_speedup = avg_time_serial / avg_time_parallel;
 			double avg_efficiency = (avg_speedup / k) * 100;
 			double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
-			
+
+	
 			//print csv style output
 			fprintf(FILE_PARALLEL, ",Thread count:, %d,,\n", k);
 			fprintf(FILE_PARALLEL, ",Total wall time PARALLEL [ms],%lf,,\n", total_time_parallel);
 			fprintf(FILE_PARALLEL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_parallel, percentile_val);
 			fprintf(FILE_PARALLEL, ",Average speedup,%lf,,\n", avg_speedup);
 			fprintf(FILE_PARALLEL, ",Average efficiency,%lf,,\n", avg_efficiency);
+#endif
+
 		}
+#ifdef CSV_MODE
 		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
+#endif
 	}
-
+#ifdef CSV_MODE
 	fclose(FILE_PARALLEL);
-
+#endif
 ///////////////////////// END_PARALLEL_PROG /////////////////////////	   
+#endif
+
+
+
 	//CLEAN ON EXIT
 	#if LOGGING
 	printf("\n\nCleaning memory....");

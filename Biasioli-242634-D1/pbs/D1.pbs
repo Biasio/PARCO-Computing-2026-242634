@@ -13,7 +13,9 @@ module load perf
 cd /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/src
 #compile main with makefile
 make clean
-make
+make main
+make perf_parallel
+make perf_serial
 
 NTHREADS_MAX=64
 
@@ -25,7 +27,6 @@ VEC_PATTERN=0
 
 SERIAL_DATA_PATH="../Data/data_serial.csv"
 PARALLEL_DATA_PATH="../Data/data_parallel.csv"
-PERF_LOG_PATH="../Data/perf.log"
 
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
@@ -49,8 +50,11 @@ for matrix in ../MATRICES/*.mtx; do
 
 # and run perf test as separate instance
 
-	perf -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses -g \
-        ../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
+	perf -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses \
+        ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > "../Data/perf_parallel.log"
+
+	perf -e	L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses >
+       	../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > "../Data/perf_serial.log"
 done
 
 echo -e "\nPBS DONE\n"
