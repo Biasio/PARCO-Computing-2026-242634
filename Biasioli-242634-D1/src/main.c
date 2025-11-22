@@ -1,6 +1,6 @@
 //#define _POSIX_C_SOURCE 199309L
 
-#define ROUNDS 15 //number of rounds per execution of program
+#define ROUNDS 30 //number of rounds per execution of program
 
 
 #include "Functions.h"
