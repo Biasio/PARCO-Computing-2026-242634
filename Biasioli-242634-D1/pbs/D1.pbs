@@ -8,6 +8,7 @@
 
 module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
+module load perf
 
 cd /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/src
 #compile main with makefile
@@ -57,8 +58,8 @@ for matrix in ../MATRICES/*.mtx; do
 #	LLC-stores,LLC-store-misses,\
 #	mem-loads,mem-load-misses \
 	perf record -g \
-	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > \
-	"$PERF_LOG_PATH"
+	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
+#	\> "$PERF_LOG_PATH"
 done
 
 echo -e "\nPBS DONE\n"
