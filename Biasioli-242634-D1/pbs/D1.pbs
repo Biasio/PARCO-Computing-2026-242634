@@ -11,6 +11,7 @@ gcc() { gcc-9.1.0 "$@"; }
 
 cd /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/src
 #compile main with makefile
+make clean
 make
 
 NTHREADS_MAX=64
