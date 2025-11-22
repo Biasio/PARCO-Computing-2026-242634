@@ -19,6 +19,8 @@
 #include <stdio.h>
 #include <inttypes.h>
 #include <stdint.h>
+#include <omp.h>
+
 
 #include "mmio.h"
 
@@ -45,7 +47,6 @@ typedef struct {
 	double* val;
 } VECTOR;
 
-
 // FUNCTIONs PROTOTYPEs
 
 void IsPointerNull(void* ptr);									// check's if the pointer passed is a NULL pointer, in that
@@ -64,7 +65,9 @@ void print_CSR_matrix(CSR_MATRIX* ptr); //print csr struct  matrix
 
 CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int col_length); //dynamically allocate a CSR struct, remember to count rows+1 elemnts in indptr_length!
 
-VECTOR* CSR_matrix_and_VEC_mult(CSR_MATRIX* CSR_matrix, VECTOR* vec);
+VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec);
+
+VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec);
 
 int cmp_coo_entries(const void *a, const void *b);
 
@@ -72,7 +75,5 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nzz);
 
 
 // MEASUREMENTS FUNCTIONS
-
-uint64_t* time_nano();
 
 #endif

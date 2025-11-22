@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 199309L
+// #define _POSIX_C_SOURCE 199309L
 #include "Functions.h"
 
 void IsPointerNull (void* ptr) {
@@ -9,28 +9,6 @@ void IsPointerNull (void* ptr) {
 		#endif
 		exit(1);
 	}
-}
-
-const char* Enum_to_String(enum SCHEDULER sched_enum) {
-    switch (sched_enum) {
-        case none: return "none";
-        case GREEN: return "";
-        case BLUE: return "BLUE";
-        default: return "unknown";
-    }
-}
-
-enum SCHEDULER String_to_Enum(const char* string) {
-    if (strcmp(string, "none") == 0) {
-        return none;
-    } else if (strcmp(colorStr, "GREEN") == 0) {
-        return GREEN;
-    } else if (strcmp(colorStr, "BLUE") == 0) {
-        return BLUE;
-    } else {
-        fprintf(stderr, "Error: Invalid color. Use RED, GREEN, or BLUE.\n");
-        exit(EXIT_FAILURE);
-    }
 }
 
 VECTOR* init_VEC (const int rows){
@@ -55,7 +33,7 @@ VECTOR* init_rand_VEC(const int rows, const char* vec_pattern){
 	for (int i=0; i<rows; ++i){
 			if(*vec_pattern=='0'){
 
-				ptr->val[i] =( (double)rand() / (double)RAND_MAX ) * (RAND_max - RAND_min) + RAND_min;
+				ptr->val[i] =( (double)rand() / (double) RAND_MAX ) * (RAND_max - RAND_min) + RAND_min;
 
 			} else if(*vec_pattern=='1'){
 
@@ -169,31 +147,27 @@ CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int c
 	return ptr;
 }
 
-VECTOR* CSR_matrix_and_VEC_mult(CSR_MATRIX* CSR_matrix, VECTOR* vec){
+
+VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 
 	VECTOR* result_vec;
 
 	IsPointerNull(CSR_matrix);
 	IsPointerNull(vec);
 
+	/*
 	if ( CSR_matrix->col_length != vec->length ){
 		printf("\nERROR: Cannot multiply CSR matrix and vec, number of cols isn't the same of vector's rows\n");
 		exit(1);
-	}
+	}*/
 	
 	result_vec=init_VEC(CSR_matrix->indptr_length -1);
 
 	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ //i is always the current row index (CSR) we need for calculating
-			
-		int nnz_row = CSR_matrix->indptr[(i+1)] - CSR_matrix->indptr[i]; // calculation of number of nnz elements in the curr row of csr
-		int k = CSR_matrix->indptr[i];
-		
 		result_vec->val[i] = 0;
 		
-		while(nnz_row > 0){ //There's at least a non zero elements in this row
+		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){ //There's at least a non zero elements in this row
 			result_vec->val[i] += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]);
-			++k;
-			--nnz_row;
 		} 		
 	}
 
@@ -204,6 +178,48 @@ VECTOR* CSR_matrix_and_VEC_mult(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 	#endif
 	return result_vec;
 }
+
+
+
+VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec){
+
+	VECTOR* result_vec;
+
+	IsPointerNull(CSR_matrix);
+	IsPointerNull(vec);
+
+	/*
+	if ( CSR_matrix->col_length != vec->length ){
+		printf("\nERROR: Cannot multiply CSR matrix and vec, number of cols isn't the same of vector's rows\n");
+		exit(1);
+	}*/
+	
+	result_vec=init_VEC(CSR_matrix->indptr_length -1);
+	
+/////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
+
+	#pragma omp parallel for
+	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ // the for loop has index, start and end as integer, and the counter is only modified inside the for fields. It's cmpatible with for parallel parallelization.
+
+		result_vec->val[i] = 0;
+		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){
+			// This doesn't create data races between threads, the only shared ops are reads.
+			// (here I could try with nested parallel and reduction clause, but maybe the iteration are too small and overhead is too much)
+			result_vec->val[i] += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]); 
+			
+		} 		
+	}
+///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
+
+	#if LOGGING
+		printf("\nMultiplying the CSR matrix with a vector and printing the resulting vector...\n");
+		print_VEC(result_vec);
+		printf("\n...Done\n");
+	#endif
+	return result_vec;
+}
+
+
 
 
 // compare function for qsort, if rows are identical then sort by column the coo entries. NOTE if there are duplicate elements, exit with error
@@ -263,7 +279,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	COO_ENTRY *coo = malloc((*nnz)*sizeof(COO_ENTRY));
 	IsPointerNull(coo);
 	
-	for(int i=0; i< *nnz; ++i){ //-1 because mtx file is 1 indexed
+	for(int i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
 		coo[i].row = rows_array[i] -1;
 
 		coo[i].col = cols_array[i] -1;
@@ -303,13 +319,3 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	return CSR_matrix;
 }
 
-
-uint64_t* time_nano(){
-	struct timespec time_struct;
-	uint64_t* time_now = malloc(sizeof(uint64_t));
-
-	clock_gettime(CLOCK_MONOTONIC, &time_struct);
-	*time_now = (uint64_t) (time_struct.tv_sec * (1000000000ULL) + time_struct.tv_nsec);
-	
-	return time_now;
-}

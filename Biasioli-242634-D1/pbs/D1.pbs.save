@@ -1,0 +1,95 @@
+#!/bin/bash
+#PBS -N D1_benchmark
+#PBS -o ./qsub/D1_benchmark.log
+#PBS -e ./qsub/D1_benchmark.err
+#PBS -q short_cpuQ
+#PBS -l walltime=0:20:00
+#PBS -l select=1:ncpus=64:mem=3gb
+
+module load gcc91
+gcc() { gcc-9.1.0 "$@"; }
+
+cd /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/pbs
+
+#compile serial code
+cd ../src/Serial_code
+make
+
+#compile parallel code
+#cd ../Parallel_code
+#make
+
+# return to pbs dir
+cd ../../pbs
+
+NTHREADS_MAX=64
+#SCHEDULER=1
+
+#vec-pattern is one of:
+#0=random for the full range of RAND_MIN and RAND_MAX.
+#1=All ones
+#2=All zeroes
+VEC_PATTERN=0
+
+SERIAL_DATA_PATH="../Data/data_serial.csv"
+PARALLEL_DATA_PATH="../Data/data_parallel.csv"
+
+#Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
+export OMP_PLACES=cores
+export OMP_PROC_BIND=spread
+
+#prepare data file
+rm -f $SERIAL_DATA_PATH
+touch $SERIAL_DATA_PATH
+
+rm -f $PARALLEL_DATA_PATH
+touch $PARALLEL_DATA_PATH
+
+## FUNCTION DECLARATION ##
+
+#first param is the matrix file, the second is the vec_rand_pattern,
+#and the third is the CSV for writing
+serial_call() {
+	../src/Serial_code/main_serial "$1" "$2" >> "$3"
+}
+
+parallel_call() {
+	../src/Parallel_code/main_parallel "$1" "$2" "$3" "$4" >> "$5"
+}
+
+## END OF FUNCTION DECLARATION ##
+
+
+##SERIAL
+#cycle through each mtx file and execute a call for each
+for matrix in ../MATRICES/*.mtx; do
+
+	#make a program call for each VEC_PATTERN
+	for ((i=0; i<3; i++)); do
+		VEC_PATTERN=$i
+		serial_call "$matrix" "$VEC_PATTERN" "$SERIAL_DATA_PATH"
+	done
+done
+##PARALLEL
+#cycle through each mtx file and execute a call for each
+for matrix in ../MATRICES/*.mtx; do
+
+       	#make through all VEC_PATTERN
+        for ((i=0; i<3; i++)); do
+                VEC_PATTERN=$i
+		#Prove all SCHEDULERs
+		for ((j=0; j<3; j++)); do
+                	SCHEDULER=$j
+			#check all Nthread steps till MAX
+			NTHREADS=1
+			do
+				parallel_call "$matrix" "$VEC_PATTERN" "$NTHREAD" "$SCHEDULER" "$PARALLEL_DATA_PATH"
+				NTHREADS=$((NTHREADS * 2))
+			while [ "$NTHREADS" -le "NTHREADS_MAX" ]
+			done
+		done
+	done
+done
+
+echo -e "\nDONE\n"
+exit 0
