@@ -265,27 +265,35 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 
 	// CHECKS for complex elements (not supported)
 	if (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
-			mm_is_sparse(matcode) )
+			mm_is_sparse(matcode) || mm_is_symmetric(matcode))
 	{
-		#if LOGGING
-		printf("Sorry, this application does not support ");
+		
+		printf("\nERROR in read_matrix_MTX: this application does not support the following ");
 		printf("Market Market type: [%s]\n", mm_typecode_to_str(matcode));
-		#endif
+		
 		free(rows_array);
 		free(cols_array);
-		free(val_array);
+		if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor
 		exit(1);
 	}
 		
 	COO_ENTRY *coo = malloc((*nnz)*sizeof(COO_ENTRY));
 	IsPointerNull(coo);
-	
+	if (mm_is_pattern(matcode)){
+		for(int i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+			coo[i].row = rows_array[i] -1;
+
+			coo[i].col = cols_array[i] -1;
+
+			coo[i].val = (double) 1;
+		}
+	}	
 	for(int i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
 		coo[i].row = rows_array[i] -1;
 
 		coo[i].col = cols_array[i] -1;
 
-		coo[i].val = val_array[i];
+		coo[i].val = (double) val_array[i];
 
 	}
 	free(rows_array);

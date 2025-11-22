@@ -22,14 +22,17 @@ int main(int argc, char *argv[]) {
 	srand(time(0));
 		
 	CSR_MATRIX_A = read_matrix_MTX(argv[1], &ROWS_DIM, &COLS_DIM, &NNZ);
+	IsPointerNull(CSR_MATRIX_A);
+	
 	double SPARSITY = ((NNZ)/ ((double) ROWS_DIM * COLS_DIM)) *100;
+	
 	//INIT CSR MATRIX B
 	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
 
-#if SERIAL_MODE
+#if SERIAL_MODE == 1
 	
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
-#if CSV_MODE
+#if CSV_MODE == 1
 	
 		FILE *FILE_SERIAL = fopen("../Data/data_serial.csv", "a");
 			if (FILE_SERIAL == NULL) {
@@ -53,18 +56,18 @@ int main(int argc, char *argv[]) {
 
 		//cache warm up round
 		RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE
+#if CSV_MODE == 1
 		double t0 = omp_get_wtime();
 #endif
 			RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
 
-#if CSV_MODE	
+#if CSV_MODE == 1
 		double t1 = omp_get_wtime();
 		TIMES_array[j] = (t1 - t0) * 1000.0;
 		total_time_serial += TIMES_array[j];
 #endif
 	}
-#if CSV_MODE
+#if CSV_MODE == 1
 	double avg_time_serial = total_time_serial / ROUNDS;
 	double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
 
@@ -77,12 +80,12 @@ int main(int argc, char *argv[]) {
 ///////////////////////// END_SERIAL_PROG /////////////////////////////////
 #endif
 
-#if PARALLEL_MODE	
+#if PARALLEL_MODE == 1
 ///////////////////////// PARALLEL_PROG ///////////////////////////////////
 
 	int thread_count_max = strtol(argv[3], NULL, 10); // long int strtol(const char *str, char **endptr, int base)
 
-#if CSV_MODE
+#if CSV_MODE == 1
 		FILE *FILE_PARALLEL = fopen("../Data/data_parallel.csv", "a");
 			if (FILE_PARALLEL == NULL) {
 				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
@@ -100,7 +103,7 @@ int main(int argc, char *argv[]) {
 	
 	for(int c=0; c<4; ++c){  // cycle through schedulers
 
-#if CSV_MODE
+#if CSV_MODE == 1
 		switch (c){
 			case 0:
 				omp_set_schedule(omp_sched_static,1);
@@ -128,23 +131,23 @@ int main(int argc, char *argv[]) {
 
 			//cache warm up round
 			RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE
+#if CSV_MODE == 1
 			double total_time_parallel = 0.0;
 			double TIMES_array[ROUNDS];
 #endif	
 			for(int i=0; i<ROUNDS; ++i){  	// cycle trhough rounds
-#if CSV_MODE			
+#if CSV_MODE == 1		
 				double t0 = omp_get_wtime();
 #endif
 					RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE					
+#if CSV_MODE == 1					
 				double t1 = omp_get_wtime();
 
 				TIMES_array[i] = (t1 - t0) * 1000.0;
 				total_time_parallel += TIMES_array[i];
 #endif
 			}
-#if CSV_MODE
+#if CSV_MODE == 1
 			// compute some statistics
 			double avg_time_parallel = total_time_parallel / ROUNDS;
 			double avg_speedup = avg_time_serial / avg_time_parallel;
@@ -161,11 +164,11 @@ int main(int argc, char *argv[]) {
 #endif
 
 		}
-#if CSV_MODE
+#if CSV_MODE == 1
 		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
 #endif
 	}
-#if CSV_MODE
+#if CSV_MODE == 1
 	fclose(FILE_PARALLEL);
 #endif
 ///////////////////////// END_PARALLEL_PROG /////////////////////////	   

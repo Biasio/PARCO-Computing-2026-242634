@@ -5,27 +5,27 @@ SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main
 
-main: $(TARGET)
+# Target principale con tutte le modalità abilitate
+main: CFLAGS += -DSERIAL_MODE=1 -DPARALLEL_MODE=1 -DCSV_MODE=1
+main: $(OBJS)
+	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
 
+# Target per performance seriali
+perf_serial: CFLAGS += -DSERIAL_MODE=1 -DPARALLEL_MODE=0 -DCSV_MODE=0
+perf_serial: $(OBJS)
+	$(CC) $(OBJS) -o $@_serial $(LDFLAGS) $(CFLAGS)
 
-$(TARGET): CFLAGS := $(CFLAGS) -DSERIAL_MODE=1 -DPARALLEL_MODE=1 -DCSV=1
-$(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $(TARGET) $(LDFLAGS) $(CFLAGS)
+# Target per performance parallele
+perf_parallel: CFLAGS += -DSERIAL_MODE=0 -DPARALLEL_MODE=1 -DCSV_MODE=0
+perf_parallel: $(OBJS)
+	$(CC) $(OBJS) -o $@_parallel $(LDFLAGS) $(CFLAGS)
 
+# Regola per compilare i file oggetto
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-
-perf_serial: $(TARGET)_serial
-$(TARGET)_serial: CFLAGS := $(CFLAGS) -DSERIAL_MODE=1 -DPARALLEL_MODE=0 -DCSV=0
-$(TARGET)_serial: $(OBJS)
-	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
-
-
-perf_parallel: $(TARGET)_parallel
-$(TARGET)_parallel: CFLAGS := $(CFLAGS) -DSERIAL_MODE=0 -DPARALLEL_MODE=1 -DCSV=0
-$(TARGET)_parallel: $(OBJS)
-	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
+# Target per compilare tutto
+all: main perf_serial perf_parallel
 
 .PHONY: all clean perf_serial perf_parallel
 
