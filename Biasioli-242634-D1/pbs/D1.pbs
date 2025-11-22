@@ -10,7 +10,9 @@ module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
 module load perf
 
-cd /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/src
+DIR_PATH="/home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1'
+
+cd $DIR_PATH/src
 #compile main with makefile
 make clean
 make main
@@ -25,8 +27,8 @@ NTHREADS_MAX=64
 #2=All zeroes
 VEC_PATTERN=0
 
-SERIAL_DATA_PATH="../Data/data_serial.csv"
-PARALLEL_DATA_PATH="../Data/data_parallel.csv"
+SERIAL_DATA_PATH="$DIR_PATH/Data/data_serial.csv"
+PARALLEL_DATA_PATH="$DIR_PATH/Data/data_parallel.csv"
 
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
@@ -44,17 +46,15 @@ cd ../Data
 ## END OF FUNCTION DECLARATION ##
 
 #cycle through each mtx file and execute a call for each
-for matrix in ../MATRICES/*.mtx; do
+for matrix in $DIR_PATH/MATRICES/*.mtx; do
 
 	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
 
 # and run perf test as separate instance
 
-	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses \
-        ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "../Data/perf_parallel.log"
+	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "$DIR_PATH/Data/perf_parallel.log"
 
-	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses >
-       	../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "../Data/perf_serial.log"
+	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "$DIR_PATH/Data/perf_serial.log"
 done
 
 echo -e "\nPBS DONE\n"

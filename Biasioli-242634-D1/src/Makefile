@@ -8,7 +8,7 @@ TARGET=main
 main: $(TARGET)
 
 
-$(TARGET): CFLAGS := $(CFLAGS) -DSERIAL_MODE -DPARALLEL_MODE -DCSV
+$(TARGET): CFLAGS := $(CFLAGS) -DSERIAL_MODE=1 -DPARALLEL_MODE=1 -DCSV=1
 $(TARGET): $(OBJS)
 	$(CC) $(OBJS) -o $(TARGET) $(LDFLAGS) $(CFLAGS)
 
@@ -17,13 +17,13 @@ $(TARGET): $(OBJS)
 
 
 perf_serial: $(TARGET)_serial
-$(TARGET)_serial: CFLAGS := $(CFLAGS) -DSERIAL_MODE 
+$(TARGET)_serial: CFLAGS := $(CFLAGS) -DSERIAL_MODE=1 -DPARALLEL_MODE=0 -DCSV=0
 $(TARGET)_serial: $(OBJS)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
 
 
 perf_parallel: $(TARGET)_parallel
-$(TARGET)_parallel: CFLAGS := $(CFLAGS) -DPARALLEL_MODE
+$(TARGET)_parallel: CFLAGS := $(CFLAGS) -DSERIAL_MODE=0 -DPARALLEL_MODE=1 -DCSV=0
 $(TARGET)_parallel: $(OBJS)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
 
