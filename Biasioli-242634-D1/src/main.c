@@ -56,7 +56,7 @@ int main(int argc, char *argv[]) {
 			RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
 			
 		double t1 = omp_get_wtime();
-		TIMES_array[j] = t1 - t0;
+		TIMES_array[j] = (t1 - t0) * 1000000;
 		total_time_serial += TIMES_array[j];
 	}
 	
@@ -64,8 +64,8 @@ int main(int argc, char *argv[]) {
 
 
 	//print csv style output
-	fprintf(FILE_SERIAL, ",Total wall time SERIAL,%lf,,\n", total_time_serial);
-	fprintf(FILE_SERIAL, ",Average of execution times,%lf,90th percentile,%lf\n", avg_time_serial, percentile(TIMES_array, ROUNDS, 0.90));
+	fprintf(FILE_SERIAL, ",Total wall time SERIAL [ms],%lf,,\n", total_time_serial);
+	fprintf(FILE_SERIAL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_serial, percentile(TIMES_array, ROUNDS, 0.90));
 
 	
 	fclose(FILE_SERIAL);
@@ -132,7 +132,7 @@ int main(int argc, char *argv[]) {
 					
 				double t1 = omp_get_wtime();
 
-				TIMES_array[k] = t1 - t0;
+				TIMES_array[k] = (t1 - t0) * 1000000;
 				total_time_parallel += TIMES_array[k];
 			}
 
@@ -143,8 +143,8 @@ int main(int argc, char *argv[]) {
 
 			//print csv style output
 			fprintf(FILE_PARALLEL, ",Thread count:, %d,,\n", k);
-			fprintf(FILE_PARALLEL, ",Total wall time PARALLEL,%lf,,\n", total_time_parallel);
-			fprintf(FILE_PARALLEL, ",Average of execution times,%lf,90th percentile,%lf\n", avg_time_parallel, percentile(TIMES_array, ROUNDS, 0.90));
+			fprintf(FILE_PARALLEL, ",Total wall time PARALLEL [ms],%lf,,\n", total_time_parallel);
+			fprintf(FILE_PARALLEL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_parallel, percentile(TIMES_array, ROUNDS, 0.90));
 			fprintf(FILE_PARALLEL, ",Average speedup,%lf,,\n", avg_speedup);
 			fprintf(FILE_PARALLEL, ",Average efficiency,%lf,,\n", avg_efficiency);
 		}
