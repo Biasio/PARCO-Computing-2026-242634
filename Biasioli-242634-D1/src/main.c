@@ -84,7 +84,7 @@ int main(int argc, char *argv[]) {
 
 		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
 		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
-		fprintf(FILE_PARALLEL, "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,N threads,\n"); //print csv "header"
+		fprintf(FILE_PARALLEL, "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Max threads count,\n"); //print csv "header"
 		fprintf(FILE_PARALLEL, "%s,%s,%d,\n", argv[1], argv[2], thread_count_max);
 		fprintf(FILE_PARALLEL, "Rows number,Cols number,Non-Zero elements,\n");
 		fprintf(FILE_PARALLEL, "%d,%d,%d,\n",ROWS_DIM,COLS_DIM,NNZ);
