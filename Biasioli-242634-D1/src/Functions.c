@@ -83,7 +83,8 @@ void clean_VECTOR (VECTOR* ptr){
 
 void clean_CSR (CSR_MATRIX* ptr){
 	IsPointerNull(ptr);
-	
+
+	free(ptr->banner);
 	free(ptr->indptr);
 	free(ptr->col_index);
 	free(ptr->val);
@@ -296,6 +297,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	
 	// Init a CSR matrix without indptr set
 	CSR_MATRIX* CSR_matrix = init_CSR_MATRIX( (*rows) + 1, *nnz, *cols);
+	CSR_matrix->banner = mm_typecode_to_str(matcode);
 
 	for(int j=0; j < *nnz; ++j){
 		CSR_matrix->col_index[j] = coo[j].col;
@@ -317,5 +319,36 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	#endif
 	
 	return CSR_matrix;
+}
+
+// function for percentils qsort
+int cmp_double(const void* a, const void* b) {
+
+	double x = *(const double*)a;
+	double y = *(const double*)b;
+	
+	if (x > y) return 1;
+	if (x < y) return -1;
+	return 0;
+}
+
+
+double percentile(const double* exec_time_array, int rounds, double percentile_val) {
+	double sorted_array[rounds];
+	for (int i = 0; i < rounds; i++){
+		sorted_array[i] = exec_time_array[i];
+	}
+	qsort(sorted_array, rounds, sizeof(double), cmp_double);
+
+	double k = percentile_val * (rounds - 1);
+	int int_index = floor(k);
+	double dec_index = k - int_index;
+
+	if (int_index+1 < rounds){  //verify if the found percentile is the last element (as a precaution)
+		// calculate the percentile as an interpolaion between the two elements in which the percentile has fallen
+		return (sorted_array[int_index] + dec_index * (sorted_array[int_index + 1] - sorted_array[int_index]) );
+		
+	}
+	return (sorted_array[int_index]);
 }
 

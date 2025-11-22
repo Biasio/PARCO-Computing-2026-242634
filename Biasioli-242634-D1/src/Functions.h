@@ -20,6 +20,7 @@
 #include <inttypes.h>
 #include <stdint.h>
 #include <omp.h>
+#include <math.h>
 
 
 #include "mmio.h"
@@ -31,6 +32,7 @@ typedef struct csr_matrix { //struct for storing Compressed Sparse Row matrices
 		int indptr_length; 
 		int nnz;
 		int col_length;
+		char* banner;
 		int* indptr;
 		int* col_index;
 		double* val;
@@ -73,7 +75,8 @@ int cmp_coo_entries(const void *a, const void *b);
 
 CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nzz);
 
+int cmp_double(const void* a, const void* b);
 
-// MEASUREMENTS FUNCTIONS
+double percentile(const double* exec_time_array, int rounds, double percentile_val);
 
 #endif

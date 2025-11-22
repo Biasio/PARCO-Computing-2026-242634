@@ -1,6 +1,6 @@
 CC=gcc
 CFLAGS=-O2 -Wall -Wextra -march=native -fopenmp -std=c99
-LDFLAGS=-lrt
+LDFLAGS=-lrt -lm
 SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main
