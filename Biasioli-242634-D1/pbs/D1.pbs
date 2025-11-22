@@ -48,17 +48,16 @@ for matrix in ../MATRICES/*.mtx; do
 	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
 
 # and run perf test as separate instance
-#	perf stat -e \
-#	cycles,instructions,\
-#	branches,branch-misses,\
-#	L1-dcache-loads,L1-dcache-load-misses,\
-#	L1-dcache-stores,\
-#	dTLB-loads,dTLB-load-misses,\
-#	LLC-loads,LLC-load-misses,\
-#	LLC-stores,LLC-store-misses,\
-#	mem-loads,mem-load-misses \
-	perf record -g \
-	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
+	perf record -e \
+	cycles,instructions,\
+	branches,branch-misses,\
+	L1-dcache-loads,L1-dcache-load-misses,\
+	L1-dcache-stores,\
+	dTLB-loads,dTLB-load-misses,\
+	LLC-loads,LLC-load-misses,\
+	LLC-stores,LLC-store-misses,\
+	mem-loads,mem-load-misses \
+	-g ../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
 #	\> "$PERF_LOG_PATH"
 done
 
