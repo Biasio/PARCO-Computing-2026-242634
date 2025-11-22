@@ -3,6 +3,6 @@
 *.log
 *.aux
 *.synctex.gz
-src/main_*
+src/main*
 .~lock.*#
 *.csv
