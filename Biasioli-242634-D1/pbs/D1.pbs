@@ -51,10 +51,10 @@ for matrix in ../MATRICES/*.mtx; do
 # and run perf test as separate instance
 
 	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses \
-        ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > "../Data/perf_parallel.log"
+        ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "../Data/perf_parallel.log"
 
 	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses >
-       	../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > "../Data/perf_serial.log"
+       	../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2> "../Data/perf_serial.log"
 done
 
 echo -e "\nPBS DONE\n"
