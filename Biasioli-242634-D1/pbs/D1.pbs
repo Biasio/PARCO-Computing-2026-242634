@@ -34,7 +34,7 @@ export OMP_PLACES="cores"
 rm -f $SERIAL_DATA_PATH
 rm -f $PARALLEL_DATA_PATH
 
-
+cd ../Data
 ## FUNCTION DECLARATION ##
 #first param is the matrix file, the second is the vec_rand_pattern,
 #and the third is the CSV for writing
@@ -47,15 +47,16 @@ for matrix in ../MATRICES/*.mtx; do
 	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
 
 # and run perf test as separate instance
-	perf stat -e \
-	cycles,instructions,\
-	branches,branch-misses,\
-	L1-dcache-loads,L1-dcache-load-misses,\
-	L1-dcache-stores,\
-	dTLB-loads,dTLB-load-misses,\
-	LLC-loads,LLC-load-misses,\
-	LLC-stores,LLC-store-misses,\
-	mem-loads,mem-load-misses \
+#	perf stat -e \
+#	cycles,instructions,\
+#	branches,branch-misses,\
+#	L1-dcache-loads,L1-dcache-load-misses,\
+#	L1-dcache-stores,\
+#	dTLB-loads,dTLB-load-misses,\
+#	LLC-loads,LLC-load-misses,\
+#	LLC-stores,LLC-store-misses,\
+#	mem-loads,mem-load-misses \
+	perf record -g \
 	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" > \
 	"$PERF_LOG_PATH"
 done
