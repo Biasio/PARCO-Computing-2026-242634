@@ -4,6 +4,7 @@
 *.aux
 *.synctex.gz
 src/main
-src/main_*l
+src/main_parallel
+src/main_serial
 .~lock.*#
 *.csv
