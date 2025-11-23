@@ -21,7 +21,7 @@ make main_parallel
 make clean_obj
 make main_serial
 
-NTHREADS_MAX=64
+NTHREADS_MAX=2
 
 #vec-pattern is one of:
 #0=random for the full range of RAND_MIN and RAND_MAX.
