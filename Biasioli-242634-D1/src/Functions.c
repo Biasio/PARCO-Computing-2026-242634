@@ -264,8 +264,8 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	#endif
 
 	// CHECKS for complex elements (not supported)
-	if (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
-			mm_is_sparse(matcode) || mm_is_symmetric(matcode))
+	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
+			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
 	{
 		
 		printf("\nERROR in read_matrix_MTX: this application does not support the following ");
