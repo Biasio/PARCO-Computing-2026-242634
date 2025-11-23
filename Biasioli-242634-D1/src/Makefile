@@ -31,3 +31,6 @@ all: main perf_serial perf_parallel
 
 clean:
 	rm -f $(OBJS) $(TARGET) $(TARGET)_parallel $(TARGET)_serial
+
+clean_obj:
+	rm -f $(OBJS)

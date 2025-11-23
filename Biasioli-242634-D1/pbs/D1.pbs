@@ -16,7 +16,9 @@ cd $DIR_PATH/src
 #compile main with makefile
 make clean
 make main
+make clean_obj
 make main_parallel
+make clean_obj
 make main_serial
 
 NTHREADS_MAX=64
