@@ -29,8 +29,8 @@ VEC_PATTERN=0
 
 SERIAL_DATA_PATH="$DIR_PATH/Data/data_serial.csv"
 PARALLEL_DATA_PATH="$DIR_PATH/Data/data_parallel.csv"
-PERF_SERIAL_LOG_PATH="$DIR_PATH/perf_serial.log"
-PERF_PARALLEL_LOG_PATH="$DIR_PATH/perf_parallel.log"
+PERF_SERIAL_LOG_PATH="$DIR_PATH/Data/perf_serial.log"
+PERF_PARALLEL_LOG_PATH="$DIR_PATH/Data/perf_parallel.log"
 
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
