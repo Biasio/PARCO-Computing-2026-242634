@@ -39,6 +39,11 @@ export OMP_PLACES="cores"
 #prepare data file
 rm -f $SERIAL_DATA_PATH
 rm -f $PARALLEL_DATA_PATH
+rm -f $PERF_SERIAL_LOG_PATH
+rm -f $PERF_PARALLEL_LOG_PATH
+
+touch $PERF_SERIAL_LOG_PATH
+touch $PERF_PARALLEL_LOG_PATH
 
 cd ../Data
 ## FUNCTION DECLARATION ##
