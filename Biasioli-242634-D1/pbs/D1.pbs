@@ -29,8 +29,8 @@ NTHREADS_MAX=64
 #2=All zeroes
 VEC_PATTERN=0
 
-SERIAL_DATA_PATH="$DIR_PATH/Data/data_serial.csv"
-PARALLEL_DATA_PATH="$DIR_PATH/Data/data_parallel.csv"
+DATA_PATH="$DIR_PATH/Data/data.csv"
+MAIN_ERR_PATH="$DIR_PATH/Data/main.err"
 PERF_SERIAL_LOG_PATH="$DIR_PATH/Data/perf_serial.log"
 PERF_PARALLEL_LOG_PATH="$DIR_PATH/Data/perf_parallel.log"
 
@@ -39,15 +39,10 @@ export OMP_PROC_BIND="TRUE"
 export OMP_PLACES="cores"
 
 #prepare data file
-rm -f $SERIAL_DATA_PATH
-rm -f $PARALLEL_DATA_PATH
+rm -f $DATA_PATH
+rm -f $MAIN_ERR_PATH
 rm -f $PERF_SERIAL_LOG_PATH
 rm -f $PERF_PARALLEL_LOG_PATH
-
-touch $SERIAL_DATA_PATH
-touch $PARALLEL_DATA_PATH
-touch $PERF_SERIAL_LOG_PATH
-touch $PERF_PARALLEL_LOG_PATH
 
 cd ../Data
 ## FUNCTION DECLARATION ##
@@ -59,7 +54,7 @@ cd ../Data
 #cycle through each mtx file and execute a call for each
 for matrix in $DIR_PATH/MATRICES/*.mtx; do
 
-	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX >> /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/main.log
+	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX >> $DATA_PATH 2>> $MAIN_ERR_PATH
 
 # and run perf test as separate instance
 

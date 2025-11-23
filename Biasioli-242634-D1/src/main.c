@@ -33,20 +33,15 @@ int main(int argc, char *argv[]) {
 	
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
 #if CSV_MODE == 1
-	
-		FILE *FILE_SERIAL = fopen("/home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/data_serial.csv", "a");
-			if (FILE_SERIAL == NULL) {
-				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
-			return 1;
-			}
 
-		fprintf(FILE_SERIAL, ",,,,\n"); //void line in CSV	
-		fprintf(FILE_SERIAL, ",,,,\n"); //void line in CSV
-		fprintf(FILE_SERIAL, "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,,\n"); //print csv "header"
-		fprintf(FILE_SERIAL, "%s,%ld,%s,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
-		fprintf(FILE_SERIAL, "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
-		fprintf(FILE_SERIAL, "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
-		fprintf(FILE_SERIAL, ",,,,\n"); //void line in CSV
+		printf( ",,,,\n"); //void line in CSV	
+		printf( ",,,,\n"); //void line in CSV
+		printf( ",,SERIAL_EXECUTION,,\n");
+		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,,\n"); //print csv "header"
+		printf( "%s,%ld,%s,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
+		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
+		printf( "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( ",,,,\n"); //void line in CSV
 #endif
 
 	double total_time_serial = 0.0;
@@ -72,10 +67,8 @@ int main(int argc, char *argv[]) {
 	double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
 
 	//print csv style output
-	fprintf(FILE_SERIAL, ",Total wall time SERIAL [ms],%lf,,\n", total_time_serial);
-	fprintf(FILE_SERIAL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_serial, percentile_val);
-	
-	fclose(FILE_SERIAL);
+	printf( ",Total wall time SERIAL [ms],%lf,,\n", total_time_serial);
+	printf( ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_serial, percentile_val);
 #endif
 ///////////////////////// END_SERIAL_PROG /////////////////////////////////
 #endif
@@ -86,19 +79,15 @@ int main(int argc, char *argv[]) {
 	int thread_count_max = strtol(argv[3], NULL, 10); // long int strtol(const char *str, char **endptr, int base)
 
 #if CSV_MODE == 1
-		FILE *FILE_PARALLEL = fopen("/home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/data_parallel.csv", "a");
-			if (FILE_PARALLEL == NULL) {
-				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
-			return 1;
-			}
 
-		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
-		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
-		fprintf(FILE_PARALLEL, "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count\n"); //print csv "header"
-		fprintf(FILE_PARALLEL, "%s,%s,%s,%d,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
-		fprintf(FILE_PARALLEL, "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
-		fprintf(FILE_PARALLEL, "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
-		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
+		printf( ",,,,\n"); //void line in CSV
+		printf( ",,,,\n"); //void line in CSV
+		printf( ",,PARALLEL_EXECUTION,,\n");
+		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count\n"); //print csv "header"
+		printf( "%s,%s,%s,%d,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
+		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,\n");
+		printf( "%d,%d,%d,%f,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( ",,,,\n"); //void line in CSV
 #endif
 	
 	for(int c=0; c<4; ++c){  // cycle through schedulers
@@ -107,19 +96,19 @@ int main(int argc, char *argv[]) {
 		switch (c){
 			case 0:
 				omp_set_schedule(omp_sched_static,1);
-				fprintf(FILE_PARALLEL, ",SCHEDULER:, static,,\n"); 
+				printf( ",SCHEDULER:, static,,\n"); 
 				break;
 			case 1:
 				omp_set_schedule(omp_sched_dynamic,1);
-				fprintf(FILE_PARALLEL, ",SCHEDULER:, dynamic,,\n"); 
+				printf( ",SCHEDULER:, dynamic,,\n"); 
 				break;
 			case 2:
 				omp_set_schedule(omp_sched_guided,1);
-				fprintf(FILE_PARALLEL, ",SCHEDULER:, guided,,\n"); 
+				printf( ",SCHEDULER:, guided,,\n"); 
 				break;
 			default:
 				omp_set_schedule(omp_sched_auto,1);
-				fprintf(FILE_PARALLEL, ",SCHEDULER:, auto,,\n"); 
+				printf( ",SCHEDULER:, auto,,\n"); 
 				break;
 		}
 #endif
@@ -156,21 +145,19 @@ int main(int argc, char *argv[]) {
 
 	
 			//print csv style output
-			fprintf(FILE_PARALLEL, ",Thread count:, %d,,\n", k);
-			fprintf(FILE_PARALLEL, ",Total wall time PARALLEL [ms],%lf,,\n", total_time_parallel);
-			fprintf(FILE_PARALLEL, ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_parallel, percentile_val);
-			fprintf(FILE_PARALLEL, ",Average speedup,%lf,,\n", avg_speedup);
-			fprintf(FILE_PARALLEL, ",Average efficiency,%lf,,\n", avg_efficiency);
+			printf( ",Thread count:, %d,,\n", k);
+			printf( ",Total wall time PARALLEL [ms],%lf,,\n", total_time_parallel);
+			printf( ",Average of execution times [ms],%lf,90th percentile [ms],%lf\n", avg_time_parallel, percentile_val);
+			printf( ",Average speedup,%lf,,\n", avg_speedup);
+			printf( ",Average efficiency,%lf,,\n", avg_efficiency);
 #endif
 
 		}
 #if CSV_MODE == 1
-		fprintf(FILE_PARALLEL, ",,,,\n"); //void line in CSV
+		printf( ",,,,\n"); //void line in CSV
 #endif
 	}
-#if CSV_MODE == 1
-	fclose(FILE_PARALLEL);
-#endif
+
 ///////////////////////// END_PARALLEL_PROG /////////////////////////	   
 #endif
 
