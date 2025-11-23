@@ -16,8 +16,8 @@ cd $DIR_PATH/src
 #compile main with makefile
 make clean
 make main
-make perf_parallel
-make perf_serial
+make main_parallel
+make main_serial
 
 NTHREADS_MAX=64
 
