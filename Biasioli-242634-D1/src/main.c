@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
 #if CSV_MODE == 1
 	
-		FILE *FILE_SERIAL = fopen("../Data/data_serial.csv", "a");
+		FILE *FILE_SERIAL = fopen("/home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/data_serial.csv", "a");
 			if (FILE_SERIAL == NULL) {
 				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
 			return 1;
@@ -86,7 +86,7 @@ int main(int argc, char *argv[]) {
 	int thread_count_max = strtol(argv[3], NULL, 10); // long int strtol(const char *str, char **endptr, int base)
 
 #if CSV_MODE == 1
-		FILE *FILE_PARALLEL = fopen("../Data/data_parallel.csv", "a");
+		FILE *FILE_PARALLEL = fopen("/home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/data_parallel.csv", "a");
 			if (FILE_PARALLEL == NULL) {
 				fprintf(stderr,"\nERROR: Failed to open file ../Data/data_serial.csv\n");
 			return 1;
