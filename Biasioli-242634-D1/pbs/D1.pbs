@@ -56,7 +56,7 @@ touch $MAIN_ERR_PATH
 #cycle through each mtx file and execute a call for each
 for matrix in $DIR_PATH/MATRICES/*.mtx; do
 	echo -e "Parsing matrix $matrix\n"
-	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX >> $DATA_PATH 2>> $MAIN_ERR_PATH
+	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX | tee -a $DATA_PATH
 
 # and run perf test as separate instance
 	echo -e "\nrunning Perf tests\n"

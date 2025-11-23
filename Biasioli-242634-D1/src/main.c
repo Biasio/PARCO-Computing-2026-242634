@@ -6,8 +6,11 @@
 #include "Functions.h"
 
 
+
 int main(int argc, char *argv[]) {
 
+	fflush(stdout);
+	fflush(stderr);
 // All shared scopes variables
 	int ROWS_DIM, COLS_DIM, NNZ;
 	CSR_MATRIX *CSR_MATRIX_A;
