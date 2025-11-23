@@ -59,7 +59,7 @@ cd ../Data
 #cycle through each mtx file and execute a call for each
 for matrix in $DIR_PATH/MATRICES/*.mtx; do
 
-	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX
+	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX >> /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/Data/main.log
 
 # and run perf test as separate instance
 
