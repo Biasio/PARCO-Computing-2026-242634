@@ -29,6 +29,8 @@ VEC_PATTERN=0
 
 SERIAL_DATA_PATH="$DIR_PATH/Data/data_serial.csv"
 PARALLEL_DATA_PATH="$DIR_PATH/Data/data_parallel.csv"
+PERF_SERIAL_LOG_PATH="$DIR_PATH/perf_serial.log"
+PERF_PARALLEL_LOG_PATH="$DIR_PATH/perf_parallel.log"
 
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
@@ -48,13 +50,13 @@ cd ../Data
 #cycle through each mtx file and execute a call for each
 for matrix in $DIR_PATH/MATRICES/*.mtx; do
 
-	../src/main "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX"
+	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX
 
 # and run perf test as separate instance
 
-	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_parallel "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2>> "$DIR_PATH/Data/perf_parallel.log"
+	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_parallel $matrix $VEC_PATTERN $NTHREADS_MAX 2>> $PERF_PARALLEL_LOG_PATH
 
-	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_serial "$matrix" "$VEC_PATTERN" "$NTHREADS_MAX" 2>> "$DIR_PATH/Data/perf_serial.log"
+	perf stat -e L1-dcache-load-misses,LLC-load-misses,branch-misses,dTLB-load-misses ../src/main_serial $matrix $VEC_PATTERN $NTHREADS_MAX 2>> $PERF_SERIAL_LOG_PATH
 done
 
 echo -e "\nPBS DONE\n"
