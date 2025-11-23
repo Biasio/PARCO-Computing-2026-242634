@@ -21,7 +21,7 @@ make main_parallel
 make clean_obj
 make main_serial
 
-NTHREADS_MAX=2
+NTHREADS_MAX=64
 
 #vec-pattern is one of:
 #0=random for the full range of RAND_MIN and RAND_MAX.
@@ -44,7 +44,9 @@ rm -f $MAIN_ERR_PATH
 rm -f $PERF_SERIAL_LOG_PATH
 rm -f $PERF_PARALLEL_LOG_PATH
 
-cd ../Data
+touch $DATA_PATH
+touch $MAIN_ERR_PATH
+
 ## FUNCTION DECLARATION ##
 #first param is the matrix file, the second is the vec_rand_pattern,
 #and the third is the CSV for writing
@@ -53,11 +55,11 @@ cd ../Data
 
 #cycle through each mtx file and execute a call for each
 for matrix in $DIR_PATH/MATRICES/*.mtx; do
-
+	echo -e "Parsing matrix $matrix\n"
 	../src/main $matrix $VEC_PATTERN $NTHREADS_MAX >> $DATA_PATH 2>> $MAIN_ERR_PATH
 
 # and run perf test as separate instance
-
+	echo -e "\nrunning Perf tests\n"
 	perf stat -e branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses \
 		../src/main_parallel $matrix $VEC_PATTERN $NTHREADS_MAX 2>> $PERF_PARALLEL_LOG_PATH
 	perf stat -e branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses \
