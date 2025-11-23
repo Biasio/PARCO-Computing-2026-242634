@@ -22,76 +22,70 @@ src
 ├── mmio.c		# Matrix Market I/O library implementation
 └── Makefile 		# Makefile usage: make clean_obj and make clean, make main for normal measuring usage, 
 			# 	make main_{parallel, serial} for running perf (removed csv part of code, 
-			#	and the serial/parallel is mutual exclusive.
+			#	and the serial/parallel is mutual exclusive for the two codes.
 ```
 
 ## Prerequisites
 
 ### System Requirements
-- GCC compiler with OpenMP support
+- GCC compiler
+- Multithreaded CPU
 - Linux/Unix environment
-- Matrix Market format sparse matrices
+- Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
 - OpenMP (usually included with GCC)
 - Standard C libraries: `stdio.h`, `stdlib.h`, `math.h`, `omp.h`
+- `mmio` library (included in src)
 
 ## Compilation Instructions
 
 ### Basic Compilation
 ```bash
-gcc -o spmv_benchmark main.c Functions.c mmio.c -fopenmp -lm
+make clean 		#(important for rebuilding .o files with new PreProcessor vars)
+make main		#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=1 -DCSV_MODE=1)
 ```
 
-### Compilation with Different Modes
+#### Compilation with Different Modes
 
 **Serial Mode Only:**
 ```bash
-gcc -DSERIAL_MODE=1 -DCSV_MODE=1 -o spmv_serial main.c Functions.c mmio.c -fopenmp -lm
+make clean		#(important for rebuilding .o files with new PreProcessor vars)
+make main_serial 	#(uses -DPARALLEL_MODE=0 -DSERIAL_MODE=1 -DCSV_MODE=0)
 ```
 
 **Parallel Mode Only:**
 ```bash
-gcc -DPARALLEL_MODE=1 -DCSV_MODE=1 -o spmv_parallel main.c Functions.c mmio.c -fopenmp -lm
-```
-
-**Both Modes (Full Benchmark):**
-```bash
-gcc -DSERIAL_MODE=1 -DPARALLEL_MODE=1 -DCSV_MODE=1 -o spmv_full main.c Functions.c mmio.c -fopenmp -lm
-```
-
-**Debug Mode with Logging:**
-```bash
-gcc -DLOGGING=1 -o spmv_debug main.c Functions.c mmio.c -fopenmp -lm
+make clean 		#(important for rebuilding .o files with new PreProcessor vars)
+make main_parallel 	#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=0 -DCSV_MODE=0)
 ```
 
 ## Usage
 
 ### Command Line Syntax
 ```bash
-./program <path-to-mtx-file> <rand-vec-pattern> <max-num-of-threads>
+./main <path-to-mtx-file> <rand-vec-pattern> <max-num-of-threads>
 ```
 
-### Parameters
+#### Parameters
 - `<path-to-mtx-file>`: Path to Matrix Market format file (.mtx)
 - `<rand-vec-pattern>`: Vector generation pattern
-  - `0`: Random values (range: RAND_min to RAND_max)
-  - `1`: All ones
-  - `2`: All zeros
+	  - `0`: Random values (range: RAND_min to RAND_max)
+	  - `1`: All ones
+	  - `2`: All zeros
 - `<max-num-of-threads>`: Maximum number of OpenMP threads to test
 
 ### Example Usage
 ```bash
 # Test with random vector and up to 8 threads
-./spmv_full matrix.mtx 0 8
+./main matrix.mtx 0 8
 
 # Test with all-ones vector and up to 16 threads  
-./spmv_full large_matrix.mtx 1 16
+./main large_matrix.mtx 1 16
 ```
 
-## Output Format
-
-When compiled with `CSV_MODE=1`, the program outputs results in CSV format:
+## CSV Output
+When compiled with `CSV_MODE=1` (make main), the program outputs results in CSV format:
 
 ### Serial Execution Output
 ```

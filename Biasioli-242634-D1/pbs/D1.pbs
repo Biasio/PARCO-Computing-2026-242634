@@ -29,7 +29,7 @@ NTHREADS_MAX=64
 #2=All zeroes
 VEC_PATTERN=0
 
-PERF_TESTS="cpu-cycles,instructions,mem-loads,mem-stores,branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses,fp_arith_inst_retired.scalar_double,fp_arith_inst_retired.vector_double"
+PERF_TESTS="cpu-cycles,instructions,branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses"
 
 DATA_PATH="$DIR_PATH/Data/data.csv"
 MAIN_ERR_PATH="$DIR_PATH/Data/main.err"
