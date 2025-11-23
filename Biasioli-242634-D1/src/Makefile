@@ -20,14 +20,10 @@ main_parallel: CFLAGS += -DSERIAL_MODE=0 -DPARALLEL_MODE=1 -DCSV_MODE=0
 main_parallel: $(OBJS)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(CFLAGS)
 
-
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-
-all: main perf_serial perf_parallel
-
-.PHONY: all clean perf_serial perf_parallel
+all: clean main main_serial main_parallel
 
 clean:
 	rm -f $(OBJS) $(TARGET) $(TARGET)_parallel $(TARGET)_serial
