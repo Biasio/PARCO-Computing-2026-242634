@@ -12,13 +12,17 @@ In each you can find
 ## Project Description
 This project implements and benchmarks Sparse Matrix-Vector Multiplication (SpMV) using Compressed Sparse Row (CSR) format. It supports both serial and parallel (OpenMP) implementations with comprehensive performance analysis.
 
-## Repository Structure
+## D1 Repository Structure
 ```
-├── main.c              # Main program with benchmarking logic
-├── Functions.h         # Header file with data structures and function prototypes
-├── Functions.c         # Implementation of core functions
-├── mmio.h             # Matrix Market I/O library header
-└── mmio.c             # Matrix Market I/O library implementation
+src
+├── main.c		# Main program with benchmarking logic
+├── Functions.h		# Header file with data structures and function prototypes
+├── Functions.c		# Implementation of core functions
+├── mmio.h		# Matrix Market I/O library header
+├── mmio.c		# Matrix Market I/O library implementation
+└── Makefile 		# Makefile usage: make clean_obj and make clean, make main for normal measuring usage, 
+			# 	make main_{parallel, serial} for running perf (removed csv part of code, 
+			#	and the serial/parallel is mutual exclusive.
 ```
 
 ## Prerequisites

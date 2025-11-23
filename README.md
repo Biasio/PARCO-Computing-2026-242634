@@ -9,4 +9,5 @@ In each you can find a README.md file explaining the content and reproducibility
 
 Developed by Alessandro Biasioli
 
-MMIO.c and MMIO.h library files and MATRIX taken from https://math.nist.gov/MatrixMarket/mmio-c.html 
+MMIO.c and MMIO.h library files taken from https://math.nist.gov/MatrixMarket/mmio-c.html 
+MATRICES taken from https://sparse.tamu.edu/
