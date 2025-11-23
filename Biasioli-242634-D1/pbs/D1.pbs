@@ -29,6 +29,8 @@ NTHREADS_MAX=64
 #2=All zeroes
 VEC_PATTERN=0
 
+PERF_TESTS="cpu-cycles,instructions,mem-loads,mem-stores,branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses,fp_arith_inst_retired.scalar_double,fp_arith_inst_retired.vector_double"
+
 DATA_PATH="$DIR_PATH/Data/data.csv"
 MAIN_ERR_PATH="$DIR_PATH/Data/main.err"
 PERF_SERIAL_LOG_PATH="$DIR_PATH/Data/perf_serial.log"
@@ -61,9 +63,9 @@ for matrix in $DIR_PATH/MATRICES/*.mtx; do
 # and run perf test as separate instance
 	echo -e "\nrunning Perf tests\n"
 
-	perf stat --append -o $PERF_PARALLEL_LOG_PATH -e branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses \
+	perf stat --append -o $PERF_PARALLEL_LOG_PATH -e $PERF_TESTS \
 		../src/main_parallel $matrix $VEC_PATTERN $NTHREADS_MAX
-	perf stat --append -o $PERF_SERIAL_LOG_PATH -e branch-misses,dTLB-load-misses,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,L1-dcache-stores,L1-dcache-store-misses,LLC-loads,LLC-load-misses,LLC-stores,LLC-store-misses \
+	perf stat --append -o $PERF_SERIAL_LOG_PATH -e $PERF_TESTS \
 		../src/main_serial $matrix $VEC_PATTERN $NTHREADS_MAX
 done
 
