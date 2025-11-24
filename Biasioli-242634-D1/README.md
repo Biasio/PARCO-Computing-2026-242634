@@ -47,7 +47,7 @@ src
 ### System Requirements for reproducibility
 - GCC compiler v9.1.0 (x86_64)
 - GCC flags found in src/Makefile
-- Xeon5218 CPU (HPC model ProLiant DL560 Gen10)
+- Xeon6154 CPU (HPC model ProLiant DL580 Gen10)
 - Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
