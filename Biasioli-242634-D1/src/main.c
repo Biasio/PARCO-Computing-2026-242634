@@ -1,7 +1,22 @@
-//#define _POSIX_C_SOURCE 199309L
+#ifndef CSV_MODE
+	#define CSV_MODE 1
+#endif
 
-#define ROUNDS 30 //number of rounds per execution of program
+#ifndef PARALLEL_MODE
+	#define PARALLEL_MODE 1
+#endif
 
+#ifndef SERIAL_MODE
+	#define SERIAL_MODE 1
+#endif
+
+#if CSV_MODE == 1
+	#define ROUNDS 30 //number of rounds per execution of program
+#endif
+
+#if CSV_MODE == 0
+	#define ROUNDS 1 //number of rounds per execution of program
+#endif
 
 #include "Functions.h"
 
@@ -93,10 +108,14 @@ int main(int argc, char *argv[]) {
 		printf( "%d,%d,%d,%f,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
 
 #endif
+
 	
+#if CSV_MODE == 1
+	double MAX_avg_efficiency = 0.0;
+		
 	for(int c=0; c<4; ++c){  // cycle through schedulers
 
-#if CSV_MODE == 1
+
 		switch (c){
 			case 0:
 				omp_set_schedule(omp_sched_static,1);
@@ -115,17 +134,22 @@ int main(int argc, char *argv[]) {
 				printf( ",SCHEDULER:, auto,,,,,\n"); 
 				break;
 		}
-#endif
+		
 		printf( "Thread count,Total wall time PARALLEL [ms],Average of execution times [ms],90th percentile [ms],Average speedup,Average efficiency,,\n");
 
 		for(int k=1; k <= thread_count_max; k=k*2){ // cycle through thread counts
 			// Sets threads count, scheduler and chunck size for OPENMP
 			omp_set_num_threads(k);
-			
+#endif			
 
+#if CSV_MODE == 0
+			omp_set_schedule(omp_sched_dynamic,1);
+			omp_set_num_threads(thread_count_max);
+#endif
+#if CSV_MODE == 1
 			//cache warm up round
 			RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE == 1
+
 			double total_time_parallel = 0.0;
 			double TIMES_array[ROUNDS];
 #endif	
@@ -147,16 +171,19 @@ int main(int argc, char *argv[]) {
 			double avg_speedup = avg_time_serial / avg_time_parallel;
 			double avg_efficiency = (avg_speedup / k) * 100;
 			double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
-
+			
+			if(MAX_avg_efficiency<avg_efficiency) MAX_avg_efficiency = avg_efficiency;
+			
 			printf( "%d,%lf,%lf,%lf,%lf,%lf,,\n", k, total_time_parallel, avg_time_parallel, percentile_val, avg_speedup,avg_efficiency);
-#endif
-
 		}
-#if CSV_MODE == 1
-		printf( ",,,,,,,\n"); //void line in CSV
-#endif
-	}
 
+		printf( ",,,,,,,\n"); //void line in CSV
+
+	}
+	printf( "MAX efficiency,SPARSITY,,,,,,\n");
+	printf( "%lf,%lf,,,,,,\n",MAX_avg_efficiency,SPARSITY);
+	printf( ",,,,,,,\n"); //void line in CSV
+#endif
 ///////////////////////// END_PARALLEL_PROG /////////////////////////	   
 #endif
 
