@@ -33,11 +33,11 @@
 	\maketitle
 	
 	\begin{abstract}
-		This study investigates the performance characteristics of parallel Sparse Matrix-Vector Multiplication (SpMV) using OpenMP on multicore systems. We implement and analyze a Compressed Sparse Row (CSR) based SpMV kernel, evaluating its performance across different matrix sparsity patterns, thread counts, and OpenMP scheduling strategies. Our experimental results demonstrate that parallelization provides significant speedups—up to 19.92× for well-structured matrices—but also reveal clear scalability limits due to memory bandwidth constraints and parallel overhead. The analysis shows that dynamic scheduling consistently outperforms other strategies for irregular workloads, while performance degradation occurs beyond 16-32 threads across most test cases. Through systematic benchmarking and hardware performance counter analysis, we identify memory bandwidth as the primary bottleneck.
+		This report investigates the performance characteristics of parallel Sparse Matrix-Vector Multiplication (SpMV) using OpenMP on multicore systems. We implement and analyze a Compressed Sparse Row (CSR) based SpMV program, and we evaluate its performances across different matrix sparsity patterns, thread counts, and OpenMP scheduling strategies. Our experimental results demonstrate that parallelization provides significant speedups, up to 19.92×, for the best combination of the above parameters; however it also reveal clear scalability limits due to memory bandwidth constraints and parallel overhead. The analysis shows that dynamic scheduling consistently outperforms other strategies for irregular workloads, while performance degradation occurs beyond 16-32 threads across most test cases. Through systematic benchmarking and hardware performance counter analysis, we identify memory bandwidth as the primary bottleneck.
 	\end{abstract}
 	
 	\begin{IEEEkeywords}
-		component, formatting, style, styling, insert
+		Parallel Computing, OpenMP, SpMV, Sparse Linear Algebra, Performance Analysis
 	\end{IEEEkeywords}
 	
 	\section{INTRODUCTION}
