@@ -64,8 +64,10 @@ for matrix in $DIR_PATH/MATRICES/*.mtx; do
 	echo -e "\nrunning Perf tests\n"
 	for (( k=1; k <= NTHREADS_MAX; k=k*2 ))
 	do
+		echo "perf test parallel num threads:$k matrix: $matrix $VEC_PATTERN" | tee -a $PERF_PARALLEL_LOG_PATH
 		perf stat -x \, --append -r $PERF_ROUNDS -o $PERF_PARALLEL_LOG_PATH -e $PERF_TESTS \
 			../src/main_parallel $matrix $VEC_PATTERN $k
+		echo "perf test serial num threads:$k matrix: $matrix $VEC_PATTERN" | tee -a $PERF_SERIAL_LOG_PATH
 		perf stat -x \, --append -r $PERF_ROUNDS -o $PERF_SERIAL_LOG_PATH -e $PERF_TESTS \
 			../src/main_serial $matrix $VEC_PATTERN $k
 	done

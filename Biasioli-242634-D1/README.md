@@ -47,7 +47,7 @@ src
 ### System Requirements for reproducibility
 - GCC compiler v9.1.0 (x86_64)
 - GCC flags found in src/Makefile
-- Xeon6154 CPU (HPC model ProLiant DL580 Gen10)
+- Xeon6140M CPU (HPC model ProLiant DL580 Gen10)
 - Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
@@ -102,97 +102,40 @@ make main_parallel 	#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=0 -DCSV_MODE=0)
 ```
 
 ## CSV Output
-When compiled with `CSV_MODE=1` (make main), the program outputs results in CSV format:
-
-### Serial Execution Output
-```
-,,,,
-,,,,
-,,SERIAL_EXECUTION,,
-MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,,
-<matrix_file>,<pattern>,<matrix_type>,,
-Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,
-<rows>,<cols>,<nnz>,<sparsity>%
-,,,,
-,Total wall time SERIAL [ms],<total_time>,,
-,Average of execution times [ms],<avg_time>,90th percentile [ms],<percentile_90>
-```
-
-### Parallel Execution Output
-```
-,,,,
-,,,,
-,,PARALLEL_EXECUTION,,
-MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count
-<matrix_file>,<pattern>,<matrix_type>,<max_threads>
-Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,
-<rows>,<cols>,<nnz>,<sparsity>%
-,,,,
-,SCHEDULER:, <scheduler_type>,,
-,Thread count:, <thread_count>,,
-,Total wall time PARALLEL [ms],<total_time>,,
-,Average of execution times [ms],<avg_time>,90th percentile [ms],<percentile_90>
-,Average speedup,<speedup>,,
-,Average efficiency,<efficiency>,,
-```
+When compiled with `CSV_MODE=1` (make main), the program outputs results in CSV format to the file path in Data/data.csv by default (see pbs script variable).
 
 ## Performance Metrics
 
-The benchmark measures:
-- **Execution Time**: Total wall time and average over 30 rounds
-- **90th Percentile**: Statistical measure of performance consistency
+The benchmark measures and compute:
+- **Arithmetic intensity** of the parallel section
+- **Execution Time**: Total wall time and average over all rounds (30 by default)
+- **90th Percentile**: Of the execution average
 - **Speedup**: Parallel performance improvement over serial baseline
-- **Efficiency**: Parallel efficiency as percentage of ideal scaling
+- **Efficiency**: Parallel efficiency as percentage (speedup over thread count times 100)
+- **GFLOPS_performance** expressed in GFLOPS/s
+- **Effective Bandwidth** expressed in GB/s
 
 ## Supported Matrix Types
 
 The program supports Matrix Market format with:
 - Real-valued matrices
-- Integer matrices  
+- Integer matrices
 - Pattern matrices (values treated as 1.0)
 - General (non-symmetric) sparse matrices
 
-**Not supported**: Complex matrices, symmetric matrices
-
-## Key Features
-
-### Data Structures
-- **CSR_MATRIX**: Compressed Sparse Row format
-- **VECTOR**: Dense vector representation
-- **COO_ENTRY**: Coordinate format for matrix reading
-
-### Algorithms
-- Serial SpMV implementation
-- Parallel SpMV with OpenMP
-- Multiple OpenMP schedulers: static, dynamic, guided, auto
-- Automatic load balancing across threads
-
-### Performance Analysis
-- Statistical analysis with percentiles
-- Speedup and efficiency calculations
-- Multiple rounds for reliable measurements
-- Cache warming before timing
-
-## Reproducibility Notes
-
-1. **Random Number Generation**: Uses system time for seeding
-2. **Consistent Rounds**: 30 rounds per configuration for statistical significance
-3. **Cache Warming**: One warm-up round excluded from timing
-4. **Thread Scaling**: Tests thread counts in powers of 2 (1, 2, 4, 8, ...)
+**Not supported**: Complex matrices, and symmetric matrices
 
 ## Example Workflow
 
 ```bash
 # Download a test matrix
-wget https://sparse.tamu.edu/MM/Williams/cant.tar.gz
-tar -xf cant.tar.gz
+wget https://sparse.tamu.ed/...
+tar xvf *.tar.gz
+mv <matrix> into MATRICES dir
+qsub pbs/D1.pbs --------> REMEMBER: change the variables inside pbs accordingly for project directory and in general for right paths
 
-# Compile the benchmark
-gcc -DSERIAL_MODE=1 -DPARALLEL_MODE=1 -DCSV_MODE=1 -o spmv_bench main.c Functions.c mmio.c -fopenmp -lm
-
-# Run benchmark
-./spmv_bench cant/cant.mtx 0 8
 ```
+
 
 ## Troubleshooting
 

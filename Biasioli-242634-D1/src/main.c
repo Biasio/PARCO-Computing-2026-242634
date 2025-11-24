@@ -47,6 +47,7 @@ int main(int argc, char *argv[]) {
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
 #if CSV_MODE == 1
 
+		printf(",,,ARITHMETIC INTENSITY:,%lf,(common to serial and parallel),,,,\n", ARITHMETIC_INTENSITY);
 		printf( ",,,,,,,,,\n"); //void line in CSV	
 		printf( ",,,,,,,,,\n"); //void line in CSV
 		printf( ",,,,SERIAL_EXECUTION,,,,,\n");
