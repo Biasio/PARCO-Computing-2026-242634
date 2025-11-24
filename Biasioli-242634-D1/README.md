@@ -14,10 +14,27 @@ This project implements and benchmarks Sparse Matrix-Vector Multiplication (SpMV
 
 ## D1 Repository Structure
 ```
+Data
+├── .csv		# perf and csv output from tests
+└── .xlsx		# Excel file used for graph and post processing of data
+
+Latex
+└── .pdf                # Report paper generated in Latex
+
+MATRICES
+Latex
+└── .mtx		# Here are stored the Matrices to be executed by the program, 
+			# Only real, unsymmetric matrices are supported from SuiteSparse
+
+pbs
+└── .pbs		# Here is stored the pbs script for submitting job using qsub.
+			# It functions also as bash script for program call, data logger 
+			# and environment setup.
+
 src
-├── main.c		# Main program with benchmarking logic
-├── Functions.h		# Header file with data structures and function prototypes
-├── Functions.c		# Implementation of core functions
+├── main.c		# Main program with some benchmarking logic inside
+├── Functions.h		# Header file with data structures and function prototypes used
+├── Functions.c		# Implementation of main.c functions
 ├── mmio.h		# Matrix Market I/O library header
 ├── mmio.c		# Matrix Market I/O library implementation
 └── Makefile 		# Makefile usage: make clean_obj and make clean, make main for normal measuring usage, 
@@ -27,40 +44,37 @@ src
 
 ## Prerequisites
 
-### System Requirements
-- GCC compiler
-- Multithreaded CPU
-- Linux/Unix environment
+### System Requirements for reproducibility
+- GCC compiler v9.1.0 (x86_64)
+- GCC flags found in src/Makefile
+- Xeon5218 CPU (HPC model ProLiant DL560 Gen10)
 - Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
-- OpenMP (usually included with GCC)
-- Standard C libraries: `stdio.h`, `stdlib.h`, `math.h`, `omp.h`
+- OpenMP
+- Standard C libraries: `stdio.h`, `stdlib.h`, `math.h`, `omp.h`, `time.h`
 - `mmio` library (included in src)
-
-## Compilation Instructions
-
-### Basic Compilation
-```bash
-make clean 		#(important for rebuilding .o files with new PreProcessor vars)
-make main		#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=1 -DCSV_MODE=1)
-```
 
 #### Compilation with Different Modes
 
-**Serial Mode Only:**
+**Main build:**
 ```bash
-make clean		#(important for rebuilding .o files with new PreProcessor vars)
+make clean              # removes .o files and executable already built
+make clean_obj		# removes .o files only
+make main_serial        #(uses -DPARALLEL_MODE=0 -DSERIAL_MODE=1 -DCSV_MODE=0)
+```
+
+**Serial Mode Only for perf:**
+```bash
 make main_serial 	#(uses -DPARALLEL_MODE=0 -DSERIAL_MODE=1 -DCSV_MODE=0)
 ```
 
-**Parallel Mode Only:**
+**Parallel Mode Only for perf:**
 ```bash
-make clean 		#(important for rebuilding .o files with new PreProcessor vars)
 make main_parallel 	#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=0 -DCSV_MODE=0)
 ```
 
-## Usage
+## Usage of executable
 
 ### Command Line Syntax
 ```bash
@@ -73,15 +87,18 @@ make main_parallel 	#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=0 -DCSV_MODE=0)
 	  - `0`: Random values (range: RAND_min to RAND_max)
 	  - `1`: All ones
 	  - `2`: All zeros
-- `<max-num-of-threads>`: Maximum number of OpenMP threads to test
+- `<max-num-of-threads>`: Maximum number of OpenMP threads to test, the test starts from 1 and doubling for each step test, until this value is reached.
 
 ### Example Usage
 ```bash
 # Test with random vector and up to 8 threads
-./main matrix.mtx 0 8
+./main ../MATRICES 0 8
 
 # Test with all-ones vector and up to 16 threads  
-./main large_matrix.mtx 1 16
+./main ../MATRICES 1 16
+
+# Test with all-zeroes vector and up to 64 threads  
+./main ../MATRICES 2 64
 ```
 
 ## CSV Output

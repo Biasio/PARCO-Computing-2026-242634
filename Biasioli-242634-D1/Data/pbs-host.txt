@@ -1,0 +1,57 @@
+Job Id: 4729789.hpc-head-n1.unitn.it
+    Job_Name = D1_benchmark
+    Job_Owner = alessandro.biasioli@hpc-head-n1.unitn.it
+    resources_used.cpupercent = 49
+    resources_used.cput = 00:01:05
+    resources_used.mem = 22236kb
+    resources_used.ncpus = 64
+    resources_used.vmem = 472232kb
+    resources_used.walltime = 00:01:10
+    job_state = E
+    queue = short_cpuQ
+    server = hpc-head-n1.unitn.it
+    Checkpoint = u
+    ctime = Mon Nov 24 18:41:43 2025
+    Error_Path = hpc-head-n1.unitn.it:/home/alessandro.biasioli/./qsub/D1_bench
+	mark.err
+    exec_host = hpc-c10-node01.unitn.it/0*64
+    exec_vnode = (hpc-c10-node01.unitn.it:ncpus=64:mem=67108864kb)
+    Hold_Types = n
+    Join_Path = n
+    Keep_Files = n
+    Mail_Points = n
+    mtime = Mon Nov 24 18:42:59 2025
+    Output_Path = hpc-head-n1.unitn.it:/home/alessandro.biasioli/./qsub/D1_benc
+	hmark.log
+    Priority = 0
+    qtime = Mon Nov 24 18:41:43 2025
+    Rerunable = True
+    Resource_List.mem = 64gb
+    Resource_List.ncpus = 64
+    Resource_List.nodect = 1
+    Resource_List.place = free
+    Resource_List.select = 1:ncpus=64:mem=64gb
+    Resource_List.walltime = 00:20:00
+    stime = Mon Nov 24 18:41:49 2025
+    session_id = 96289
+    jobdir = /home/alessandro.biasioli
+    substate = 51
+    Variable_List = PBS_O_HOME=/home/alessandro.biasioli,
+	PBS_O_LANG=en_US.UTF-8,PBS_O_LOGNAME=alessandro.biasioli,
+	PBS_O_PATH=/apps/perf/bin:/apps/Siemens/16.04.007-R8/STAR-View+16.04.0
+	07/bin:/apps/Siemens/16.04.007-R8/STAR-CCM+16.04.007-R8/star/bin:/usr/l
+	ib64/qt-3.3/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/
+	pbs/bin,PBS_O_MAIL=/var/spool/mail/alessandro.biasioli,
+	PBS_O_SHELL=/bin/bash,PBS_O_WORKDIR=/home/alessandro.biasioli,
+	PBS_O_SYSTEM=Linux,PBS_O_QUEUE=short_cpuQ,
+	PBS_O_HOST=hpc-head-n1.unitn.it
+    comment = Job run at Mon Nov 24 at 18:41 on (hpc-c10-node01.unitn.it:ncpus=
+	64:mem=67108864kb) and terminated by alessandro.biasioli@hpc-head-n1.un
+	itn.it
+    etime = Mon Nov 24 18:41:43 2025
+    run_count = 1
+    Exit_status = 271
+    Submit_arguments = /home/alessandro.biasioli/PARCO-Computing-2026-242634/Bi
+	asioli-242634-D1/pbs/D1.pbs
+    project = _pbs_project_default
+
