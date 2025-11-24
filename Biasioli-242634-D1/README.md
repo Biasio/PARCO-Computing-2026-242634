@@ -40,7 +40,7 @@ src
 ### System Requirements for reproducibility
 - GCC compiler v9.1.0 (x86_64)
 - GCC flags found in src/Makefile
-- Xeon6140M CPU (HPC model ProLiant DL580 Gen10)
+- Xeon6140M CPU (HPC model ProLiant DL580 Gen10). 18 cores/socket, 4 sockets, 2.3 GHz, 2666 MT/s DDR4, 768GB memory per socket
 - Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
