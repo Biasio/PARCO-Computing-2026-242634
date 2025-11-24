@@ -1,14 +1,3 @@
-#ifndef CSV_MODE
-	#define CSV_MODE 1
-#endif
-
-#ifndef PARALLEL_MODE
-	#define PARALLEL_MODE 1
-#endif
-
-#ifndef SERIAL_MODE
-	#define SERIAL_MODE 1
-#endif
 
 #if CSV_MODE == 1
 	#define ROUNDS 30 //number of rounds per execution of program
@@ -41,8 +30,14 @@ int main(int argc, char *argv[]) {
 		
 	CSR_MATRIX_A = read_matrix_MTX(argv[1], &ROWS_DIM, &COLS_DIM, &NNZ);
 	IsPointerNull(CSR_MATRIX_A);
+
+	// In this implementation FLOPS and MEMORY_ACCESS is the same for parallel and serial implementation, and are 2 for each nnz element
+	double FLOPS = NNZ * 2.0;
+	int MEMORY_ACCESS = ROWS_DIM*(sizeof(int)*3+sizeof(double)) + NNZ*(sizeof(int)*2+sizeof(double)*2); //in Bytes B
+	double ARITHMETIC_INTENSITY = FLOPS / MEMORY_ACCESS; // in FLOPS per Byte
 	
 	double SPARSITY = ((NNZ)/ ((double) ROWS_DIM * COLS_DIM)) *100;
+
 	
 	//INIT CSR MATRIX B
 	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
@@ -52,41 +47,42 @@ int main(int argc, char *argv[]) {
 ///////////////////////// SERIAL_PROG /////////////////////////////////////
 #if CSV_MODE == 1
 
-		printf( ",,,,,,,\n"); //void line in CSV	
-		printf( ",,,,,,,\n"); //void line in CSV
-		printf( ",,SERIAL_EXECUTION,,,,,\n");
-		printf( "MTX_file,Vec_pattern,Matrix banner,,,,,\n"); //print csv "header"
-		printf( "%s,%ld,%s,,,,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
-		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,\n");
-		printf( "%d,%d,%d,%f,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( ",,,,,,,,,\n"); //void line in CSV	
+		printf( ",,,,,,,,,\n"); //void line in CSV
+		printf( ",,,,SERIAL_EXECUTION,,,,,\n");
+		printf( "MTX_file,Vec_pattern,Matrix banner,,,,,,,\n"); //print csv "header"
+		printf( "%s,%ld,%s,,,,,,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
+		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
+		printf( "%d,%d,%d,%f,,,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
 
 #endif
 
 	double total_time_serial = 0.0;
 	double TIMES_array[ROUNDS];
 	
+#if CSV_MODE == 1
+	//cache warm up round
+	RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B, NULL);
+#endif
+	
 	for(int j=0; j<ROUNDS; ++j){
 
-		//cache warm up round
-		RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE == 1
-		double t0 = omp_get_wtime();
-#endif
-			RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B);
+			RESULT_VEC = CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX_A, VEC_B, &TIMES_array[j]);
 
 #if CSV_MODE == 1
-		double t1 = omp_get_wtime();
-		TIMES_array[j] = (t1 - t0) * 1000.0;
 		total_time_serial += TIMES_array[j];
 #endif
 	}
 #if CSV_MODE == 1
-	double avg_time_serial = total_time_serial / ROUNDS;
+	total_time_serial = total_time_serial *1000.0;
+	double avg_time_serial = total_time_serial/ ROUNDS;
 	double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
+	double GFLOPS = (FLOPS/avg_time_serial) / ((double) 1e6);
+	double effective_bandwidth = (MEMORY_ACCESS/avg_time_serial) / ((double) 1e6);
 
 	//print csv style output
-	printf( "Total wall time SERIAL [ms],Average of execution times [ms],90th percentile [ms],,,,,\n" );
-	printf("%lf,%lf,%lf,,,,,",total_time_serial,avg_time_serial, percentile_val);
+	printf( "Total wall time SERIAL [ms],Average of execution times [ms],90th percentile [ms],GFLOPS [flops/s],Effective_bandwidth [GB/s],,,,,\n" );
+	printf("%lf,%lf,%lf,%lf,%lf,,,,,",total_time_serial,avg_time_serial, percentile_val,GFLOPS,effective_bandwidth);
 
 #endif
 ///////////////////////// END_SERIAL_PROG /////////////////////////////////
@@ -99,13 +95,13 @@ int main(int argc, char *argv[]) {
 
 #if CSV_MODE == 1
 
-		printf( ",,,,,,,\n"); //void line in CSV
-		printf( ",,,,,,,\n"); //void line in CSV
-		printf( ",,PARALLEL_EXECUTION,,,,,\n");
-		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count,,,\n"); //print csv "header"
-		printf( "%s,%s,%s,%d,,,,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
-		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,\n");
-		printf( "%d,%d,%d,%f,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( ",,,,,,,,,\n"); //void line in CSV
+		printf( ",,,,,,,,,\n"); //void line in CSV
+		printf( ",,,,PARALLEL_EXECUTION,,,,,\n");
+		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count,,,,,\n"); //print csv "header"
+		printf( "%s,%s,%s,%d,,,,,,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
+		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
+		printf( "%d,%d,%d,%f,,,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
 
 #endif
 
@@ -119,23 +115,23 @@ int main(int argc, char *argv[]) {
 		switch (c){
 			case 0:
 				omp_set_schedule(omp_sched_static,1);
-				printf( ",SCHEDULER:, static,,,,,\n"); 
+				printf( ",SCHEDULER:, static,,,,,,,\n"); 
 				break;
 			case 1:
 				omp_set_schedule(omp_sched_dynamic,1);
-				printf( ",SCHEDULER:, dynamic,,,,,\n"); 
+				printf( ",SCHEDULER:, dynamic,,,,,,,\n"); 
 				break;
 			case 2:
 				omp_set_schedule(omp_sched_guided,1);
-				printf( ",SCHEDULER:, guided,,,,,\n"); 
+				printf( ",SCHEDULER:, guided,,,,,,,\n"); 
 				break;
 			default:
 				omp_set_schedule(omp_sched_auto,1);
-				printf( ",SCHEDULER:, auto,,,,,\n"); 
+				printf( ",SCHEDULER:, auto,,,,,,,\n"); 
 				break;
 		}
 		
-		printf( "Thread count,Total wall time PARALLEL [ms],Average of execution times [ms],90th percentile [ms],Average speedup,Average efficiency,,\n");
+		printf( "Thread count,Total wall time PARALLEL [ms],Average of execution times [ms],90th percentile [ms],Average speedup,Average efficiency,GFLOPS in flops/s,Effective bandwidth [GB/s],,\n");
 
 		for(int k=1; k <= thread_count_max; k=k*2){ // cycle through thread counts
 			// Sets threads count, scheduler and chunck size for OPENMP
@@ -146,43 +142,42 @@ int main(int argc, char *argv[]) {
 			omp_set_schedule(omp_sched_dynamic,1);
 			omp_set_num_threads(thread_count_max);
 #endif
+
 #if CSV_MODE == 1
 			//cache warm up round
-			RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-
+			RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B, NULL);
+#endif
 			double total_time_parallel = 0.0;
 			double TIMES_array[ROUNDS];
-#endif	
-			for(int i=0; i<ROUNDS; ++i){  	// cycle trhough rounds
-#if CSV_MODE == 1		
-				double t0 = omp_get_wtime();
-#endif
-					RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B);
-#if CSV_MODE == 1					
-				double t1 = omp_get_wtime();
 
-				TIMES_array[i] = (t1 - t0) * 1000.0;
+			for(int i=0; i<ROUNDS; ++i){  	// cycle trhough rounds
+					RESULT_VEC = CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX_A, VEC_B, &TIMES_array[i]);
+#if CSV_MODE == 1					
 				total_time_parallel += TIMES_array[i];
 #endif
 			}
 #if CSV_MODE == 1
 			// compute some statistics
-			double avg_time_parallel = total_time_parallel / ROUNDS;
+			total_time_parallel = total_time_parallel *1000.0;
+			double avg_time_parallel = total_time_parallel / ROUNDS; //in milliseconds
 			double avg_speedup = avg_time_serial / avg_time_parallel;
 			double avg_efficiency = (avg_speedup / k) * 100;
 			double percentile_val = percentile(TIMES_array, ROUNDS, 0.90);
 			
-			if(MAX_avg_efficiency<avg_efficiency) MAX_avg_efficiency = avg_efficiency;
+			double GFLOPS = (FLOPS/avg_time_parallel) / ((double) 1e6); //in FLOPS/s
+			double effective_bandwidth = (MEMORY_ACCESS/avg_time_parallel) / ((double) 1e6); // GB/s
 			
-			printf( "%d,%lf,%lf,%lf,%lf,%lf,,\n", k, total_time_parallel, avg_time_parallel, percentile_val, avg_speedup,avg_efficiency);
+			if(MAX_avg_efficiency<avg_efficiency) MAX_avg_efficiency = avg_efficiency;
+							
+			printf( "%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf,,\n", k, total_time_parallel, avg_time_parallel, percentile_val, avg_speedup,avg_efficiency, GFLOPS, effective_bandwidth);
 		}
 
-		printf( ",,,,,,,\n"); //void line in CSV
+		printf( ",,,,,,,,,\n"); //void line in CSV
 
 	}
-	printf( "MAX efficiency,SPARSITY,,,,,,\n");
-	printf( "%lf,%lf,,,,,,\n",MAX_avg_efficiency,SPARSITY);
-	printf( ",,,,,,,\n"); //void line in CSV
+	printf( "MAX efficiency,SPARSITY,,,,,,,,\n");
+	printf( "%lf,%lf,,,,,,,,\n",MAX_avg_efficiency,SPARSITY);
+	printf( ",,,,,,,,,\n"); //void line in CSV
 #endif
 ///////////////////////// END_PARALLEL_PROG /////////////////////////	   
 #endif

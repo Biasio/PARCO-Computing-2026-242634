@@ -149,7 +149,7 @@ CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int c
 }
 
 
-VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec){
+VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t){
 
 	VECTOR* result_vec;
 
@@ -164,25 +164,37 @@ VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 	
 	result_vec=init_VEC(CSR_matrix->indptr_length -1);
 
-	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ //i is always the current row index (CSR) we need for calculating
-		result_vec->val[i] = 0;
-		
-		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){ //There's at least a non zero elements in this row
-			result_vec->val[i] += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]);
-		} 		
-	}
+	#if CSV_MODE == 1
+		double t0 = omp_get_wtime();
+	#endif
 
+	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ //i is always the current row index (CSR) we need for calculating
+		
+		double temp_acc = 0.0;
+		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){ //There's at least a non zero elements in this row
+			temp_acc += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]);
+		}
+		result_vec->val[i] = temp_acc;
+	}
+	
+	#if CSV_MODE == 1
+		double t1 = omp_get_wtime();
+		if (t!=NULL) *t = t1 - t0;
+	#endif
+
+	
 	#if LOGGING
 		printf("\nMultiplying the CSR matrix with a vector and printing the resulting vector...\n");
 		print_VEC(result_vec);
 		printf("\n...Done\n");
 	#endif
+	
 	return result_vec;
 }
 
 
 
-VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec){
+VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double *t){
 
 	VECTOR* result_vec;
 
@@ -196,7 +208,10 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 	}*/
 	
 	result_vec=init_VEC(CSR_matrix->indptr_length -1);
-	
+
+	#if CSV_MODE == 1
+		double t0 = omp_get_wtime();
+	#endif
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
 
 	#pragma omp parallel for
@@ -209,6 +224,11 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 	}
 ///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
 
+	#if CSV_MODE == 1
+		double t1 = omp_get_wtime();
+		if (t!=NULL) *t = t1 - t0;
+	#endif
+	
 	#if LOGGING
 		printf("\nMultiplying the CSR matrix with a vector and printing the resulting vector...\n");
 		print_VEC(result_vec);

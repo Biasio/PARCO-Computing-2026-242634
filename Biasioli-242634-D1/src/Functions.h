@@ -1,6 +1,18 @@
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
 
+#ifndef CSV_MODE
+	#define CSV_MODE 1
+#endif
+
+#ifndef PARALLEL_MODE
+	#define PARALLEL_MODE 1
+#endif
+
+#ifndef SERIAL_MODE
+	#define SERIAL_MODE 1
+#endif
+
 
 
 // PREPROCESSOR COSTANTs
@@ -67,9 +79,9 @@ void print_CSR_matrix(CSR_MATRIX* ptr); //print csr struct  matrix
 
 CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int col_length); //dynamically allocate a CSR struct, remember to count rows+1 elemnts in indptr_length!
 
-VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec);
+VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t);
 
-VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec);
+VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t);
 
 int cmp_coo_entries(const void *a, const void *b);
 

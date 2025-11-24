@@ -154,11 +154,6 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	\\
 	
 	\textbf{Note.} Each thread creates a local temporary accumulator (temp\_acc) because it reduces useless cache synchronizations managed by the Cache Coherence Protocol in the case a shared variable was used instead (the CCP would have synchronized it if on the same cache line of the one accessed by another thread). Still the problem persist on the $result\_vec\rightarrow val[i] = temp\_acc;$ line, but with one possible reload of cache line per for loop instead of multiple if temp\_acc wasn't local to threads.
-	\\
-	
-	\textbf{Note.} Before the measures are taken, a round to warm the cache is made. To ensure the thread for which the cache was warmed will be on the same core (and so works on the same cache), the environment variables \textit{OMP\_PROC\_BIND=TRUE} and \textit{OMP\_PLACES=cores} are used.
-	\\
-	
 	
 	\subsection{Encountered problems}
 	The work each thread has to do (in terms of first loop cycles) scales linearly with the number of non-zero elements per each row of the matrix. However it is not divided equally despite the scheduler used. 
@@ -220,6 +215,11 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 		\end{enumerate}
 		
 		The experimental workflow was fully automated through a PBS job scheduling script for consistent execution environment and automated data collection within a structured CSV format file.
+		\\
+		
+		
+		\textbf{Note.} Before the measures are taken, a round to warm the cache is made. To ensure the thread for which the cache was warmed will be on the same core (and so works on the same cache), the environment variables \textit{OMP\_PROC\_BIND=TRUE} and \textit{OMP\_PLACES=cores} are used.
+		
 	
 	\section{RESULTS AND DISCUSSION}
 	
@@ -232,41 +232,45 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	For low sparsity matrix (Fig. 3) and (Fig. 4) thread overhead starts at low threads count.
 	
 	
-	\begin{figure}[htbp]
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-231955.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-231955.png}
 		\caption{Speedup vs Thread Count for the five different matrices sparse levels}
 		\label{fig:SPEEDvsSPARS}
 	\end{figure}
 
 	
-	\begin{figure}[htbp]
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-232020.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-232020.png}
 		\caption{Strong Scaling: Speedup vs Thread Count for different OpenMP schedulers}
 		\label{fig:first_mtx}
 	\end{figure}
-	\begin{figure}[htbp]
+	
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-232028.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-232028.png}
 		\caption{Strong Scaling: Speedup vs Thread Count for different OpenMP schedulers}
 		\label{fig:second_mtx}
 	\end{figure}
-	\begin{figure}[htbp]
+	
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-232139.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-232139.png}
 		\caption{Strong Scaling: Speedup vs Thread Count for different OpenMP schedulers}
 		\label{fig:third_mtx}
 	\end{figure}
-	\begin{figure}[htbp]
+	
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-232148.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-232148.png}
 		\caption{Strong Scaling: Speedup vs Thread Count for different OpenMP schedulers}
 		\label{fig:fourth_mtx}
 	\end{figure}
-		\begin{figure}[htbp]
+	
+	\begin{figure}[!htbp]
 		\centering
-		\includegraphics[width=0.4\textwidth]{images/screenshot_2025-11-23-232012.png}
+		\includegraphics[width=0.35\textwidth]{images/screenshot_2025-11-23-232012.png}
 		\caption{Strong Scaling: Speedup vs Thread Count for different OpenMP schedulers}
 		\label{fig:fifth_mtx}
 	\end{figure}
@@ -276,15 +280,11 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	
 	
 	\section{CONCLUSIONS \& FUTURE WORK}
-	For high sparsity matrix some optimization could be done to optimize cache misses by using a different format and by compressing Value \cite{b4}
 	
-	\begin{itemize}[]
+	Results obtained highlights importance of the scheduler choice, while also suggesting dynamic (in OpenMP implementation) can perform better on average. Knowing the level of sparsity of the matrix could lead the choice of the scheduler (if overhead does not cancel possible speedup). 
 	
-		 \item \textbf{Optimal Thread Configuration}: The sweet spot for parallel efficiency typically lies between 16-32 threads, beyond which memory bandwidth becomes the dominant bottleneck.
-		 
-		 
-	\item \end{itemize}
-	
+	The sweet spot for parallel efficiency can be on average between 16and 32 threads, beyond which memory bandwidth becomes the dominant bottleneck. In this direction some optimization could be done to overcome cache misses caused by too many non-zero elements. This can be achieved by trying to partition in chunk the matrix and dividing the load more equally across threads, or by using a different format like values compression \cite{b4}.
+
 
 	
 	
