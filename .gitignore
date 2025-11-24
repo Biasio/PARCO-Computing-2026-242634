@@ -3,8 +3,8 @@
 *.log
 *.aux
 *.synctex.gz
-src/main
-src/main_parallel
-src/main_serial
+main
+main_parallel
+main_serial
 .~lock.*#
 *.csv
