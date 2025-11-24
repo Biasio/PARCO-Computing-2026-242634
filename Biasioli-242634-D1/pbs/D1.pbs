@@ -4,7 +4,7 @@
 #PBS -e ./qsub/D1_benchmark.err
 #PBS -q short_cpuQ
 #PBS -l walltime=0:20:00
-#PBS -l select=1:ncpus=64:mem=5gb
+#PBS -l select=1:ncpus=64:mem=3gb
 
 module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
