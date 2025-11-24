@@ -71,5 +71,6 @@ for matrix in $DIR_PATH/MATRICES/*.mtx; do
 	done
 done
 
+make clean
 echo -e "\nPBS DONE\n"
 exit 0
