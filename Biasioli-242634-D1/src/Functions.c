@@ -200,15 +200,12 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec){
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
 
 	#pragma omp parallel for
-	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ // the for loop has index, start and end as integer, and the counter is only modified inside the for fields. It's cmpatible with for parallel parallelization.
-
-		result_vec->val[i] = 0;
+	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ // the for loop has index, start and end as integer, and the counter is only modified inside the for fields... So it's compatible with for parallel parallelization.
+		double temp_acc = 0.0; // accumulator usage to prevent conflict cache access for doubles sharing the same cache line (it's local to each thread)
 		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){
-			// This doesn't create data races between threads, the only shared ops are reads.
-			// (here I could try with nested parallel and reduction clause, but maybe the iteration are too small and overhead is too much)
-			result_vec->val[i] += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]); 
-			
+			temp_acc+= ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]); 
 		} 		
+		result_vec->val[i] = temp_acc;
 	}
 ///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
 

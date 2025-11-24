@@ -125,12 +125,13 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	\subsection{PARALLEL IMPLEMENTATION}
 	The parallel form of the above routine is the following:
 	\begin{lstlisting}[]
-#pragma omp parallel for
-for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ 
-	result_vec->val[i] = 0;
+	#pragma omp parallel for
+for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
+	double temp_acc = 0.0;
 	for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){
-		result_vec->val[i] += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]);
-	}
+		temp_acc+= ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]); 
+	} 		
+	result_vec->val[i] = temp_acc;
 }
 	\end{lstlisting}
 	
@@ -138,7 +139,7 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	Here no data race is occouring, because each cycle of the outer for loop is not writing to the same variable. 
 	
 	The \textit{\#pragma omp parallel for} directive instanciates \textit{N} threads and divides the number of iterations to them according to chunk sizes and the scheduler used.
-	For our implementation, chunk size is fixed to 1 (meaning the loop is divided into CSR\_matrix-$>$indptr\_length $-1$ chunks), while scheduler and thread counts are assigned at runtime and while running test are probed.
+	For our implementation, chunk size is fixed to 1 (meaning the loop is divided into CSR\_matrix-$>$indptr\_length $-1$ chunks), while scheduler and thread counts are assigned at runtime in main() and changed while different test combination are probed.
 	See \href[]{https://github.com/Biasio/PARCO-Computing-2026-242634/blob/main/Biasioli-242634-D1/README.md}{git repository} for more info.
 	\\
 	The probed schedulers are:
@@ -152,7 +153,10 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 	See \href{https://www.openmp.org/spec-html/5.0/openmpsu41.html#x64-1290002.9.2}{table 2.5} on OpenMP documentation.
 	\\
 	
-	\textbf{Note} that before the measures are taken, a round to warm the cache is made. To ensure the thread for which the cache was warmed will be on the same core (and so works on the same cache), the environment variables \textit{OMP\_PROC\_BIND=TRUE} and \textit{OMP\_PLACES=cores} are used.
+	\textbf{Note.} Each thread creates a local temporary accumulator (temp\_acc) because it reduces useless cache synchronizations managed by the Cache Coherence Protocol in the case a shared variable was used instead (the CCP would have synchronized it if on the same cache line of the one accessed by another thread). Still the problem persist on the $result\_vec\rightarrow val[i] = temp\_acc;$ line, but with one possible reload of cache line per for loop instead of multiple if temp\_acc wasn't local to threads.
+	\\
+	
+	\textbf{Note.} Before the measures are taken, a round to warm the cache is made. To ensure the thread for which the cache was warmed will be on the same core (and so works on the same cache), the environment variables \textit{OMP\_PROC\_BIND=TRUE} and \textit{OMP\_PLACES=cores} are used.
 	\\
 	
 	
@@ -299,8 +303,8 @@ for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){
 		
 		\bibitem{b2} Y. Zhao, W. Zhou, X. Shen and G. Yiu, "Overhead-Conscious Format Selection for SpMV-Based Applications," 2018 IEEE International Parallel and Distributed Processing Symposium (IPDPS), Vancouver, BC, Canada, 2018, pp. 950-959, doi: 10.1109/IPDPS.2018.00104
 		
-		\bibitem{b3} I. S. Jacobs and C. P. Bean, ``Fine particles, thin films and exchange anisotropy,'' in Magnetism, vol. III, G. T. Rado and H. Suhl, Eds. New York: Academic, 1963, pp. 271--350.
-
+		\bibitem{b3} 
+		
 		\bibitem{b4} S. Ruiter, S. Wolfgang, M. Tunnell, T. Triche, E. Carrier and Z. DeBruine, "Value-Compressed Sparse Column (VCSC): Sparse Matrix Storage for Redundant Data," 2024 Data Compression Conference (DCC), Snowbird, UT, USA, 2024, pp. 580-580, doi: 10.1109/DCC58796.2024.00097.
 
 	\end{thebibliography}
