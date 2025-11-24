@@ -5,6 +5,8 @@
 ## Project Description
 This project implements and benchmarks Sparse Matrix-Vector Multiplication (SpMV) using Compressed Sparse Row (CSR) format. It supports both serial and parallel (OpenMP) implementations with comprehensive performance analysis.
 
+NOTE: In order to clone the .mtx files in this repository you MUST install git Large File Storage (https://git-lfs.com/)
+
 ## D1 Repository Structure
 ```
 Data
