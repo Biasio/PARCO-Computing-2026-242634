@@ -1,12 +1,5 @@
 # PARCO-Computing-2026-242634
 
-## Folder ordering
-In each you can find
-- "Data" folder: contains the data obtained for the different tests used for the analysis.
-- "Latex" folder: contains the source .tex files and the generated .pdf.
-- "pbs" folder: contains the pbs used to submit the various test to the HPC, useful for	reproducibility
-- "src" folder: contains all code and library necessary for compilation.
-
 # Sparse Matrix-Vector Multiplication (SpMV) Benchmark
 
 ## Project Description
