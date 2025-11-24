@@ -2,7 +2,10 @@
 *.exe
 *.log
 *.aux
+*.tex
+*.out
 *.synctex.gz
+images
 main
 main_parallel
 main_serial
