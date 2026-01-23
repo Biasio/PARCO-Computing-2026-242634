@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -N DF_benchmark
+#PBS -o ./DF_benchmark.log
+#PBS -e ./DF_benchmark.err
+#PBS -q short_cpuQ
+#PBS -l walltime=2:00:00
+#PBS -l select=2:ncpus=4:mpiprocs=2:mem=1mb
+
+
+#Module loading
+module load gcc91
+gcc() { gcc-9.1.0 "$@"; }
+module load mpich-3.2.1--gcc-9.1
+module load perf
+
+echo -e "\nPBS START\n"
+cd $PBS_O_WORKDIR
+
+cd ../src
+#compile main with makefile (mpicc)
+make clean
+make main
+
+NTHREADS_MAX=64 #Parallel thread count for openmp
+PROCESS_NUM=10	#Process count for MPI
+
+DATA_PATH="$DIR_PATH/Data/data.csv"
+
+#Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
+export OMP_PROC_BIND="TRUE"
+export OMP_PLACES="cores"
+
+
+#prepare data files
+rm -f $DATA_PATH
+touch $DATA_PATH
+
+echo -e "MPI processes count: $PROCESS_NUM\n"
+
+#cycle through each mtx file and execute a call for each
+for matrix in ../MATRICES/*.mtx; do
+	echo -e "\tCurrent matrix: $matrix\n"
+
+	for (( k=1; k <= NTHREADS_MAX; k=k*2 ))
+	do
+		echo -e "\tCurrent thread count: $NTHREADS_MAX\n"
+		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $PROCESS_NUM ./main $matrix $NTHREADS_MAX | tee -a $DATA_PATH
+	done
+done
+
+
+echo -e "\nPBS END\n"
+exit 0

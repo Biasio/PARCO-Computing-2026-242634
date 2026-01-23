@@ -1,0 +1,6 @@
+Baumann.mtx filter=lfs diff=lfs merge=lfs -text
+cage13.mtx filter=lfs diff=lfs merge=lfs -text
+heart1.mtx filter=lfs diff=lfs merge=lfs -text
+lp_fit2d.mtx filter=lfs diff=lfs merge=lfs -text
+rajat31.mtx filter=lfs diff=lfs merge=lfs -text
+TSOPF_RS_b678_c1.mtx filter=lfs diff=lfs merge=lfs -text
