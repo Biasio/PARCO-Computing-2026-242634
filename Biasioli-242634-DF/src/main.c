@@ -1,4 +1,4 @@
-
+/*
 #if CSV_MODE == 1
 	#define ROUNDS 30 //number of rounds per execution of program
 #endif
@@ -16,7 +16,6 @@ int main(int argc, char *argv[]) {
 	fflush(stdout);
 	fflush(stderr);
 // All shared scopes variables
-	int ROWS_DIM, COLS_DIM, NNZ;
 	CSR_MATRIX *CSR_MATRIX_A;
 	VECTOR *VEC_B, *RESULT_VEC;
 
@@ -28,19 +27,19 @@ int main(int argc, char *argv[]) {
 	
 	srand(time(0));
 		
-	CSR_MATRIX_A = read_matrix_MTX(argv[1], &ROWS_DIM, &COLS_DIM, &NNZ);
+	CSR_MATRIX_A = read_matrix_MTX(argv[1]);
 	IsPointerNull(CSR_MATRIX_A);
 
 	// In this implementation FLOPS and MEMORY_ACCESS is the same for parallel and serial implementation, and are 2 for each nnz element
-	double FLOPS = NNZ * 2.0;
-	int MEMORY_ACCESS = ROWS_DIM*(sizeof(int)*3+sizeof(double)) + NNZ*(sizeof(int)*2+sizeof(double)*2); //in Bytes B
+	double FLOPS = (CSR_MATRIX_A->nnz) * 2.0;
+	int MEMORY_ACCESS = (CSR_MATRIX_A->indptr_length -1)*(sizeof(int)*3+sizeof(double)) + (CSR_MATRIX_A->nnz)*(sizeof(int)*2+sizeof(double)*2); //in Bytes B
 	double ARITHMETIC_INTENSITY = FLOPS / MEMORY_ACCESS; // in FLOPS per Byte
 	
-	double SPARSITY = ((NNZ)/ ((double) ROWS_DIM * COLS_DIM)) *100;
+	double SPARSITY = (((CSR_MATRIX_A->nnz))/ ((double) (CSR_MATRIX_A->indptr_length -1) * (CSR_MATRIX_A->col_length))) *100;
 
 	
 	//INIT CSR MATRIX B
-	VEC_B = init_rand_VEC(ROWS_DIM, argv[2]);
+	VEC_B = init_rand_VEC((CSR_MATRIX_A->indptr_length -1), argv[2]);
 
 #if SERIAL_MODE == 1
 	
@@ -54,7 +53,7 @@ int main(int argc, char *argv[]) {
 		printf( "MTX_file,Vec_pattern,Matrix banner,,,,,,,\n"); //print csv "header"
 		printf( "%s,%ld,%s,,,,,,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
 		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
-		printf( "%d,%d,%d,%f,,,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->col_length),(CSR_MATRIX_A->nnz),SPARSITY);
 
 #endif
 
@@ -102,7 +101,7 @@ int main(int argc, char *argv[]) {
 		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count,,,,,\n"); //print csv "header"
 		printf( "%s,%s,%s,%d,,,,,,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
 		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
-		printf( "%d,%d,%d,%f,,,,,,\n",ROWS_DIM,COLS_DIM,NNZ,SPARSITY);
+		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->col_length),(CSR_MATRIX_A->nnz),SPARSITY);
 
 #endif
 
@@ -201,3 +200,4 @@ int main(int argc, char *argv[]) {
 
 	return 0;
 }
+*/

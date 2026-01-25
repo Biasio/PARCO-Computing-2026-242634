@@ -1,6 +1,6 @@
 # PARCO-Computing-2026-242634
 
-# Sparse Matrix-Vector Multiplication (SpMV) Benchmark
+# Sparse Matrix-Vector Multiplication (SpMV) Benchmark (MPI+X implementation)
 
 ## Project Description
 This project implements and benchmarks Sparse Matrix-Vector Multiplication (SpMV) using Compressed Sparse Row (CSR) format. It supports both serial and parallel (OpenMP) implementations with comprehensive performance analysis.

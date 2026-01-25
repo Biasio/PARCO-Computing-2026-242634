@@ -1,5 +1,6 @@
-// #define _POSIX_C_SOURCE 199309L
+
 #include "Functions.h"
+
 
 void IsPointerNull (void* ptr) {
 	if(ptr==NULL)					 
@@ -7,8 +8,9 @@ void IsPointerNull (void* ptr) {
 		#if LOGGING
 		printf("Error! pointer is NULL.\n");
 		#endif
-		exit(1);
+		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
 	}
+	return;
 }
 
 VECTOR* init_VEC (const int rows){
@@ -47,7 +49,7 @@ VECTOR* init_rand_VEC(const int rows, const char* vec_pattern){
 				#if LOGGING
 					printf("\nERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");
 				#endif
-				exit(1);
+				MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
 			}
 			
 			#if LOGGING
@@ -155,12 +157,6 @@ VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 
 	IsPointerNull(CSR_matrix);
 	IsPointerNull(vec);
-
-	/*
-	if ( CSR_matrix->col_length != vec->length ){
-		printf("\nERROR: Cannot multiply CSR matrix and vec, number of cols isn't the same of vector's rows\n");
-		exit(1);
-	}*/
 	
 	result_vec=init_VEC(CSR_matrix->indptr_length -1);
 
@@ -201,12 +197,6 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 	IsPointerNull(CSR_matrix);
 	IsPointerNull(vec);
 
-	/*
-	if ( CSR_matrix->col_length != vec->length ){
-		printf("\nERROR: Cannot multiply CSR matrix and vec, number of cols isn't the same of vector's rows\n");
-		exit(1);
-	}*/
-	
 	result_vec=init_VEC(CSR_matrix->indptr_length -1);
 
 	#if CSV_MODE == 1
@@ -240,7 +230,8 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 
 
 
-// compare function for qsort, if rows are identical then sort by column the coo entries. NOTE if there are duplicate elements, exit with error
+// compare function for qsort, if rows are identical then sort by column the coo entries. 
+// NOTE if there are duplicate elements, exit with error
 int cmp_coo_entries(const void *a, const void *b)
 {
 	const COO_ENTRY *A = a;
@@ -257,25 +248,26 @@ int cmp_coo_entries(const void *a, const void *b)
 	#if LOGGING
 	printf("ERROR in SORTING read elements: duplicate element found for [%d][%d]\n", A->row, A->col);
 	#endif
-	exit(1);
+	MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
 }
 
 
-CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
+CSR_MATRIX* read_matrix_MTX(char* file_path){
 
+	int rows, cols, nnz;
 	int *rows_array;
 	int *cols_array;
 	double *val_array;
 	MM_typecode matcode;
 	
-	if ( mm_read_mtx_crd(file_path, rows, cols, nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
+	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
 		fprintf(stderr, "\nError: Could not read the matrix file %s\n", file_path);
 		#endif
-		exit(1);
+		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
 	}
 	#if LOGGING
-		printf("\n Read matrix with size:%dx%d  and  nnz:%d\n", *rows, *cols, *nnz);
+		printf("\n Read matrix with size:%dx%d  and  nnz:%d\n", rows, cols, nnz);
 
 		printf("\nBANNER for %s\n[%s]\n", file_path, mm_typecode_to_str(matcode));
 	#endif
@@ -291,13 +283,13 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 		free(rows_array);
 		free(cols_array);
 		if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor
-		exit(1);
+		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
 	}
 		
-	COO_ENTRY *coo = malloc((*nnz)*sizeof(COO_ENTRY));
+	COO_ENTRY *coo = malloc(nnz * sizeof(COO_ENTRY));
 	IsPointerNull(coo);
 	if (mm_is_pattern(matcode)){
-		for(int i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+		for(int i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
 			coo[i].row = rows_array[i] -1;
 
 			coo[i].col = cols_array[i] -1;
@@ -305,7 +297,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 			coo[i].val = (double) 1;
 		}
 	}	
-	for(int i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+	for(int i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
 		coo[i].row = rows_array[i] -1;
 
 		coo[i].col = cols_array[i] -1;
@@ -318,13 +310,13 @@ CSR_MATRIX* read_matrix_MTX(char* file_path, int* rows, int* cols, int* nnz){
 	if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor 
 	
 	//order the coo entries using  qsort(*arr, n, size, *comp);
-	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_entries);
+	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
 	
 	// Init a CSR matrix without indptr set
-	CSR_MATRIX* CSR_matrix = init_CSR_MATRIX( (*rows) + 1, *nnz, *cols);
+	CSR_MATRIX* CSR_matrix = init_CSR_MATRIX( (rows + 1), nnz, cols);
 	CSR_matrix->banner = mm_typecode_to_str(matcode);
 
-	for(int j=0; j < *nnz; ++j){
+	for(int j=0; j < nnz; ++j){
 		CSR_matrix->col_index[j] = coo[j].col;
 		CSR_matrix->val[j] = coo[j].val;
 

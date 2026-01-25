@@ -1,14 +1,21 @@
 CC=mpicc
 CFLAGS=-O2 -Wall -Wextra -march=native -fopenmp -std=c99
-LDFLAGS=-lrt -lm
+
+# Platform detection for libraries
+UNAME := $(shell uname)
+ifeq ($(UNAME), Linux)
+    LDFLAGS=-lrt -lm
+else
+    LDFLAGS=-lm
+endif
+
 SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main
 
-
 main: CFLAGS += -DCSV_MODE=1
 main: $(OBJS)
-	$(CC) $(LDFLAGS) $(CFLAGS) $(OBJS) -o $@
+	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) -o $@
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
