@@ -284,6 +284,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path){
 		free(cols_array);
 		if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor
 		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
+
 	}
 		
 	COO_ENTRY *coo = malloc(nnz * sizeof(COO_ENTRY));

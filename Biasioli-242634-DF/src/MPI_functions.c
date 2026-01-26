@@ -35,6 +35,18 @@ void root_distribute(CSR_MATRIX *csr_matrix_a, VECTOR* vec_b, int *comm_size, in
 
 if(rank == 0)
 {
+    // send VEC_B as a broadcast 
+    int MPI_Bcast(vec_b->length,
+              1,
+              MPI_INT,
+              0,
+              MPI_COMM_WORLD);
+    int MPI_Bcast(vec_b->double,
+              vec_b->length,
+              MPI_DOUBLE,
+              0,
+              MPI_COMM_WORLD);
+
     //cycle through rows (indptr_length-1)
     for(int i=0; i < (csr_matrix_a->indptr_length -1); ++i)
     {
@@ -50,38 +62,47 @@ if(rank == 0)
         if( nz_row > 0 )
         {
             // cycles through nz objects of the vector
-            for(int k=nz_offset; k+nz_row; ++k){
-               if ( vec_b->val[ csr_matrix_a->col_index[nz_offset] ] != (double) 0 )
+            bool valid = false;
+//PARALLELIZE THIS LOOP AND make valid variable ORed across threads
+#pragma omp parallel for reduction(||:valid)
+            bool valid=false;
+            for(int k=0; k < nz_row; ++k){
+               if ( vec_b->val[ csr_matrix_a->col_index[nz_offset + k] ] != (double) 0 )
                {
-
+                    valid=true;
+                    break;
                }
             }
-            // send global row index
-            MPI_Isend(&i,
-                1,
-                MPI_INT,
-                dest_rank,
-                1,
-                MPI_COMM_WORLD,
-                &request);
+            // if there is at least a nz value matching the row of the matrix in the vector, 
+            // start transmittinng the rows or otherwise skip the transmission.
+            if(valid)
+            {
+                // send global row index
+                MPI_Isend(&i,
+                    1,
+                    MPI_INT,
+                    dest_rank,
+                    1,
+                    MPI_COMM_WORLD,
+                    &request);
 
-            // send col index for the current row
-            MPI_Isend(&(csr_matrix_a->col_index[nz_offset]),
-                nz_row,
-                MPI_INT,
-                dest_rank,
-                2,
-                MPI_COMM_WORLD,
-                &request);
-            
-            MPI_Isend(&(csr_matrix_a->val[nz_offset]),
-                nz_row,
-                MPI_DOUBLE,
-                dest_rank,
-                3,
-                MPI_COMM_WORLD,
-                &request);
-            
+                // send col index for the current row
+                MPI_Isend(&(csr_matrix_a->col_index[nz_offset]),
+                    nz_row,
+                    MPI_INT,
+                    dest_rank,
+                    2,
+                    MPI_COMM_WORLD,
+                    &request);
+                
+                MPI_Isend(&(csr_matrix_a->val[nz_offset]),
+                    nz_row,
+                    MPI_DOUBLE,
+                    dest_rank,
+                    3,
+                    MPI_COMM_WORLD,
+                    &request);
+            }
         }
     }
 } 

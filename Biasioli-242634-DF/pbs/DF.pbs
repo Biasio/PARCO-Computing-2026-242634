@@ -21,8 +21,8 @@ cd ../src
 make clean
 make main
 
-NTHREADS_MAX=64 #Parallel thread count for openmp
-PROCESS_NUM=10	#Process count for MPI
+NTHREADS=16 #Parallel thread count for openmp
+NPROCESSES=10	#Process count for MPI
 
 DATA_PATH="$DIR_PATH/Data/data.csv"
 
@@ -35,16 +35,16 @@ export OMP_PLACES="cores"
 rm -f $DATA_PATH
 touch $DATA_PATH
 
-echo -e "MPI processes count: $PROCESS_NUM\n"
+echo -e "MPI processes count: $NPROCESSES\n"
 
 #cycle through each mtx file and execute a call for each
 for matrix in ../MATRICES/*.mtx; do
 	echo -e "\tCurrent matrix: $matrix\n"
 
-	for (( k=1; k <= NTHREADS_MAX; k=k*2 ))
+	for (( k=1; k <= NTHREADS; k=k*2 ))
 	do
-		echo -e "\tCurrent thread count: $NTHREADS_MAX\n"
-		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $PROCESS_NUM ./main $matrix $NTHREADS_MAX | tee -a $DATA_PATH
+		echo -e "\tCurrent thread count: $NTHREADS\n"
+		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS | tee -a $DATA_PATH
 	done
 done
 
