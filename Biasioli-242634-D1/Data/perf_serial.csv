@@ -1,0 +1,420 @@
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:41 2025
+
+1278,,dTLB-load-misses:u,2.39%,333062765,100.00,,
+4021914,,cache-references:u,2.80%,333062765,100.00,,
+854052,,cache-misses:u,8.42%,333062765,100.00,21.235,of all cache refs
+654182650,,L1-dcache-loads:u,0.00%,333062765,100.00,,
+6535935,,L1-dcache-load-misses:u,0.18%,333062765,100.00,1.00,of all L1-dcache hits
+66014,,LLC-loads:u,1.72%,333062765,100.00,,
+12151,,LLC-load-misses:u,5.77%,333062765,100.00,18.41,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:45 2025
+
+1184,,dTLB-load-misses:u,3.61%,332102062,100.00,,
+4153950,,cache-references:u,0.14%,332102062,100.00,,
+663182,,cache-misses:u,9.48%,332102062,100.00,15.965,of all cache refs
+654182651,,L1-dcache-loads:u,0.00%,332102062,100.00,,
+6541032,,L1-dcache-load-misses:u,0.13%,332102062,100.00,1.00,of all L1-dcache hits
+65921,,LLC-loads:u,1.03%,332102062,100.00,,
+10383,,LLC-load-misses:u,4.11%,332102062,100.00,15.75,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:48 2025
+
+1172,,dTLB-load-misses:u,2.04%,329133475,100.00,,
+4155774,,cache-references:u,0.85%,329133475,100.00,,
+657024,,cache-misses:u,5.88%,329133475,100.00,15.810,of all cache refs
+654182652,,L1-dcache-loads:u,0.00%,329133475,100.00,,
+6542255,,L1-dcache-load-misses:u,0.11%,329133475,100.00,1.00,of all L1-dcache hits
+67404,,LLC-loads:u,0.88%,329133475,100.00,,
+10775,,LLC-load-misses:u,2.37%,329133475,100.00,15.99,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:51 2025
+
+1284,,dTLB-load-misses:u,2.73%,331999962,100.00,,
+3904934,,cache-references:u,3.26%,331999962,100.00,,
+611015,,cache-misses:u,1.86%,331999962,100.00,15.647,of all cache refs
+654182650,,L1-dcache-loads:u,0.00%,331999962,100.00,,
+6518600,,L1-dcache-load-misses:u,0.19%,331999962,100.00,1.00,of all L1-dcache hits
+64106,,LLC-loads:u,1.46%,331999962,100.00,,
+10908,,LLC-load-misses:u,1.13%,331999962,100.00,17.02,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:55 2025
+
+1232,,dTLB-load-misses:u,4.40%,321417983,100.00,,
+4130458,,cache-references:u,1.24%,321417983,100.00,,
+481706,,cache-misses:u,1.50%,321417983,100.00,11.662,of all cache refs
+654182651,,L1-dcache-loads:u,0.00%,321417983,100.00,,
+6536634,,L1-dcache-load-misses:u,0.18%,321417983,100.00,1.00,of all L1-dcache hits
+64533,,LLC-loads:u,1.13%,321417983,100.00,,
+8732,,LLC-load-misses:u,1.44%,321417983,100.00,13.53,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:53:58 2025
+
+1191,,dTLB-load-misses:u,4.17%,322731938,100.00,,
+4050833,,cache-references:u,1.18%,322731938,100.00,,
+469968,,cache-misses:u,1.43%,322731938,100.00,11.602,of all cache refs
+654182651,,L1-dcache-loads:u,0.00%,322731938,100.00,,
+6527297,,L1-dcache-load-misses:u,0.06%,322731938,100.00,1.00,of all L1-dcache hits
+64701,,LLC-loads:u,1.51%,322731938,100.00,,
+8981,,LLC-load-misses:u,3.65%,322731938,100.00,13.88,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/Baumann.mtx 0
+# started on Mon Nov 24 19:54:01 2025
+
+1266,,dTLB-load-misses:u,1.40%,357612735,100.00,,
+4027466,,cache-references:u,0.96%,357612735,100.00,,
+462560,,cache-misses:u,1.67%,357612735,100.00,11.485,of all cache refs
+654182651,,L1-dcache-loads:u,0.00%,357612735,100.00,,
+6534615,,L1-dcache-load-misses:u,0.17%,357612735,100.00,1.00,of all L1-dcache hits
+63748,,LLC-loads:u,0.81%,357612735,100.00,,
+8500,,LLC-load-misses:u,1.83%,357612735,100.00,13.33,of all LL-cache hits
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:54:25 2025
+
+2586,,dTLB-load-misses:u,8.13%,3487345346,100.00,,
+98360654,,cache-references:u,0.83%,3487345346,100.00,,
+27128410,,cache-misses:u,0.45%,3487345346,100.00,27.581,of all cache refs
+7018779011,,L1-dcache-loads:u,0.00%,3487345346,100.00,,
+96611605,,L1-dcache-load-misses:u,0.04%,3487345346,100.00,1.38,of all L1-dcache hits
+712194,,LLC-loads:u,0.51%,3487345346,100.00,,
+136457,,LLC-load-misses:u,0.85%,3487345346,100.00,19.16,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:54:54 2025
+
+2584,,dTLB-load-misses:u,8.13%,3481915464,100.00,,
+98248942,,cache-references:u,0.46%,3481915464,100.00,,
+27638066,,cache-misses:u,0.86%,3481915464,100.00,28.131,of all cache refs
+7018779006,,L1-dcache-loads:u,0.00%,3481915464,100.00,,
+96639224,,L1-dcache-load-misses:u,0.04%,3481915464,100.00,1.38,of all L1-dcache hits
+710197,,LLC-loads:u,0.47%,3481915464,100.00,,
+136804,,LLC-load-misses:u,1.32%,3481915464,100.00,19.26,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:55:22 2025
+
+3097,,dTLB-load-misses:u,12.84%,3486900980,100.00,,
+98376844,,cache-references:u,0.26%,3486900980,100.00,,
+27008173,,cache-misses:u,0.30%,3486900980,100.00,27.454,of all cache refs
+7018779002,,L1-dcache-loads:u,0.00%,3486900980,100.00,,
+96620769,,L1-dcache-load-misses:u,0.05%,3486900980,100.00,1.38,of all L1-dcache hits
+713465,,LLC-loads:u,0.50%,3486900980,100.00,,
+136252,,LLC-load-misses:u,1.01%,3486900980,100.00,19.10,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:55:51 2025
+
+3389,,dTLB-load-misses:u,16.79%,3482647671,100.00,,
+99010013,,cache-references:u,0.63%,3482647671,100.00,,
+26987382,,cache-misses:u,0.45%,3482647671,100.00,27.257,of all cache refs
+7018779003,,L1-dcache-loads:u,0.00%,3482647671,100.00,,
+96582776,,L1-dcache-load-misses:u,0.07%,3482647671,100.00,1.38,of all L1-dcache hits
+714468,,LLC-loads:u,0.48%,3482647671,100.00,,
+137647,,LLC-load-misses:u,1.67%,3482647671,100.00,19.27,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:56:20 2025
+
+2563,,dTLB-load-misses:u,17.52%,3484415014,100.00,,
+98587154,,cache-references:u,0.18%,3484415014,100.00,,
+27301362,,cache-misses:u,0.56%,3484415014,100.00,27.693,of all cache refs
+7018779008,,L1-dcache-loads:u,0.00%,3484415014,100.00,,
+96705082,,L1-dcache-load-misses:u,0.08%,3484415014,100.00,1.38,of all L1-dcache hits
+720656,,LLC-loads:u,0.48%,3484415014,100.00,,
+134877,,LLC-load-misses:u,0.64%,3484415014,100.00,18.72,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:56:48 2025
+
+3722,,dTLB-load-misses:u,6.36%,3482126075,100.00,,
+98933738,,cache-references:u,0.17%,3482126075,100.00,,
+27139186,,cache-misses:u,0.53%,3482126075,100.00,27.432,of all cache refs
+7018779004,,L1-dcache-loads:u,0.00%,3482126075,100.00,,
+96670536,,L1-dcache-load-misses:u,0.03%,3482126075,100.00,1.38,of all L1-dcache hits
+719588,,LLC-loads:u,0.77%,3482126075,100.00,,
+138708,,LLC-load-misses:u,1.09%,3482126075,100.00,19.28,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/cage13.mtx 0
+# started on Mon Nov 24 19:57:17 2025
+
+3794,,dTLB-load-misses:u,15.15%,3482331445,100.00,,
+98711337,,cache-references:u,0.36%,3482331445,100.00,,
+27338804,,cache-misses:u,1.11%,3482331445,100.00,27.696,of all cache refs
+7018779010,,L1-dcache-loads:u,0.00%,3482331445,100.00,,
+96630720,,L1-dcache-load-misses:u,0.04%,3482331445,100.00,1.38,of all L1-dcache hits
+701995,,LLC-loads:u,1.67%,3482331445,100.00,,
+137540,,LLC-load-misses:u,3.26%,3482331445,100.00,19.59,of all LL-cache hits
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:57:35 2025
+
+1153,,dTLB-load-misses:u,3.50%,655395688,100.00,,
+13451472,,cache-references:u,0.35%,655395688,100.00,,
+2409139,,cache-misses:u,0.90%,655395688,100.00,17.910,of all cache refs
+1283385899,,L1-dcache-loads:u,0.00%,655395688,100.00,,
+15606501,,L1-dcache-load-misses:u,0.03%,655395688,100.00,1.22,of all L1-dcache hits
+103953,,LLC-loads:u,1.02%,655395688,100.00,,
+14838,,LLC-load-misses:u,1.25%,655395688,100.00,14.27,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:57:41 2025
+
+1526,,dTLB-load-misses:u,24.76%,727171335,100.00,,
+13093423,,cache-references:u,0.69%,727171335,100.00,,
+2354237,,cache-misses:u,1.26%,727171335,100.00,17.980,of all cache refs
+1283385898,,L1-dcache-loads:u,0.00%,727171335,100.00,,
+15606965,,L1-dcache-load-misses:u,0.09%,727171335,100.00,1.22,of all L1-dcache hits
+98826,,LLC-loads:u,1.97%,727171335,100.00,,
+14152,,LLC-load-misses:u,2.79%,727171335,100.00,14.32,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:57:47 2025
+
+1086,,dTLB-load-misses:u,0.82%,655426000,100.00,,
+13194292,,cache-references:u,0.67%,655426000,100.00,,
+2416497,,cache-misses:u,0.82%,655426000,100.00,18.315,of all cache refs
+1283385901,,L1-dcache-loads:u,0.00%,655426000,100.00,,
+15609790,,L1-dcache-load-misses:u,0.10%,655426000,100.00,1.22,of all L1-dcache hits
+101315,,LLC-loads:u,1.46%,655426000,100.00,,
+14682,,LLC-load-misses:u,3.53%,655426000,100.00,14.49,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:57:53 2025
+
+1072,,dTLB-load-misses:u,2.28%,654913696,100.00,,
+13434571,,cache-references:u,0.36%,654913696,100.00,,
+2413185,,cache-misses:u,0.53%,654913696,100.00,17.963,of all cache refs
+1283385898,,L1-dcache-loads:u,0.00%,654913696,100.00,,
+15639839,,L1-dcache-load-misses:u,0.14%,654913696,100.00,1.22,of all L1-dcache hits
+101891,,LLC-loads:u,1.36%,654913696,100.00,,
+14369,,LLC-load-misses:u,0.75%,654913696,100.00,14.10,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:57:59 2025
+
+1100,,dTLB-load-misses:u,2.52%,654985378,100.00,,
+12874072,,cache-references:u,1.35%,654985378,100.00,,
+2369972,,cache-misses:u,0.44%,654985378,100.00,18.409,of all cache refs
+1283385898,,L1-dcache-loads:u,0.00%,654985378,100.00,,
+15589724,,L1-dcache-load-misses:u,0.09%,654985378,100.00,1.21,of all L1-dcache hits
+101315,,LLC-loads:u,1.45%,654985378,100.00,,
+14901,,LLC-load-misses:u,2.45%,654985378,100.00,14.71,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:58:05 2025
+
+1064,,dTLB-load-misses:u,4.58%,710072626,100.00,,
+13225794,,cache-references:u,0.28%,710072626,100.00,,
+2378465,,cache-misses:u,0.40%,710072626,100.00,17.984,of all cache refs
+1283385900,,L1-dcache-loads:u,0.00%,710072626,100.00,,
+15613384,,L1-dcache-load-misses:u,0.09%,710072626,100.00,1.22,of all L1-dcache hits
+99460,,LLC-loads:u,0.60%,710072626,100.00,,
+14082,,LLC-load-misses:u,1.57%,710072626,100.00,14.16,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/heart1.mtx 0
+# started on Mon Nov 24 19:58:11 2025
+
+1131,,dTLB-load-misses:u,4.11%,654989316,100.00,,
+13352489,,cache-references:u,0.23%,654989316,100.00,,
+2398428,,cache-misses:u,0.43%,654989316,100.00,17.962,of all cache refs
+1283385900,,L1-dcache-loads:u,0.00%,654989316,100.00,,
+15601792,,L1-dcache-load-misses:u,0.09%,654989316,100.00,1.22,of all L1-dcache hits
+102565,,LLC-loads:u,1.47%,654989316,100.00,,
+14375,,LLC-load-misses:u,2.37%,654989316,100.00,14.02,of all LL-cache hits
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:15 2025
+
+1239,,dTLB-load-misses:u,1.00%,41606673,100.00,,
+531472,,cache-references:u,1.61%,41606673,100.00,,
+54578,,cache-misses:u,2.08%,41606673,100.00,10.269,of all cache refs
+85864114,,L1-dcache-loads:u,0.00%,41606673,100.00,,
+1003479,,L1-dcache-load-misses:u,0.10%,41606673,100.00,1.17,of all L1-dcache hits
+8920,,LLC-loads:u,1.76%,41606673,100.00,,
+800,,LLC-load-misses:u,4.99%,41606673,100.00,8.97,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:16 2025
+
+1257,,dTLB-load-misses:u,0.51%,41172931,100.00,,
+498319,,cache-references:u,2.70%,41172931,100.00,,
+51872,,cache-misses:u,0.18%,41172931,100.00,10.409,of all cache refs
+85864113,,L1-dcache-loads:u,0.00%,41172931,100.00,,
+1002146,,L1-dcache-load-misses:u,0.04%,41172931,100.00,1.17,of all L1-dcache hits
+8170,,LLC-loads:u,7.26%,41172931,100.00,,
+351,,LLC-load-misses:u,2.36%,41172931,100.00,4.30,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:17 2025
+
+1251,,dTLB-load-misses:u,1.50%,37866185,100.00,,
+509482,,cache-references:u,3.24%,37866185,100.00,,
+52537,,cache-misses:u,0.19%,37866185,100.00,10.312,of all cache refs
+85864114,,L1-dcache-loads:u,0.00%,37866185,100.00,,
+1002165,,L1-dcache-load-misses:u,0.04%,37866185,100.00,1.17,of all L1-dcache hits
+8430,,LLC-loads:u,4.74%,37866185,100.00,,
+309,,LLC-load-misses:u,8.96%,37866185,100.00,3.67,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:18 2025
+
+1226,,dTLB-load-misses:u,1.78%,38197524,100.00,,
+509079,,cache-references:u,3.59%,38197524,100.00,,
+53585,,cache-misses:u,0.15%,38197524,100.00,10.526,of all cache refs
+85864114,,L1-dcache-loads:u,0.00%,38197524,100.00,,
+1003092,,L1-dcache-load-misses:u,0.13%,38197524,100.00,1.17,of all L1-dcache hits
+8463,,LLC-loads:u,6.98%,38197524,100.00,,
+756,,LLC-load-misses:u,3.23%,38197524,100.00,8.93,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:19 2025
+
+1567,,dTLB-load-misses:u,21.46%,40395758,100.00,,
+478020,,cache-references:u,3.58%,40395758,100.00,,
+53422,,cache-misses:u,0.21%,40395758,100.00,11.176,of all cache refs
+85864114,,L1-dcache-loads:u,0.00%,40395758,100.00,,
+1001664,,L1-dcache-load-misses:u,0.05%,40395758,100.00,1.17,of all L1-dcache hits
+7881,,LLC-loads:u,6.17%,40395758,100.00,,
+768,,LLC-load-misses:u,2.76%,40395758,100.00,9.75,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:20 2025
+
+1220,,dTLB-load-misses:u,1.10%,38592847,100.00,,
+500002,,cache-references:u,3.72%,38592847,100.00,,
+53560,,cache-misses:u,0.08%,38592847,100.00,10.712,of all cache refs
+85864112,,L1-dcache-loads:u,0.00%,38592847,100.00,,
+1002614,,L1-dcache-load-misses:u,0.06%,38592847,100.00,1.17,of all L1-dcache hits
+8439,,LLC-loads:u,5.69%,38592847,100.00,,
+716,,LLC-load-misses:u,0.87%,38592847,100.00,8.48,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/lp_fit2d.mtx 0
+# started on Mon Nov 24 19:58:21 2025
+
+1242,,dTLB-load-misses:u,2.41%,38358502,100.00,,
+552444,,cache-references:u,1.42%,38358502,100.00,,
+55378,,cache-misses:u,2.43%,38358502,100.00,10.024,of all cache refs
+85864114,,L1-dcache-loads:u,0.00%,38358502,100.00,,
+1003028,,L1-dcache-load-misses:u,0.11%,38358502,100.00,1.17,of all L1-dcache hits
+9192,,LLC-loads:u,1.06%,38358502,100.00,,
+785,,LLC-load-misses:u,7.15%,38358502,100.00,8.54,of all LL-cache hits
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 19:59:31 2025
+
+6678,,dTLB-load-misses:u,43.05%,9761380163,100.00,,
+272620712,,cache-references:u,0.52%,9761380163,100.00,,
+76831882,,cache-misses:u,0.32%,9761380163,100.00,28.183,of all cache refs
+19292913625,,L1-dcache-loads:u,0.00%,9761380163,100.00,,
+270589544,,L1-dcache-load-misses:u,0.08%,9761380163,100.00,1.40,of all L1-dcache hits
+2113790,,LLC-loads:u,0.48%,9761380163,100.00,,
+455914,,LLC-load-misses:u,0.54%,9761380163,100.00,21.57,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:00:50 2025
+
+5210,,dTLB-load-misses:u,14.37%,9754466219,100.00,,
+273281544,,cache-references:u,0.26%,9754466219,100.00,,
+76398396,,cache-misses:u,0.22%,9754466219,100.00,27.956,of all cache refs
+19292913626,,L1-dcache-loads:u,0.00%,9754466219,100.00,,
+270603638,,L1-dcache-load-misses:u,0.08%,9754466219,100.00,1.40,of all L1-dcache hits
+2128801,,LLC-loads:u,0.43%,9754466219,100.00,,
+456602,,LLC-load-misses:u,0.57%,9754466219,100.00,21.45,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:02:09 2025
+
+6626,,dTLB-load-misses:u,24.30%,9748198047,100.00,,
+273872514,,cache-references:u,0.43%,9748198047,100.00,,
+76493970,,cache-misses:u,0.31%,9748198047,100.00,27.931,of all cache refs
+19292913618,,L1-dcache-loads:u,0.00%,9748198047,100.00,,
+270928921,,L1-dcache-load-misses:u,0.08%,9748198047,100.00,1.40,of all L1-dcache hits
+2137124,,LLC-loads:u,0.23%,9748198047,100.00,,
+459661,,LLC-load-misses:u,0.54%,9748198047,100.00,21.51,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:03:28 2025
+
+4674,,dTLB-load-misses:u,10.52%,9776728618,100.00,,
+273951472,,cache-references:u,0.37%,9776728618,100.00,,
+77127822,,cache-misses:u,0.52%,9776728618,100.00,28.154,of all cache refs
+19292913623,,L1-dcache-loads:u,0.00%,9776728618,100.00,,
+270487567,,L1-dcache-load-misses:u,0.08%,9776728618,100.00,1.40,of all L1-dcache hits
+2118960,,LLC-loads:u,0.95%,9776728618,100.00,,
+451742,,LLC-load-misses:u,0.28%,9776728618,100.00,21.32,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:04:47 2025
+
+5304,,dTLB-load-misses:u,18.38%,9754969482,100.00,,
+272231752,,cache-references:u,0.41%,9754969482,100.00,,
+76465583,,cache-misses:u,0.08%,9754969482,100.00,28.088,of all cache refs
+19292913619,,L1-dcache-loads:u,0.00%,9754969482,100.00,,
+270445838,,L1-dcache-load-misses:u,0.09%,9754969482,100.00,1.40,of all L1-dcache hits
+2098633,,LLC-loads:u,0.73%,9754969482,100.00,,
+461176,,LLC-load-misses:u,1.10%,9754969482,100.00,21.98,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:06:05 2025
+
+8837,,dTLB-load-misses:u,21.87%,9754235501,100.00,,
+271266058,,cache-references:u,0.69%,9754235501,100.00,,
+76548879,,cache-misses:u,0.27%,9754235501,100.00,28.219,of all cache refs
+19292913626,,L1-dcache-loads:u,0.00%,9754235501,100.00,,
+270392302,,L1-dcache-load-misses:u,0.05%,9754235501,100.00,1.40,of all L1-dcache hits
+2156758,,LLC-loads:u,1.03%,9754235501,100.00,,
+452704,,LLC-load-misses:u,0.70%,9754235501,100.00,20.99,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/rajat31.mtx 0
+# started on Mon Nov 24 20:07:24 2025
+
+6883,,dTLB-load-misses:u,38.40%,9770900681,100.00,,
+273188518,,cache-references:u,0.28%,9770900681,100.00,,
+76329562,,cache-misses:u,0.07%,9770900681,100.00,27.940,of all cache refs
+19292913624,,L1-dcache-loads:u,0.00%,9770900681,100.00,,
+270184440,,L1-dcache-load-misses:u,0.09%,9770900681,100.00,1.40,of all L1-dcache hits
+2132638,,LLC-loads:u,0.26%,9770900681,100.00,,
+451360,,LLC-load-misses:u,0.82%,9770900681,100.00,21.16,of all LL-cache hits
+perf test serial num threads:1 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:08:18 2025
+
+3924,,dTLB-load-misses:u,13.23%,2187388931,100.00,,
+46732314,,cache-references:u,0.61%,2187388931,100.00,,
+11844895,,cache-misses:u,0.48%,2187388931,100.00,25.346,of all cache refs
+4233522112,,L1-dcache-loads:u,0.00%,2187388931,100.00,,
+49408238,,L1-dcache-load-misses:u,0.03%,2187388931,100.00,1.17,of all L1-dcache hits
+323103,,LLC-loads:u,1.32%,2187388931,100.00,,
+59766,,LLC-load-misses:u,1.55%,2187388931,100.00,18.50,of all LL-cache hits
+perf test serial num threads:2 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:08:36 2025
+
+3158,,dTLB-load-misses:u,17.23%,2185523503,100.00,,
+47079377,,cache-references:u,0.42%,2185523503,100.00,,
+11743307,,cache-misses:u,0.43%,2185523503,100.00,24.944,of all cache refs
+4233522110,,L1-dcache-loads:u,0.00%,2185523503,100.00,,
+49481946,,L1-dcache-load-misses:u,0.08%,2185523503,100.00,1.17,of all L1-dcache hits
+322878,,LLC-loads:u,0.42%,2185523503,100.00,,
+58846,,LLC-load-misses:u,1.17%,2185523503,100.00,18.23,of all LL-cache hits
+perf test serial num threads:4 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:08:54 2025
+
+4472,,dTLB-load-misses:u,15.71%,2186084444,100.00,,
+46540711,,cache-references:u,0.53%,2186084444,100.00,,
+11705056,,cache-misses:u,0.28%,2186084444,100.00,25.150,of all cache refs
+4233522113,,L1-dcache-loads:u,0.00%,2186084444,100.00,,
+49512740,,L1-dcache-load-misses:u,0.21%,2186084444,100.00,1.17,of all L1-dcache hits
+328316,,LLC-loads:u,0.55%,2186084444,100.00,,
+57750,,LLC-load-misses:u,1.07%,2186084444,100.00,17.59,of all LL-cache hits
+perf test serial num threads:8 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:09:13 2025
+
+4321,,dTLB-load-misses:u,10.28%,2186069785,100.00,,
+47182990,,cache-references:u,0.56%,2186069785,100.00,,
+11737293,,cache-misses:u,0.27%,2186069785,100.00,24.876,of all cache refs
+4233522112,,L1-dcache-loads:u,0.00%,2186069785,100.00,,
+49503304,,L1-dcache-load-misses:u,0.06%,2186069785,100.00,1.17,of all L1-dcache hits
+321850,,LLC-loads:u,0.21%,2186069785,100.00,,
+60120,,LLC-load-misses:u,1.61%,2186069785,100.00,18.68,of all LL-cache hits
+perf test serial num threads:16 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:09:31 2025
+
+4633,,dTLB-load-misses:u,31.48%,2185737492,100.00,,
+46792680,,cache-references:u,0.30%,2185737492,100.00,,
+11699645,,cache-misses:u,0.36%,2185737492,100.00,25.003,of all cache refs
+4233522113,,L1-dcache-loads:u,0.00%,2185737492,100.00,,
+49412041,,L1-dcache-load-misses:u,0.07%,2185737492,100.00,1.17,of all L1-dcache hits
+319865,,LLC-loads:u,0.20%,2185737492,100.00,,
+57792,,LLC-load-misses:u,0.75%,2185737492,100.00,18.07,of all LL-cache hits
+perf test serial num threads:32 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:09:49 2025
+
+3434,,dTLB-load-misses:u,14.49%,2187366356,100.00,,
+46991980,,cache-references:u,0.72%,2187366356,100.00,,
+11782279,,cache-misses:u,0.48%,2187366356,100.00,25.073,of all cache refs
+4233522110,,L1-dcache-loads:u,0.00%,2187366356,100.00,,
+49514804,,L1-dcache-load-misses:u,0.08%,2187366356,100.00,1.17,of all L1-dcache hits
+322956,,LLC-loads:u,0.52%,2187366356,100.00,,
+59812,,LLC-load-misses:u,1.76%,2187366356,100.00,18.52,of all LL-cache hits
+perf test serial num threads:64 matrix: /home/alessandro.biasioli/PARCO-Computing-2026-242634/Biasioli-242634-D1/MATRICES/TSOPF_RS_b678_c1.mtx 0
+# started on Mon Nov 24 20:10:07 2025
+
+3109,,dTLB-load-misses:u,16.32%,2185906406,100.00,,
+46748434,,cache-references:u,0.46%,2185906406,100.00,,
+11727144,,cache-misses:u,0.32%,2185906406,100.00,25.086,of all cache refs
+4233522108,,L1-dcache-loads:u,0.00%,2185906406,100.00,,
+49423313,,L1-dcache-load-misses:u,0.08%,2185906406,100.00,1.17,of all L1-dcache hits
+323782,,LLC-loads:u,0.57%,2185906406,100.00,,
+58553,,LLC-load-misses:u,1.29%,2185906406,100.00,18.08,of all LL-cache hits

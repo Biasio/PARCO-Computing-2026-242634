@@ -5,9 +5,9 @@
 *.tex
 *.out
 *.synctex.gz
-images
+images/
 main
 main_parallel
 main_serial
 .~lock.*#
-*.csv
+*.csv/
