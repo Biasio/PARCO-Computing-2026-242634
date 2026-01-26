@@ -11,3 +11,4 @@ main_parallel
 main_serial
 .~lock.*#
 *.csv
+.vscode

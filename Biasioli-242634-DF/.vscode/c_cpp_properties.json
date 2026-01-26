@@ -4,7 +4,10 @@
             "name": "Mac",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/opt/homebrew/Cellar/**"
+                "/opt/homebrew/Cellar/**",
+                "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include",
+                "/usr/include",
+                "/usr/local/include"
             ],
             "defines": [],
             "cStandard": "c17",
