@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
 	int MEMORY_ACCESS = (CSR_MATRIX_A->indptr_length -1)*(sizeof(int)*3+sizeof(double)) + (CSR_MATRIX_A->nnz)*(sizeof(int)*2+sizeof(double)*2); //in Bytes B
 	double ARITHMETIC_INTENSITY = FLOPS / MEMORY_ACCESS; // in FLOPS per Byte
 	
-	double SPARSITY = (((CSR_MATRIX_A->nnz))/ ((double) (CSR_MATRIX_A->indptr_length -1) * (CSR_MATRIX_A->col_length))) *100;
+	double SPARSITY = (((CSR_MATRIX_A->nnz))/ ((double) (CSR_MATRIX_A->indptr_length -1) * (CSR_MATRIX_A->nnz))) *100;
 
 	
 	//INIT CSR MATRIX B
@@ -53,7 +53,7 @@ int main(int argc, char *argv[]) {
 		printf( "MTX_file,Vec_pattern,Matrix banner,,,,,,,\n"); //print csv "header"
 		printf( "%s,%ld,%s,,,,,,,\n", argv[1], strtol(argv[2],NULL,10),CSR_MATRIX_A->banner);
 		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
-		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->col_length),(CSR_MATRIX_A->nnz),SPARSITY);
+		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->nnz),(CSR_MATRIX_A->nnz),SPARSITY);
 
 #endif
 
@@ -101,7 +101,7 @@ int main(int argc, char *argv[]) {
 		printf( "MTX_file,Vec_pattern 0=rand 1=all ones 2=all zeroes,Matrix banner,Max threads count,,,,,\n"); //print csv "header"
 		printf( "%s,%s,%s,%d,,,,,,\n", argv[1], argv[2], CSR_MATRIX_A->banner, thread_count_max);
 		printf( "Rows number,Cols number,Non-Zero elements,SPARSITY in percentage,,,,,,\n");
-		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->col_length),(CSR_MATRIX_A->nnz),SPARSITY);
+		printf( "%d,%d,%d,%f,,,,,,\n",(CSR_MATRIX_A->indptr_length -1),(CSR_MATRIX_A->nnz),(CSR_MATRIX_A->nnz),SPARSITY);
 
 #endif
 

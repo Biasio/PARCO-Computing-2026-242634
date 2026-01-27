@@ -15,6 +15,15 @@
 #define RAND_max 100  //max random range value (vector generator)
 
 
+#ifndef SUCCESS
+#define SUCCESS 0
+#endif
+
+#ifndef EXIT_FAILURE
+#define EXIT_FAILURE 1
+#endif
+
+
 // INCLUDED LIBRARIEs
 #include <time.h>
 #include <stdlib.h>
@@ -27,12 +36,16 @@
 #include "mmio.h"
 
 
+
+// NOTE! 
+//all relevant functions return an int, which is treated as
+// a fatal ERROR if != SUCCESS.
+
 // CUSTOM DATA STRUCTUREs
 
 typedef struct csr_matrix { //struct for storing Compressed Sparse Row matrices
-		int indptr_length; 
+		int indptr_length; //=row size +1
 		int nnz;
-		int col_length;
 		char* banner;
 		int* indptr;
 		int* col_index;
@@ -52,39 +65,50 @@ typedef struct {
 
 // FUNCTIONs PROTOTYPEs
 
-// Init checks for program start
-void Init_checks(int* arg_num, int* comm_count, int* rank);
+// if ptr is NULL return EXIT_FAILURE, SUCCESS otherwise
+int IsPointerNull(void* ptr);
 
-// check's if the pointer passed is a NULL pointer, in that case exit program
-void IsPointerNull(void* ptr);
+// Initialize a vector struct of "rows" length (no data)
+int init_VEC (const int rows, VECTOR* ptr);
 
-VECTOR* init_VEC (const int rows);
+// Initialize a vector with a pattern of data
+// 0=random, 1=all ones, 2= all zeroes. 
+// NOTE: the function will allocate the space for the vector 
+int init_rand_VEC(const int rows, const char* vec_pattern, VECTOR* ptr);
 
-VECTOR* init_rand_VEC(const int rows, const char* vec_pattern);
-
+// print a vec struct
 void print_VEC(VECTOR* ptr);
 
+// destructor function for vector struct
 void clean_VECTOR (VECTOR* ptr);
 
-// free memory of a dynamically allocated CSR_MATRIX STRUCT
+// destructor function for csr_matrix struct
 void clean_CSR (CSR_MATRIX* ptr);	
 
-//print csr struct  matrix
+//print a csr struct
 void print_CSR_matrix(CSR_MATRIX* ptr); 
 
-//dynamically allocate a CSR struct, remember to count rows+1 elemnts in indptr_length!
-CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int col_length); 
+// constructor function for csr_matrix structs
+// (remember that indptr_length =row_count +1)!
+int init_CSR_MATRIX (const int indptr_length, const int nnz, CSR_MATRIX* ptr); 
 
-VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t);
+// serial imlementation of SpMV 
+int CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t, VECTOR* result_vec);
 
-VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t);
+// parallel imlementation of SpMV 
+int CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double *t, VECTOR* result_vec);
 
+// compare function for qsort, if rows are identical then 
+// sort by column the coo entries. 
 int cmp_coo_entries(const void *a, const void *b);
 
-CSR_MATRIX* read_matrix_MTX(char* file_path);
+// Read and parse a market matrix file into a csr_matrix struct
+int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr);
 
+// compare function for qsort in percentile function
 int cmp_double(const void* a, const void* b);
 
+// function to calculate the percentile of a series of double values
 double percentile(const double* exec_time_array, int rounds, double percentile_val);
 
 #endif

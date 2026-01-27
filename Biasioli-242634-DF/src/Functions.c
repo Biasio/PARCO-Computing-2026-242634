@@ -2,81 +2,90 @@
 #include "Functions.h"
 
 
-void IsPointerNull (void* ptr) {
-	if(ptr==NULL)					 
+int IsPointerNull (void* ptr) {
+	if(ptr==NULL)		 
 	{
 		#if LOGGING
 		printf("Error! pointer is NULL.\n");
 		#endif
-		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
-	return;
+	return SUCCESS;
 }
 
-VECTOR* init_VEC (const int rows){
-	VECTOR* ptr = malloc(sizeof(VECTOR));
-	
-	ptr->length=rows;
-	ptr->val=(double*)malloc(rows*(sizeof(double)));
-	IsPointerNull(ptr);
+int init_VEC (const int rows, VECTOR* ptr){
+	ptr = malloc(sizeof(VECTOR));
 
-	return ptr;
+	if(IsPointerNull(ptr) == SUCCESS)
+	{
+		ptr->length=rows;
+		ptr->val=(double*)malloc(rows*(sizeof(double)));
+		return IsPointerNull(ptr->val);
+	}
+	return IsPointerNull(ptr);
 }
 
-VECTOR* init_rand_VEC(const int rows, const char* vec_pattern){
-	VECTOR* ptr;
+int init_rand_VEC(const int rows, const char* vec_pattern, VECTOR* ptr){
 
-	ptr = init_VEC(rows);
+	if (init_VEC(rows, ptr) != SUCCESS){
+		return EXIT_FAILURE;
+	}
 
 	#if LOGGING
 	printf("\nGenerating a random vector...\n");
 	#endif
 
-	for (int i=0; i<rows; ++i){
-			if(*vec_pattern=='0'){
-
-				ptr->val[i] =( (double)rand() / (double) RAND_MAX ) * (RAND_max - RAND_min) + RAND_min;
-
-			} else if(*vec_pattern=='1'){
-
-				ptr->val[i] =(double) 1;
-
-			} else if(*vec_pattern=='2'){
-
-				ptr->val[i] = (double) 0;
-				
-			} else {
-				#if LOGGING
-					printf("\nERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");
-				#endif
-				MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
-			}
-			
+	for (int i=0; i<rows; ++i)
+	{
+		if(*vec_pattern=='0')
+		{
+			ptr->val[i] = ( (double)rand() / (double) RAND_MAX ) * (RAND_max - RAND_min) + RAND_min;
+		} 
+		else if(*vec_pattern=='1')
+		{
+			ptr->val[i] = (double) 1;
+		} 
+		else if(*vec_pattern=='2')
+		{
+			ptr->val[i] = (double) 0;	
+		} 
+		else 
+		{
 			#if LOGGING
-			printf(SPACING_FLOAT, ptr->val[i]);
-			printf("\n");
+				printf("\nERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");
 			#endif
+			return EXIT_FAILURE;
+		}
+		
+		#if LOGGING
+		printf(SPACING_FLOAT, ptr->val[i]);
+		printf("\n");
+		#endif
 	}
 	#if LOGGING
 	printf("\n...Done\n");
 	#endif
-	return ptr;
+	return SUCCESS;
 }
 
 
 void print_VEC(VECTOR* ptr){
 
-	IsPointerNull(ptr);
-
-	for (int i=0; i<ptr->length; ++i){
-			printf(SPACING_FLOAT, ptr->val[i]);
-		printf("\n");
+	if(ptr){
+		for (int i=0; i<ptr->length; ++i){
+				printf(SPACING_FLOAT, ptr->val[i]);
+			printf("\n");
+		}
 	}
+	else
+	{
+		printf("WARNING: print_VEC has received a NULL pointer\n");
+	}
+	
 	return;
 }
 
 void clean_VECTOR (VECTOR* ptr){
-	IsPointerNull(ptr);
 	
 	free(ptr->val);
 	free(ptr);
@@ -84,81 +93,79 @@ void clean_VECTOR (VECTOR* ptr){
 }
 
 void clean_CSR (CSR_MATRIX* ptr){
-	IsPointerNull(ptr);
 
 	free(ptr->banner);
 	free(ptr->indptr);
 	free(ptr->col_index);
 	free(ptr->val);
 	free(ptr);
+
 	return;
 }
 
 void print_CSR_matrix(CSR_MATRIX* ptr){
 
-	IsPointerNull(ptr);
-
-	printf("\nNon Zero values count: %d\n", ptr->nnz);
-	//print first array
-	printf("\nindPtr :");
-	
-	for (int i=0; i< (ptr->indptr_length); ++i){
-		printf(SPACING, (ptr->indptr[i]) );
-	}
-	printf("\nindCol :");
-	for (int j=0; j< (ptr->nnz); ++j){
-			printf(SPACING, (ptr->col_index[j]) );
+	if(ptr){
+		printf("\nNon Zero values count: %d\n", ptr->nnz);
+		//print first array
+		printf("\nindPtr :");
+		
+		for (int i=0; i< (ptr->indptr_length); ++i){
+			printf(SPACING, (ptr->indptr[i]) );
 		}
-	printf("\nValues :");
-	for (int k=0; k< (ptr->nnz); ++k){
-		printf(SPACING_FLOAT, (ptr->val[k]) );
+		printf("\nindCol :");
+		for (int j=0; j< (ptr->nnz); ++j){
+				printf(SPACING, (ptr->col_index[j]) );
+			}
+		printf("\nValues :");
+		for (int k=0; k< (ptr->nnz); ++k){
+			printf(SPACING_FLOAT, (ptr->val[k]) );
+		}
 	}
 	return;
 }
 
-CSR_MATRIX* init_CSR_MATRIX (const int indptr_length, const int nnz, const int col_length){
-
-	CSR_MATRIX* ptr;
+int init_CSR_MATRIX (const int indptr_length, const int nnz, CSR_MATRIX* ptr){
 	
 	ptr = malloc(sizeof(CSR_MATRIX));
-	IsPointerNull(ptr);
+
+	if(IsPointerNull(ptr) != SUCCESS) return EXIT_FAILURE;
 
 	//allocate indptr array
 	if(indptr_length > 0){
 		ptr->indptr = (int*)malloc(indptr_length*(sizeof(int))); 
-		IsPointerNull(ptr->indptr);
+		if(IsPointerNull(ptr->indptr) != SUCCESS) return EXIT_FAILURE;
 	}
 	//allocate col_index array
 	if(nnz>0){
 		ptr->col_index = (int*)malloc(nnz*(sizeof(int))); 
-		IsPointerNull(ptr->col_index);
+		if(IsPointerNull(ptr->col_index) != SUCCESS) return EXIT_FAILURE;
 
 		//allocate val array
 		ptr->val = (double*)malloc(nnz*(sizeof(double))); 
-		IsPointerNull(ptr->val);
+		if(IsPointerNull(ptr->val) != SUCCESS) return EXIT_FAILURE;
 	}
 	
 	// assign other struct var values
 	ptr->indptr_length=indptr_length;
 	ptr->nnz=nnz;
-	ptr->col_length=col_length;
 	
 	//init the indptr array to 0
 	for(int i=0; i<indptr_length; ++i){
 		ptr->indptr[i]=0;
 	}
-	return ptr;
+	return SUCCESS;
 }
 
 
-VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t){
+int CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t, VECTOR* result_vec){
 
-	VECTOR* result_vec;
-
-	IsPointerNull(CSR_matrix);
-	IsPointerNull(vec);
+	if ( IsPointerNull(CSR_matrix) != SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(vec) != SUCCESS) return EXIT_FAILURE;
 	
-	result_vec=init_VEC(CSR_matrix->indptr_length -1);
+	if ( init_VEC(CSR_matrix->indptr_length -1, result_vec) != SUCCESS){
+		return EXIT_FAILURE;
+	}
 
 	#if CSV_MODE == 1
 		double t0 = omp_get_wtime();
@@ -167,7 +174,8 @@ VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ //i is always the current row index (CSR) we need for calculating
 		
 		double temp_acc = 0.0;
-		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){ //There's at least a non zero elements in this row
+		//loop until there's at least a non zero elements in this row (or don't even loop if any)
+		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){ 
 			temp_acc += ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]);
 		}
 		result_vec->val[i] = temp_acc;
@@ -185,19 +193,17 @@ VECTOR* CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 		printf("\n...Done\n");
 	#endif
 	
-	return result_vec;
+	return SUCCESS;
 }
 
 
 
-VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double *t){
+int CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double *t, VECTOR* result_vec){
 
-	VECTOR* result_vec;
+	if ( IsPointerNull(CSR_matrix) != SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(vec) != SUCCESS) return EXIT_FAILURE;
 
-	IsPointerNull(CSR_matrix);
-	IsPointerNull(vec);
-
-	result_vec=init_VEC(CSR_matrix->indptr_length -1);
+	if ( init_VEC(CSR_matrix->indptr_length -1, result_vec)  != SUCCESS) return EXIT_FAILURE;
 
 	#if CSV_MODE == 1
 		double t0 = omp_get_wtime();
@@ -205,8 +211,12 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
 
 	#pragma omp parallel for
-	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ // the for loop has index, start and end as integer, and the counter is only modified inside the for fields... So it's compatible with for parallel parallelization.
-		double temp_acc = 0.0; // accumulator usage to prevent conflict cache access for doubles sharing the same cache line (it's local to each thread)
+	for(int i=0; i < (CSR_matrix->indptr_length -1); ++i){ 
+		// the for loop has index, start and end as integer, and the counter is only modified 
+		// inside the for fields... So it's compatible with for parallel parallelization.
+		double temp_acc = 0.0; 
+		// accumulator usage to prevent conflicting cache accesses for doubles sharing the 
+		// same cache line (it's local to each thread)
 		for(int k = CSR_matrix->indptr[i] ; k < CSR_matrix->indptr[(i+1)]; ++k){
 			temp_acc+= ( vec->val[ CSR_matrix->col_index[k] ] ) * (CSR_matrix->val[k]); 
 		} 		
@@ -224,14 +234,10 @@ VECTOR* CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, doub
 		print_VEC(result_vec);
 		printf("\n...Done\n");
 	#endif
-	return result_vec;
+	return SUCCESS;
 }
 
 
-
-
-// compare function for qsort, if rows are identical then sort by column the coo entries. 
-// NOTE if there are duplicate elements, exit with error
 int cmp_coo_entries(const void *a, const void *b)
 {
 	const COO_ENTRY *A = a;
@@ -245,14 +251,12 @@ int cmp_coo_entries(const void *a, const void *b)
 	if (A->col < B->col) return -1;
 	if (A->col > B->col) return  1;
 
-	#if LOGGING
 	printf("ERROR in SORTING read elements: duplicate element found for [%d][%d]\n", A->row, A->col);
-	#endif
-	MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
+	return 0;
 }
 
 
-CSR_MATRIX* read_matrix_MTX(char* file_path){
+int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 	int rows, cols, nnz;
 	int *rows_array;
@@ -264,7 +268,10 @@ CSR_MATRIX* read_matrix_MTX(char* file_path){
 		#if LOGGING
 		fprintf(stderr, "\nError: Could not read the matrix file %s\n", file_path);
 		#endif
-		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
+		free(rows_array);
+		free(cols_array);
+		if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor
+		return EXIT_FAILURE;
 	}
 	#if LOGGING
 		printf("\n Read matrix with size:%dx%d  and  nnz:%d\n", rows, cols, nnz);
@@ -283,11 +290,11 @@ CSR_MATRIX* read_matrix_MTX(char* file_path){
 		free(rows_array);
 		free(cols_array);
 		if(val_array!=NULL) free(val_array); // it can be null if matrix banner contains pattern descriptor
-		MPI_Abort(MPI_COMM_WORLD,EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	}
 		
-	COO_ENTRY *coo = malloc(nnz * sizeof(COO_ENTRY));
+	COO_ENTRY *coo = (COO_ENTRY*) malloc(nnz * sizeof(COO_ENTRY));
 	IsPointerNull(coo);
 	if (mm_is_pattern(matcode)){
 		for(int i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
@@ -314,21 +321,25 @@ CSR_MATRIX* read_matrix_MTX(char* file_path){
 	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
 	
 	// Init a CSR matrix without indptr set
-	CSR_MATRIX* CSR_matrix = init_CSR_MATRIX( (rows + 1), nnz, cols);
-	CSR_matrix->banner = mm_typecode_to_str(matcode);
+	if ( init_CSR_MATRIX( (rows + 1), nnz, csr_ptr) != SUCCESS)
+	{
+		return EXIT_FAILURE;
+	}
+
+	csr_ptr->banner = mm_typecode_to_str(matcode);
 
 	for(int j=0; j < nnz; ++j){
-		CSR_matrix->col_index[j] = coo[j].col;
-		CSR_matrix->val[j] = coo[j].val;
-
-		++CSR_matrix->indptr[(coo[j].row + 1)]; 	//add a 1 for each nnz value of the coo matrix (scrlling through rows) in the indptr[row index +1] array
+		csr_ptr->col_index[j] = coo[j].col;
+		csr_ptr->val[j] = coo[j].val;
+		//add a 1 for each nnz value of the coo matrix (scrlling through rows) in the indptr[row index +1] array
+		++csr_ptr->indptr[(coo[j].row + 1)]; 	
 	}
 	// clean coo
 	free(coo);
 	
 	// make the cumulative sum of elements in indptr
-	for(int p=1; p< (CSR_matrix->indptr_length); ++p){
-		CSR_matrix->indptr[p] += CSR_matrix->indptr[(p-1)];
+	for(int p=1; p< (csr_ptr->indptr_length); ++p){
+		csr_ptr->indptr[p] += csr_ptr->indptr[(p-1)];
 	}
 	
 	#if LOGGING
@@ -336,7 +347,7 @@ CSR_MATRIX* read_matrix_MTX(char* file_path){
 	print_CSR_matrix(CSR_matrix);
 	#endif
 	
-	return CSR_matrix;
+	return SUCCESS;
 }
 
 // function for percentils qsort
