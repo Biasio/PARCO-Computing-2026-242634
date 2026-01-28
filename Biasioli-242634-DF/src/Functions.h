@@ -15,8 +15,12 @@
 #define RAND_max 100  //max random range value (vector generator)
 
 
-#ifndef SUCCESS
-#define SUCCESS 0
+#ifndef MPI_SUCCESS
+#define MPI_SUCCESS 0
+#endif
+
+#ifndef EXIT_SUCCESS
+#define EXIT_SUCCESS 0
 #endif
 
 #ifndef EXIT_FAILURE
@@ -32,10 +36,9 @@
 #include <omp.h>
 #include <math.h>
 #include <mpi.h>
+#include <inttypes.h>
 
 #include "mmio.h"
-
-
 
 // NOTE! 
 //all relevant functions return an int, which is treated as
@@ -44,22 +47,23 @@
 // CUSTOM DATA STRUCTUREs
 
 typedef struct csr_matrix { //struct for storing Compressed Sparse Row matrices
-		int indptr_length; //=row size +1
-		int nnz;
+		uint32_t indptr_length; //=row size +1
+		uint32_t col_dim;
+		uint32_t nnz;
 		char* banner;
-		int* indptr;
-		int* col_index;
+		uint32_t* indptr;
+		uint32_t* col_index;
 		double* val;
 } CSR_MATRIX;
 
 typedef struct {
-	int row;
-	int col;
+	uint32_t row;
+	uint32_t col;
 	double val;
 } COO_ENTRY;
 
 typedef struct {
-	int length;
+	uint32_t length;
 	double* val;
 } VECTOR;
 
@@ -69,12 +73,12 @@ typedef struct {
 int IsPointerNull(void* ptr);
 
 // Initialize a vector struct of "rows" length (no data)
-int init_VEC (const int rows, VECTOR* ptr);
+int init_VEC (const uint32_t rows, VECTOR* ptr);
 
 // Initialize a vector with a pattern of data
 // 0=random, 1=all ones, 2= all zeroes. 
 // NOTE: the function will allocate the space for the vector 
-int init_rand_VEC(const int rows, const char* vec_pattern, VECTOR* ptr);
+int init_rand_VEC(const uint32_t rows, const char* vec_pattern, VECTOR* ptr);
 
 // print a vec struct
 void print_VEC(VECTOR* ptr);
@@ -90,7 +94,7 @@ void print_CSR_matrix(CSR_MATRIX* ptr);
 
 // constructor function for csr_matrix structs
 // (remember that indptr_length =row_count +1)!
-int init_CSR_MATRIX (const int indptr_length, const int nnz, CSR_MATRIX* ptr); 
+int init_CSR_MATRIX (const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size, CSR_MATRIX* ptr); 
 
 // serial imlementation of SpMV 
 int CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t, VECTOR* result_vec);
