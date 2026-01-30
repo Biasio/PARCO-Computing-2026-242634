@@ -7,6 +7,7 @@
 #PBS -l select=2:ncpus=4:mpiprocs=2:mem=1mb
 
 PBS_SCRIPT_NAME="DF.pbs"
+cd $PBS_O_WORKDIR
 
 # Check if the file exists in current directory
 if [ ! -f "$PBS_SCRIPT_NAME" ]; then
@@ -23,7 +24,7 @@ module load mpich-3.2.1--gcc-9.1.0
 module load perf
 
 echo -e "\nPBS START\n"
-cd $PBS_O_WORKDIR
+
 
 cd ../src
 #compile main with makefile (mpicc)
