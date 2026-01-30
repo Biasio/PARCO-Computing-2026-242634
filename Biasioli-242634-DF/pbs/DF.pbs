@@ -6,16 +6,7 @@
 #PBS -l walltime=2:00:00
 #PBS -l select=2:ncpus=4:mpiprocs=2:mem=1mb
 
-PBS_SCRIPT_NAME="DF.pbs"
 cd $PBS_O_WORKDIR
-
-# Check if the file exists in current directory
-if [ ! -f "$PBS_SCRIPT_NAME" ]; then
-    echo "Error: this PBS script needs to be launched from the folder where it's located '$PBS_SCRIPT_NAME'."
-    echo "Files in current dir $(pwd):"
-    ls -la
-    exit 1
-fi
 
 #Module loading
 module load gcc91
@@ -25,10 +16,8 @@ module load perf
 
 echo -e "\nPBS START\n"
 
-
 cd ../src
 #compile main with makefile (mpicc)
-make clean
 make all
 
 NTHREADS=16 #Parallel thread count for openmp
