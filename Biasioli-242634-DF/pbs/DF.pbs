@@ -10,7 +10,7 @@ PBS_SCRIPT_NAME="$(basename "$0")"
 
 # Check if the file exists in current directory
 if [ ! -f "$PBS_SCRIPT_NAME" ]; then
-    echo "Error: this PBS script needs to be launched from the folder where it's located '$PBS_SCRIPT_NAME'.
+    echo "Error: this PBS script needs to be launched from the folder where it's located '$PBS_SCRIPT_NAME'."
     echo "Files in current dir $(pwd):"
     ls -la
     exit 1
