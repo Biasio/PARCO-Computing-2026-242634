@@ -16,7 +16,7 @@
 // PREPROCESSOR COSTANTs
 
 #ifndef LOGGING
-	#define LOGGING 0
+	#define LOGGING 1
 #endif
 
 #ifndef OPENMP
