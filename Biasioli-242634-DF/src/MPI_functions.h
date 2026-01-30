@@ -24,27 +24,31 @@ The communications of data is sent with different tags:
 #define TAG_DATA_NZ_VALUE 5
 
 
-#define TAG_COMPUTE 10
-#define TAG_SENDBACK 20
-#define TAG_END 50
+#define TAG_START_DATA 20
+#define TAG_END_DATA 21
+#define TAG_SENDBACK 22
+#define TAG_END 23
 
-typedef struct csr_row { //struct for storing CSR matrices' rows
-		uint32_t global_row;
-        uint32_t nnz;
-		uint32_t* col_index;
-		double* val;
-} CSR_ROW;
+int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank);
 
-int Init_checks(int* arg_num, char *argv, int* comm_count, int* rank);
+int master_init_mtx_vec(char* arg, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
 
-int root_init_mtx_vec(char* arg, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
+uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
 int workers_init_mem(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
 
-int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, int *rank);
+int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, uint32_t *job_count);
 
-int TX_matrix(CSR_MATRIX *csr_matrix_a, VECTOR* vec_b, int *comm_size);
+int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_size);
 
-int RX_matrix(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
+int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size);
+
+int master_RX_data(VECTOR* result_vec, const int comm_size);
+
+int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank);
+
+int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr);
+
+int worker_TX_data(VECTOR* result_ptr);
 
 #endif

@@ -67,18 +67,26 @@ typedef struct {
 	double* val;
 } VECTOR;
 
+typedef struct csr_row { //struct for storing CSR matrices' rows
+		uint32_t global_row;
+        uint32_t nnz;
+		uint32_t* col_index;
+		double* val;
+} CSR_ROW;
+
+
 // FUNCTIONs PROTOTYPEs
 
 // if ptr is NULL return EXIT_FAILURE, SUCCESS otherwise
 int IsPointerNull(void* ptr);
 
 // Initialize a vector struct of "rows" length (no data)
-int init_VEC (const uint32_t rows, VECTOR* ptr);
+int init_VEC (VECTOR* ptr, const uint32_t rows);
 
 // Initialize a vector with a pattern of data
 // 0=random, 1=all ones, 2= all zeroes. 
 // NOTE: the function will allocate the space for the vector 
-int init_rand_VEC(const uint32_t rows, const char* vec_pattern, VECTOR* ptr);
+int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 
 // print a vec struct
 void print_VEC(VECTOR* ptr);
@@ -87,20 +95,26 @@ void print_VEC(VECTOR* ptr);
 void clean_VECTOR (VECTOR* ptr);
 
 // destructor function for csr_matrix struct
-void clean_CSR (CSR_MATRIX* ptr);	
+void clean_CSR_MTX(CSR_MATRIX* ptr);	
+
+// CSR ROW constructor
+int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length);
+
+// CSR ROW destructor
+void clean_CSR_ROW(CSR_ROW* csr_ptr);
 
 //print a csr struct
 void print_CSR_matrix(CSR_MATRIX* ptr); 
 
 // constructor function for csr_matrix structs
 // (remember that indptr_length =row_count +1)!
-int init_CSR_MATRIX (const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size, CSR_MATRIX* ptr); 
-
-// serial imlementation of SpMV 
-int CSR_matrix_and_VEC_mult_SERIAL(CSR_MATRIX* CSR_matrix, VECTOR* vec, double* t, VECTOR* result_vec);
+int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size); 
 
 // parallel imlementation of SpMV 
-int CSR_matrix_and_VEC_mult_OPENMP(CSR_MATRIX* CSR_matrix, VECTOR* vec, double *t, VECTOR* result_vec);
+int CSR_ROW_and_VEC_mult_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
+
+// serial imlementation of SpMV 
+int CSR_ROW_and_VEC_mult_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
 
 // compare function for qsort, if rows are identical then 
 // sort by column the coo entries. 
