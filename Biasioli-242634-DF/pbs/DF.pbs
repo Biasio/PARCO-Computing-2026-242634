@@ -41,11 +41,11 @@ echo -e "MPI processes count: $NPROCESSES\n"
 for matrix in ../MATRICES/*.mtx; do
 	echo -e "\tCurrent matrix: $matrix\n"
 
-	for (( k=1; k <= NTHREADS; k=k*2 ))
-	do
+	#for (( k=1; k <= NTHREADS; k=k*2 ))
+	#do
 		echo -e "\tCurrent thread count: $NTHREADS\n"
-		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS | tee -a $DATA_PATH
-	done
+		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS
+	#done
 done
 
 

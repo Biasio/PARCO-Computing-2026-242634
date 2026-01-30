@@ -24,8 +24,8 @@ int main(int argc, char *argv[]) {
 	
 
 	#if LOGGING
-		char filename[20];
-		snprintf(filename, sizeof(filename), "log_rank_%d.log", my_rank);
+		char filename[25];
+		snprintf(filename, sizeof(filename), "../Data/log_rank_%d.log", my_rank);
 		log_ptr = fopen(filename, "w");
 		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
 		{
@@ -97,7 +97,7 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 			fprintf(log_ptr, "LOGGING main: call for worker_mode\n");
 		#endif
-		
+
 		ret_code = worker_mode(csr_row, vec_b, result_vec, comm_size, my_rank);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
 		
