@@ -1,11 +1,9 @@
 #include "Functions.h"
 #include "MPI_functions.h"
 
-/*
-Possible upgrades:
-	1)root sends chunk size (per rank) instead of rows, in order to load balance and 
-		reduce mpi overhead over data size
-*/
+#if LOGGING
+    FILE* log_ptr = NULL; 
+#endif
 
 int main(int argc, char *argv[]) {
 
@@ -19,52 +17,95 @@ int main(int argc, char *argv[]) {
 	VECTOR *result_vec = NULL;
 	CSR_ROW* csr_row = NULL;
 
-
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
 	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 	MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 	
+
+	#if LOGGING
+		char filename[20];
+		snprintf(filename, sizeof(filename), "log_rank_%d.log", my_rank);
+		log_ptr = fopen(filename, "w");
+		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
+		{
+			if(my_rank == 0) fprintf(stderr, "ERROR: cannot create log files");
+			goto cleanup;
+		}	
+		fprintf(log_ptr, "Rank %d: MPI initialized. Comm size = %d\n", my_rank, comm_size);
+	#endif
+
 // environment check for correct arguments and comm_size
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING main: call for Init_checks\n");
+	#endif
 	ret_code = Init_checks(&argc, argv[2], comm_size, my_rank);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
-
 
 // master and workers mem init (alloc)
 	if(my_rank == 0)
     {
         // init of matrix and vector
+		#if LOGGING
+		fprintf(log_ptr, "LOGGING main: call for master_init_mem\n");
+		#endif
 		ret_code = master_init_mtx_vec(argv[1], csr_matrix_a, vec_b, result_vec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     } 
 	else
 	{
+		#if LOGGING
+		fprintf(log_ptr, "LOGGING main: call for workers_init_mem\n");
+		#endif
 		ret_code = workers_init_mem(csr_row, vec_b, result_vec);
 		if (ret_code!= EXIT_SUCCESS) goto cleanup;
 	}
 
 	// all ranks participate in the bcast for 
 	// the distribution of the vector
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING main: call for Bcast_vector\n");
+	#endif
+	
 	ret_code = Bcast_vector(csr_row, vec_b, result_vec, my_rank, comm_size, &job_count);
+	
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
-	// rank 0 distributes the rows of the mtx
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING main: Rank %d, vector broadcast complete\n", my_rank);
+	#endif
+
+	// rank 0 distributes the rows of the mtx and receives results
 	if (my_rank == 0)
 	{
+		#if LOGGING
+			fprintf(log_ptr, "LOGGING main: call for master_mode\n");
+		#endif
 	 	ret_code = master_mode(csr_matrix_a,
 				result_vec,
 				comm_size);
 				
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
-
-		// start sendback and wait for data
+		
+		#if LOGGING
+			fprintf(log_ptr, "Rank 0: Master mode complete\n");
+		#endif
+		ret_code = EXIT_SUCCESS;
 	}
-	else	//ranks != 0 receive rows of the mtx
+	else //ranks != 0 receive rows of the mtx computes and sendback results
 	{
+		#if LOGGING
+			fprintf(log_ptr, "LOGGING main: call for worker_mode\n");
+		#endif
+		
 		ret_code = worker_mode(csr_row, vec_b, result_vec, comm_size, my_rank);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
+		
+		#if LOGGING
+			fprintf(log_ptr, "Rank %d: Worker mode complete\n", my_rank);
+		#endif
+		ret_code = EXIT_SUCCESS;
 	}
-
 
 cleanup:
 	//clean on exit
@@ -74,8 +115,21 @@ cleanup:
 	clean_CSR_ROW(csr_row);
 
 	// if ret_code not SUCCESS Abort
-	if(ret_code != EXIT_SUCCESS) MPI_Abort(MPI_COMM_WORLD,ret_code);
+	if(ret_code != EXIT_SUCCESS) 
+	{
+		#if LOGGING
+			fprintf(log_ptr,
+				"ERROR in main: a function call has returned an error\n");
+		#endif
+		fclose(log_ptr);
+		MPI_Abort(MPI_COMM_WORLD,ret_code);
+	}
 
+	#if LOGGING
+		fprintf(log_ptr,
+			"LOGGING main: cleanup completed\n");
+	#endif
+	fclose(log_ptr);
 	MPI_Finalize();
 	return ret_code;
 }

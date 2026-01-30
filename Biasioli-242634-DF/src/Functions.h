@@ -1,15 +1,31 @@
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
 
-#ifndef CSV_MODE
-	#define CSV_MODE 1
-#endif
+// INCLUDED LIBRARIEs
+#include <time.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <omp.h>
+#include <math.h>
+#include <mpi.h>
+#include <inttypes.h>
+
+#include "mmio.h"
 
 // PREPROCESSOR COSTANTs
 
-#define LOGGING 0 //ON=1 OFF=0
-#define SPACING "%6d "  //Define the spacing (%*d) of printf for int elements 
-#define SPACING_FLOAT "%10.7f " //Define the spacing (%*f) of printf for floats elements 
+#ifndef LOGGING
+	#define LOGGING 0
+#endif
+
+#ifndef OPENMP
+	#define OPENMP 1
+#endif
+
+#define SPACING_U "%-10" PRIu32 " "  //Define the spacing of printf for uin32_t elements 
+#define SPACING_STRINGS "%-10s "  //Define the spacing of printf for string elements
+#define SPACING_FLOAT "%-10.4f " //Define the spacing of printf for floats elements 
 
 #define RAND_min 0  //min random range value (vector generator)
 #define RAND_max 100  //max random range value (vector generator)
@@ -27,18 +43,9 @@
 #define EXIT_FAILURE 1
 #endif
 
-
-// INCLUDED LIBRARIEs
-#include <time.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdint.h>
-#include <omp.h>
-#include <math.h>
-#include <mpi.h>
-#include <inttypes.h>
-
-#include "mmio.h"
+#if LOGGING
+	extern FILE* log_ptr;
+#endif
 
 // NOTE! 
 //all relevant functions return an int, which is treated as
@@ -74,7 +81,6 @@ typedef struct csr_row { //struct for storing CSR matrices' rows
 		double* val;
 } CSR_ROW;
 
-
 // FUNCTIONs PROTOTYPEs
 
 // if ptr is NULL return EXIT_FAILURE, SUCCESS otherwise
@@ -89,7 +95,7 @@ int init_VEC (VECTOR* ptr, const uint32_t rows);
 int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 
 // print a vec struct
-void print_VEC(VECTOR* ptr);
+void print_VECTOR(VECTOR* ptr);
 
 // destructor function for vector struct
 void clean_VECTOR (VECTOR* ptr);
@@ -103,7 +109,10 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length);
 // CSR ROW destructor
 void clean_CSR_ROW(CSR_ROW* csr_ptr);
 
-//print a csr struct
+//print a csr row struct
+void print_CSR_ROW(CSR_ROW* ptr);
+
+//print a csr mtx struct
 void print_CSR_matrix(CSR_MATRIX* ptr); 
 
 // constructor function for csr_matrix structs
@@ -111,10 +120,10 @@ void print_CSR_matrix(CSR_MATRIX* ptr);
 int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size); 
 
 // parallel imlementation of SpMV 
-int CSR_ROW_and_VEC_mult_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
+int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
 
 // serial imlementation of SpMV 
-int CSR_ROW_and_VEC_mult_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
+int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
 
 // compare function for qsort, if rows are identical then 
 // sort by column the coo entries. 

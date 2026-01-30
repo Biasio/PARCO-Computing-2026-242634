@@ -13,7 +13,8 @@ SRCS=$(wildcard *.c)
 OBJS=$(SRCS:.c=.o)
 TARGET=main
 
-main: CFLAGS += -DCSV_MODE=1
+main: CFLAGS += -DLOGGING=1 -DOPENMP=1
+
 main: $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) -o $@
 
