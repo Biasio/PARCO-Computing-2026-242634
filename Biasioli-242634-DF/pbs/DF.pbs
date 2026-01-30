@@ -6,7 +6,7 @@
 #PBS -l walltime=2:00:00
 #PBS -l select=2:ncpus=4:mpiprocs=2:mem=1mb
 
-PBS_SCRIPT_NAME="$(basename "$0")"
+PBS_SCRIPT_NAME="DF.pbs"
 
 # Check if the file exists in current directory
 if [ ! -f "$PBS_SCRIPT_NAME" ]; then
