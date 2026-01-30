@@ -45,7 +45,7 @@ for matrix in ../MATRICES/*.mtx; do
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
 		echo -e "\tCurrent thread count: $NTHREADS\n"
-		mpiexec -genvlist OMP_PROC_BIND,OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS
+		mpiexec -x OMP_PROC_BIND -x OMP_PLACE -np $NPROCESSES ./main $matrix $NTHREADS
 	#done
 done
 
