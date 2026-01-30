@@ -19,7 +19,7 @@ cd $PBS_O_WORKDIR
 cd ../src
 #compile main with makefile (mpicc)
 make clean
-make main
+make all
 
 NTHREADS=16 #Parallel thread count for openmp
 NPROCESSES=10	#Process count for MPI
