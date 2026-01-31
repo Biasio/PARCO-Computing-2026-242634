@@ -4,7 +4,7 @@
 int IsPointerNull (void* ptr) {
 	if(ptr==NULL)		 
 	{
-		fprintf(log_ptr, "Error! pointer is NULL.\n");	
+		fprintf(log_ptr, "ERROR in IsPointerNull: pointer is NULL.\n");	
 		return EXIT_FAILURE;
 	}
 	return EXIT_SUCCESS;
@@ -13,7 +13,7 @@ int IsPointerNull (void* ptr) {
 int init_VEC (VECTOR* ptr, const uint32_t rows){
 
 	#if LOGGING
-		fprintf(log_ptr, "Init_Vec: allocating VECTOR struct\n");
+		fprintf(log_ptr, "LOGGING in Init_Vec: allocating VECTOR struct\n");
 	#endif
 
 	if(IsPointerNull(ptr) != EXIT_SUCCESS)
@@ -23,7 +23,7 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 	}
 
 	#if LOGGING
-		fprintf(log_ptr, "Init_Vec: allocating val array\n");
+		fprintf(log_ptr, "LOGGING in Init_Vec: allocating val array\n");
 	#endif
 
 	ptr->length=rows;
@@ -38,7 +38,7 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 
 int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 	#if LOGGING
-		fprintf(log_ptr, "Init_rand_Vec: calling init_VEC\n");
+		fprintf(log_ptr, "LOGGING in Init_rand_Vec: calling init_VEC\n");
 	#endif
 
 	if (init_VEC(ptr, rows) != EXIT_SUCCESS)
@@ -47,7 +47,7 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 	}
 
 	#if LOGGING
-		fprintf(log_ptr, "Init_rand_Vec: Populating the random vector...\n");
+		fprintf(log_ptr, "LOGGING in Init_rand_Vec: Populating the random vector...\n");
 	#endif
 
 	for (uint32_t i=0; i<rows; ++i)
@@ -74,11 +74,12 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 		}
 		
 		#if LOGGING && EXTENDED_LOGGING
+			fprintf(log_ptr, "EXTENDED_LOGGING in init_rand_VEC: generated VECTOR:\n");
 			print_VECTOR(ptr);
 		#endif
 	}
 	#if LOGGING
-		fprintf(log_ptr, "\n..Done\n");
+		fprintf(log_ptr, "LOGGING in init_rand_VEC: Success\n");
 	#endif
 	return EXIT_SUCCESS;
 }
@@ -126,13 +127,13 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
     if(length <= 0)
 	{
 		#if LOGGING
-			fprintf(log_ptr, "ERROR: Init_CSR_ROW length parameter is <=0\n");
+			fprintf(log_ptr, "ERROR in Init_CSR_ROW: length parameter is <=0\n");
 		#endif
 		return EXIT_FAILURE;
 	} 
 
 	#if LOGGING
-		fprintf(log_ptr, "Init_CSR_ROW: allocating csr_row's arrays\n");
+		fprintf(log_ptr, "LOGGING in Init_CSR_ROW: allocating csr_row's arrays\n");
 	#endif
 
     csr_ptr->col_index = (uint32_t*) malloc(length * sizeof(uint32_t));
@@ -148,7 +149,7 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
 
     cleanup:
 	#if LOGGING
-		fprintf(log_ptr, "ERROR: Init_CSR_ROW, allocation failed\n");
+		fprintf(log_ptr, "ERROR in Init_CSR_ROW: allocation of arrays failed\n");
 	#endif
     free(csr_ptr->col_index);
     free(csr_ptr->val);
@@ -326,7 +327,9 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 	#endif
 
 	#if LOGGING && EXTENDED_LOGGING
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
 		print_CSR_ROW(csr_ptr);
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
 		print_VECTOR(vec_ptr);
 	#endif
 
@@ -347,7 +350,8 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 	#endif
 	
 	#if LOGGING && EXTENDED_LOGGING
-			print_VECTOR(result_ptr);
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: result VECTOR:\n");
+		print_VECTOR(result_ptr);
 	#endif
 
 	return EXIT_SUCCESS;
@@ -369,12 +373,14 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nLOGGING inSpmv_SERIAL: multiplying the CSR row "
+			"\nLOGGING in Spmv_SERIAL: multiplying the CSR row "
 			"with the vector.\n");
 	#endif
 
 	#if LOGGING && EXTENDED_LOGGING
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
 		print_CSR_ROW(csr_ptr);
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: vector:\n");
 		print_VECTOR(vec_ptr);
 	#endif
 	
@@ -395,6 +401,7 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 	#endif
 	
 	#if LOGGING && EXTENDED_LOGGING
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: result VECTOR:\n");
 		print_VECTOR(result_ptr);
 	#endif
 
@@ -416,7 +423,7 @@ int cmp_coo_entries(const void *a, const void *b)
 	if (A->col < B->col) return -1;
 	if (A->col > B->col) return  1;
 
-	fprintf(log_ptr, "ERROR in SORTING mtx file elements: duplicate element found for "
+	fprintf(log_ptr, "ERROR in cmp_coo_entries: duplicate element found for "
 		"[%" PRIu32 "][%" PRIu32 "] and [%" PRIu32 "][%" PRIu32 "]\n", 
 		A->row, A->col, B->row, B->col);
 	return 0;
@@ -435,7 +442,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nLOGGING in read_matrix_MTX: parsing %s\n", file_path);
+			"LOGGING in read_matrix_MTX: parsing %s\n", file_path);
 	#endif
 
 	f = fopen(file_path, "r");
@@ -444,7 +451,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	{
 		#if LOGGING
 			fprintf(log_ptr, 
-				"\nError: read_matrix_MTX could not open %s\n", file_path);
+				"ERROR in read_matrix_MTX: could not open %s\n", file_path);
 		#endif
 		return EXIT_FAILURE;
 	} 
@@ -453,7 +460,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	{
 		#if LOGGING
 			fprintf(log_ptr, 
-				"\nError: read_matrix_MTX could not read the "
+				"ERROR in read_matrix_MTX: could not read the "
 				"matrix banner\n");
 		#endif
 		goto cleanup;
@@ -478,7 +485,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	{
 		#if LOGGING
 			fprintf(log_ptr, 
-				"\nError: read_matrix_MTX could not read the "
+				"ERROR in read_matrix_MTX: could not read the "
 				"matrix file sizes %s\n", file_path);
 		#endif
 		goto cleanup;
@@ -487,7 +494,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	if(N >= UINT32_MAX || M >= UINT32_MAX)
 	{
 		#if LOGGING
-			fprintf(log_ptr, "\nError: read_matrix_MTX, matrix %s is too large.\n", 
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n", 
 				file_path);
 		#endif
 		goto cleanup;
@@ -503,7 +510,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
-			fprintf(log_ptr, "\nError: read_matrix_MTX could not parse the file %s\n", file_path);
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: could not parse the file %s\n", file_path);
 		#endif
 		goto cleanup;
 	}
@@ -517,7 +524,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING read_matrix_MTX: allocating COO matrix.");
+		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating COO matrix.\n");
 	#endif
 		
 	COO_ENTRY *coo = (COO_ENTRY*) malloc(nnz * sizeof(COO_ENTRY));
@@ -554,14 +561,14 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	free(val_array);
 
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING read_matrix_MTX: ordering COO entries.");
+		fprintf(log_ptr, "LOGGING in read_matrix_MTX: ordering COO entries.\n");
 	#endif
 	
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
 	
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING read_matrix_MTX: allocating the CSR matrix.");
+		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating the CSR matrix.\n");
 	#endif
 	// Init a CSR matrix without indptr set
 	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), nnz, cols) != EXIT_SUCCESS)
@@ -573,7 +580,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	}
 
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING read_matrix_MTX: converting COO into CSR.");
+		fprintf(log_ptr, "LOGGING in read_matrix_MTX: converting COO into CSR.\n");
 	#endif
 
 	csr_ptr->banner = mm_typecode_to_str(matcode);
@@ -593,7 +600,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	}
 	
 	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "\n read_matrix_MTX: parsed CSR matrix...\n");
+		fprintf(log_ptr, "EXTENDED_LOGGING in read_matrix_MTX: parsed CSR matrix:\n");
 		print_CSR_matrix(csr_ptr);
 	#endif
 	
