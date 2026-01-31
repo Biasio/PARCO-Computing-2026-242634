@@ -442,7 +442,30 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		#endif
 		return EXIT_FAILURE;
 	} 
-    
+
+	if( mm_read_banner(f, &matcode) != 0 )
+	{
+		#if LOGGING
+			fprintf(log_ptr, 
+				"\nError: read_matrix_MTX could not read the "
+				"matrix banner\n");
+		#endif
+		goto cleanup;
+	} 
+
+	// CHECKS for complex elements (not supported)
+	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
+			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
+				"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
+		#endif
+		goto cleanup;
+	}
+
+	rewind(f);
+	
 	// check for mtx size
 	if( mm_read_mtx_crd_size(f, &rows, &cols, &nnz) != 0 )
 	{
@@ -486,16 +509,6 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		fprintf(log_ptr, "BANNER for %s:\n[%s]\n", file_path, mm_typecode_to_str(matcode));
 	#endif
 
-	// CHECKS for complex elements (not supported)
-	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
-			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
-				"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
-		#endif
-		goto cleanup;
-	}
 
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING read_matrix_MTX: allocating COO matrix.");
