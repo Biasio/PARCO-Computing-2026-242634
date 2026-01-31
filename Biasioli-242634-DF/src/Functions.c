@@ -459,8 +459,6 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 			goto cleanup;
 		}
 	}
-
-	fclose(f);
 	
 	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
