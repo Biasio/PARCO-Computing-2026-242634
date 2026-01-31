@@ -1,7 +1,7 @@
 */.DS_store
 *.o
 *.exe
-*.log
+./*.log
 *.aux
 *.tex
 *.out
@@ -11,4 +11,4 @@ main
 main_parallel
 main_serial
 .~lock.*#
-*.csv/
+*/*.csv

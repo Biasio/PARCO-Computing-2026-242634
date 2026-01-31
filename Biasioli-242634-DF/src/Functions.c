@@ -324,10 +324,11 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		fprintf(log_ptr, 
 			"\nSpmv_OPENMP: multiplying the CSR row "
 			"with a vector and printing the resulting vector.\n");
-		#if EXTENDED_LOGGING	
-			print_CSR_ROW(csr_ptr);
-			print_VECTOR(vec_ptr);
-		#endif
+	#endif
+	
+	#if LOGGING && EXTENDED_LOGGING
+		print_CSR_ROW(csr_ptr);
+		print_VECTOR(vec_ptr);
 	#endif
 
 	#if !LOGGING
@@ -371,11 +372,13 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		fprintf(log_ptr, 
 			"\nSpmv_OPENMP: multiplying the CSR row "
 			"with a vector and printing the resulting vector.\n");
-		#if EXTENDED_LOGGING
-			print_CSR_ROW(csr_ptr);
-			print_VECTOR(vec_ptr);
-		#endif
 	#endif
+
+	#if LOGGING && EXTENDED_LOGGING
+		print_CSR_ROW(csr_ptr);
+		print_VECTOR(vec_ptr);
+	#endif
+	
 
 	#if !LOGGING
 		t0 = omp_get_wtime();
