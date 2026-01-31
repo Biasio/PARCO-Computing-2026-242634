@@ -99,6 +99,12 @@ int mm_read_banner(FILE *f, MM_typecode *matcode){
     if (fgets(line, MM_MAX_LINE_LENGTH, f) == NULL) 
         return MM_PREMATURE_EOF;
 
+    printf("\n[DEBUG] File Pointer pos: %ld\n", ftell(f));
+    printf("[DEBUG] Banner Line String: '%s'\n", line);
+    printf("[DEBUG] Banner Line Hex:    ");
+    for(int i=0; i<15 && line[i] != '\0'; i++) printf("%02X ", (unsigned char)line[i]);
+    printf("\n--------------------------------\n");
+
     if (sscanf(line, "%s %s %s %s %s", banner, mtx, crd, data_type, 
         storage_scheme) != 5)
         return MM_PREMATURE_EOF;
@@ -197,6 +203,35 @@ int mm_read_mtx_crd_size(FILE *f, uint32_t *M, uint32_t *N, uint32_t *nz ){
     do
     {
         num_items_read = fscanf(f, "%" SCNu32 " %" SCNu32 " %" SCNu32, M, N, nz); 
+        if (num_items_read == EOF) return MM_PREMATURE_EOF;
+    }
+    while (num_items_read != 3);
+
+    return 0;
+}
+
+int mm_read_mtx_crd_size_uint64(FILE *f, uint64_t *M, uint64_t *N, uint64_t *nz ){
+    char line[MM_MAX_LINE_LENGTH];
+    int num_items_read;
+
+    /* set return null parameter values, in case we exit with errors */
+    *M = *N = *nz = 0;
+
+    /* now continue scanning until you reach the end-of-comments */
+    do 
+    {
+        if (fgets(line,MM_MAX_LINE_LENGTH,f) == NULL) 
+            return MM_PREMATURE_EOF;
+    }while (line[0] == '%');
+
+    /* line[] is either blank or has M,N, nz */
+    if (sscanf(line, "%" SCNu64 " %" SCNu64 " %" SCNu64, M, N, nz) == 3)
+        return 0;
+        
+    else
+    do
+    {
+        num_items_read = fscanf(f, "%" SCNu64 " %" SCNu64 " %" SCNu64, M, N, nz); 
         if (num_items_read == EOF) return MM_PREMATURE_EOF;
     }
     while (num_items_read != 3);

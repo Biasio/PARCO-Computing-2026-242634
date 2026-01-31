@@ -453,6 +453,8 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		goto cleanup;
 	} 
 
+	rewind(f);
+
 	// CHECKS for complex elements (not supported)
 	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
 			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
@@ -463,11 +465,10 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		#endif
 		goto cleanup;
 	}
-
-	rewind(f);
 	
+	uint64_t N,M,v;
 	// check for mtx size
-	if( mm_read_mtx_crd_size(f, &rows, &cols, &nnz) != 0 )
+	if( mm_read_mtx_crd_size_uint64(f, &N, &M, &v) != 0 )
 	{
 		#if LOGGING
 			fprintf(log_ptr, 
@@ -476,17 +477,16 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		#endif
 		goto cleanup;
 	} 
-	else
+	
+	if(N >= UINT32_MAX || M >= UINT32_MAX)
 	{
-		if(rows >= UINT32_MAX || cols >= UINT32_MAX)
-		{
-			#if LOGGING
-				fprintf(log_ptr, "\nError: read_matrix_MTX, matrix %s is too large.\n", 
-					file_path);
-			#endif
-			goto cleanup;
-		}
+		#if LOGGING
+			fprintf(log_ptr, "\nError: read_matrix_MTX, matrix %s is too large.\n", 
+				file_path);
+		#endif
+		goto cleanup;
 	}
+
 
 	if (f != NULL) fclose(f);
 	

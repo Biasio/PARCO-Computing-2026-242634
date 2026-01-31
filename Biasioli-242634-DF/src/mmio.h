@@ -25,6 +25,7 @@ char *mm_typecode_to_str(MM_typecode matcode);
 
 int mm_read_banner(FILE *f, MM_typecode *matcode);
 int mm_read_mtx_crd_size(FILE *f, uint32_t *M, uint32_t *N, uint32_t *nz);
+int mm_read_mtx_crd_size_uint64(FILE *f, uint64_t *M, uint64_t *N, uint64_t *nz);
 int mm_read_mtx_array_size(FILE *f, uint32_t *M, uint32_t *N);
 int mm_read_mtx_crd(char *fname, uint32_t *M, uint32_t *N, uint32_t *nz, uint32_t **I, uint32_t **J, double **val, MM_typecode *matcode);
 
