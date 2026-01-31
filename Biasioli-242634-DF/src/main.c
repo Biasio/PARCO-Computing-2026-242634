@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for Init_checks\n");
 	#endif
-	ret_code = Init_checks(&argc, argv[2], comm_size, my_rank);
+	ret_code = Init_checks(&argc, argv, comm_size, my_rank);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 // master and workers mem init (alloc)
@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mem\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv[1], csr_matrix_a, vec_b, result_vec);
+		ret_code = master_init_mtx_vec(argv, csr_matrix_a, vec_b, result_vec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     } 
 	else

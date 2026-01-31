@@ -29,9 +29,9 @@ The communications of data is sent with different tags:
 #define TAG_SENDBACK 22
 #define TAG_END 23
 
-int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank);
+int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
-int master_init_mtx_vec(char* arg, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
+int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 

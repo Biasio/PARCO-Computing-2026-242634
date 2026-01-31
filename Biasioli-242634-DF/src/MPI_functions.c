@@ -1,7 +1,7 @@
 #include "MPI_functions.h"
 
 
-int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank){
+int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank){
 		// check for comm size
 	if(comm_count<2)
 	{
@@ -11,7 +11,7 @@ int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank){
 	}
 
 	//check for program arguments
-	if (*arg_num != 2)
+	if (*arg_num != 3)
 	{
         if(rank == 0) fprintf(stderr,
 			            "\nUsage: Program <path-to-mtx-file> <openmp-num-of-threads>\n>");
@@ -19,7 +19,7 @@ int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank){
 	}
 
     ///////////// OpenMP Setup //////////////////
-	long int thread_count = strtol(argv, NULL, 10);
+	long int thread_count = strtol(argv[2], NULL, 10);
 
 	if(omp_get_max_threads() < thread_count)
 	{
@@ -39,14 +39,14 @@ int Init_checks(int* arg_num, char *argv, const int comm_count, const int rank){
 
 
 
-int master_init_mtx_vec(char* arg, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr){
+int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr){
     // init of matrix and vector
     int ret_code=EXIT_FAILURE;
 
     #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for read_matrix_MTX\n");
 	#endif
-    ret_code = read_matrix_MTX(arg, csr_ptr);
+    ret_code = read_matrix_MTX(argv[1], csr_ptr);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
     #if LOGGING
