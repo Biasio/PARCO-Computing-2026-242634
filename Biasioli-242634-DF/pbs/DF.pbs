@@ -35,6 +35,8 @@ export OMP_PLACES="cores"
 #prepare data files
 rm -f $DATA_PATH
 touch $DATA_PATH
+rm -f ../Data/log.err
+touch ../Data/log.err
 
 for logs in ../Data/*.log; do
 	rm -f $logs
@@ -49,7 +51,7 @@ for matrix in ../MATRICES/*.mtx; do
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
 		echo -e "\tCurrent thread count: $NTHREADS\n"
-		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS
+		mpiexec -x OMP_PROC_BIND -x OMP_PLACES -np $NPROCESSES ./main $matrix $NTHREADS | tee ../Data/log.err
 	#done
 done
 
