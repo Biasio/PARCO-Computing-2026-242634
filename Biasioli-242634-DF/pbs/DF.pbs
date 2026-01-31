@@ -29,9 +29,9 @@ NPROCESSES=10	#Process count for MPI
 export OMP_PROC_BIND="TRUE"
 export OMP_PLACES="cores"
 
-
 #prepare data files
-rm -f ../Data/*
+rm -f ../Data/* && echo -e "cleaned Data dir\n"
+
 
 echo -e "MPI processes count: $NPROCESSES\n"
 
@@ -42,9 +42,7 @@ for matrix in ../MATRICES/*.mtx; do
 
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
-		echo -e "\tCurrent thread count: $NTHREADS\n"
-		mpiexec -genvlist OMP_PROC_BIND,OMP_PLACES -np $NPROCESSES ./main "$matrix" "$NTHREADS"
-		#
+		mpiexec -genvlist OMP_PROC_BIND, OMP_PLACES -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
 	#done
 done
 
