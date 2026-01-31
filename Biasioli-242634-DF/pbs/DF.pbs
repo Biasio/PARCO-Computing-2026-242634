@@ -13,14 +13,12 @@ module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
 module load make-4.3
 module load mpich-3.2.1--gcc-9.1.0
-#module load openmpi-3.0.0--gcc-9.1.0
-#module load cuda-10.0  
 
 echo -e "\nPBS START\n"
 
 cd ../src
 #compile main with makefile (mpicc)
-make all
+make all || exit 1
 
 NTHREADS=4 #Parallel thread count for openmp
 NPROCESSES=10	#Process count for MPI
@@ -32,6 +30,11 @@ export OMP_PLACES="cores"
 #prepare data files
 rm -rf ../Data/* && echo -e "cleaned Data dir\n"
 
+for (( my_rank=0; my_rank<NPROCESSES; my_rank++ ))
+do
+    filename="../Data/rank_${my_rank}.log"
+    touch $filename && echo -e "Created filename: $filename\n"
+done
 
 echo -e "MPI processes count: $NPROCESSES\n"
 
@@ -45,7 +48,6 @@ for matrix in ../MATRICES/*.mtx; do
 		mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
 	#done
 done
-
 
 echo -e "\nPBS END\n"
 exit 0
