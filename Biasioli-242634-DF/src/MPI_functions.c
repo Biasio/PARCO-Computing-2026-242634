@@ -44,7 +44,7 @@ int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTO
     int ret_code=EXIT_FAILURE;
 
     #if LOGGING
-		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for read_matrix_MTX\n");
+		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for read_matrix_MTX(%s,...)\n", argv[1]);
 	#endif
     ret_code = read_matrix_MTX(argv[1], csr_ptr);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
