@@ -26,13 +26,16 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
         #if LOGGING
             fprintf(log_ptr,
                 "WARNING: thread count is too big, this machine max "
-                "threads count is: %d.\n"
-                "The thread count is set to the above value.", omp_get_max_threads());
+                "threads count is: %d.\n", omp_get_max_threads());
         #endif
         thread_count = omp_get_max_threads();
 	}
 	//omp_set_schedule(omp_sched_dynamic,1);
 	omp_set_num_threads(thread_count);
+    #if LOGGING
+            fprintf(log_ptr,
+                "The thread count is set to %d\n", thread_count);
+    #endif
 
 	return EXIT_SUCCESS;
 }

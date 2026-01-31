@@ -47,7 +47,7 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 	}
 
 	#if LOGGING
-	fprintf(log_ptr, "Init_rand_Vec: Populating the random vector...\n");
+		fprintf(log_ptr, "Init_rand_Vec: Populating the random vector...\n");
 	#endif
 
 	for (uint32_t i=0; i<rows; ++i)
