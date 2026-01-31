@@ -426,7 +426,12 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	double *val_array;
 	MM_typecode matcode;
 	FILE* f=NULL;
-	
+
+	#if LOGGING
+		fprintf(log_ptr, 
+			"\nLOGGING in read_matrix_MTX: parsing %s\n", file_path);
+	#endif
+
 	f = fopen(file_path, "r");
 
 	if (f == NULL)
@@ -462,6 +467,11 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 	if (f != NULL) fclose(f);
 	
+	#if LOGGING
+			fprintf(log_ptr, 
+				"LOGGING in read_matrix_MTX: found compatible sizes for the matrix\n");
+	#endif
+
 	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
 			fprintf(log_ptr, "\nError: read_matrix_MTX could not parse the file %s\n", file_path);
@@ -470,7 +480,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	}
 
 	#if LOGGING
-		fprintf(log_ptr, "\n read_matrix_MTX parsed the following matrix infos, "
+		fprintf(log_ptr, "LOGGING in read_matrix_MTX: parsed the following matrix infos, "
 			"size:%" PRIu32 "x%" PRIu32 " and  nnz:%" PRIu32 "\n", rows, cols, nnz);
 
 		fprintf(log_ptr, "BANNER for %s:\n[%s]\n", file_path, mm_typecode_to_str(matcode));
