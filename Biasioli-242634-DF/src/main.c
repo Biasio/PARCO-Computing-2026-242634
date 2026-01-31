@@ -34,7 +34,10 @@ int main(int argc, char *argv[]) {
 			goto cleanup;
 		}	
 		setbuf(log_ptr, NULL);
+		fprintf(log_ptr, "\n\n---------------------------------------------------------------\n");
 		fprintf(log_ptr, "Rank %d: MPI initialized. Comm size = %d\n", my_rank, comm_size);
+		fprintf(log_ptr, "Matrix file: %s\n", argv[2]);
+		fprintf(log_ptr, "---------------------------------------------------------------\n");
 	#endif
 
 // environment check for correct arguments and comm_size
