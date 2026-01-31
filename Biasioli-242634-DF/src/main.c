@@ -2,7 +2,7 @@
 #include "MPI_functions.h"
 
 #if LOGGING
-    FILE* log_ptr = NULL; 
+    FILE* log_ptr; 
 #endif
 
 int main(int argc, char *argv[]) {
@@ -12,10 +12,10 @@ int main(int argc, char *argv[]) {
 	int ret_code = EXIT_SUCCESS;
 	uint32_t job_count = 0;
 
-	CSR_MATRIX *csr_matrix_a = NULL;
-	VECTOR *vec_b = NULL;
-	VECTOR *result_vec = NULL;
-	CSR_ROW* csr_row = NULL;
+	CSR_MATRIX *csr_matrix_a;
+	VECTOR *vec_b;
+	VECTOR *result_vec;
+	CSR_ROW* csr_row;
 
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
     {
         // init of matrix and vector
 		#if LOGGING
-		fprintf(log_ptr, "LOGGING main: call for master_init_mem\n");
+		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
 		ret_code = master_init_mtx_vec(argv, csr_matrix_a, vec_b, result_vec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
