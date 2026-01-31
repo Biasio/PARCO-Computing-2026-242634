@@ -105,7 +105,7 @@ void print_VECTOR(VECTOR* ptr){
 
 void clean_VECTOR (VECTOR* ptr){
 	free(ptr->val);
-	free(ptr);
+	//free(ptr);
 	return;
 }
 
@@ -116,7 +116,7 @@ void clean_CSR_MTX(CSR_MATRIX* ptr){
 	free(ptr->indptr);
 	free(ptr->col_index);
 	free(ptr->val);
-	free(ptr);
+	//free(ptr);
 	return;
 }
 
@@ -162,7 +162,7 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
 void clean_CSR_ROW(CSR_ROW* csr_ptr){
     free(csr_ptr->col_index);
     free(csr_ptr->val);
-    free(csr_ptr);
+    //free(csr_ptr);
 
     return;
 }
@@ -486,6 +486,10 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		#endif
 		goto cleanup;
 	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING read_matrix_MTX: allocating COO matrix.");
+	#endif
 		
 	COO_ENTRY *coo = (COO_ENTRY*) malloc(nnz * sizeof(COO_ENTRY));
 	if( IsPointerNull(coo) != EXIT_SUCCESS ) 
@@ -519,10 +523,17 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	free(rows_array);
 	free(cols_array);
 	free(val_array);
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING read_matrix_MTX: ordering COO entries.");
+	#endif
 	
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
 	
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING read_matrix_MTX: allocating the CSR matrix.");
+	#endif
 	// Init a CSR matrix without indptr set
 	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), nnz, cols) != EXIT_SUCCESS)
 	{
@@ -532,8 +543,12 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		goto cleanup;
 	}
 
-	csr_ptr->banner = mm_typecode_to_str(matcode);
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING read_matrix_MTX: converting COO into CSR.");
+	#endif
 
+	csr_ptr->banner = mm_typecode_to_str(matcode);
+	
 	for(uint32_t j=0; j < nnz; ++j){
 		csr_ptr->col_index[j] = coo[j].col;
 		csr_ptr->val[j] = coo[j].val;
