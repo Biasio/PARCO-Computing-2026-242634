@@ -30,11 +30,10 @@ int main(int argc, char *argv[]) {
 		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
 		{
 			if(my_rank == 0) fprintf(stderr, "ERROR: cannot create log files");
-			fflush(log_ptr);
+			fflush(stderr);
 			goto cleanup;
 		}	
 		fprintf(log_ptr, "Rank %d: MPI initialized. Comm size = %d\n", my_rank, comm_size);
-		fflush(log_ptr);
 	#endif
 
 // environment check for correct arguments and comm_size
