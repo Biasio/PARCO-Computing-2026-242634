@@ -33,6 +33,7 @@ int main(int argc, char *argv[]) {
 			fflush(stderr);
 			goto cleanup;
 		}	
+		setbuf(log_ptr, NULL);
 		fprintf(log_ptr, "Rank %d: MPI initialized. Comm size = %d\n", my_rank, comm_size);
 	#endif
 
