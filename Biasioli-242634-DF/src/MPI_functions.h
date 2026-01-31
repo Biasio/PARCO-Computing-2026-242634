@@ -35,8 +35,6 @@ int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTO
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
-int workers_init_mem(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
-
 int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, uint32_t *job_count);
 
 int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_size);

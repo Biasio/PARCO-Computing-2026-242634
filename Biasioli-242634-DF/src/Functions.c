@@ -11,17 +11,14 @@ int IsPointerNull (void* ptr) {
 }
 
 int init_VEC (VECTOR* ptr, const uint32_t rows){
-	clean_VECTOR(ptr);
 
 	#if LOGGING
 		fprintf(log_ptr, "Init_Vec: allocating VECTOR struct\n");
 	#endif
 
-	ptr = malloc(sizeof(VECTOR));
-
 	if(IsPointerNull(ptr) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate VECTOR struct\n");
+		fprintf(log_ptr, "ERROR in Init_Vec: passed VECTOR struct is NULL\n");
 		return EXIT_FAILURE;
 	}
 
@@ -34,14 +31,12 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
 	{
 		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
-		free(ptr);
 		return EXIT_FAILURE;
 	}
 	return EXIT_SUCCESS;
 }
 
 int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
-
 	#if LOGGING
 		fprintf(log_ptr, "Init_rand_Vec: calling init_VEC\n");
 	#endif
@@ -71,8 +66,10 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 		} 
 		else 
 		{
-			fprintf(log_ptr, "ERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");	
-			clean_VECTOR(ptr);
+			#if LOGGING
+				fprintf(log_ptr, "ERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");	
+			#endif
+			free(ptr->val);
 			return EXIT_FAILURE;
 		}
 		
@@ -127,8 +124,6 @@ void clean_CSR_MTX(CSR_MATRIX* ptr){
 
 int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
 
-    clean_CSR_ROW(csr_ptr);
-
     if(length <= 0)
 	{
 		#if LOGGING
@@ -138,11 +133,8 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
 	} 
 
 	#if LOGGING
-		fprintf(log_ptr, "Init_CSR_ROW: allocating csr_row struct\n");
+		fprintf(log_ptr, "Init_CSR_ROW: allocating csr_row's arrays\n");
 	#endif
-
-    csr_ptr = (CSR_ROW*) malloc(sizeof(CSR_ROW));
-    if( IsPointerNull(csr_ptr) != EXIT_SUCCESS) goto cleanup;
 
     csr_ptr->col_index = (uint32_t*) malloc(length * sizeof(uint32_t));
     if( IsPointerNull(csr_ptr) != EXIT_SUCCESS) goto cleanup;
@@ -159,7 +151,9 @@ int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
 	#if LOGGING
 		fprintf(log_ptr, "ERROR: Init_CSR_ROW, allocation failed\n");
 	#endif
-    clean_CSR_ROW(csr_ptr);
+    free(csr_ptr->col_index);
+    free(csr_ptr->val);
+
     return EXIT_FAILURE;
 }
 
@@ -248,39 +242,46 @@ void print_CSR_matrix(CSR_MATRIX* ptr){
 int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size){
 	if(indptr_length <= 0 || nnz<=0 || col_size<=0)
 	{
-		fprintf(log_ptr, "ERROR in init_CSR_MATRIX: wrong parameters values"
-			"indptr_length %" PRIu32 ", nnz = %" PRIu32 ", col_size=%" PRIu32 "\n",
-			indptr_length, nnz, col_size);
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: wrong parameters values"
+				"indptr_length %" PRIu32 ", nnz = %" PRIu32 ", col_size=%" PRIu32 "\n",
+				indptr_length, nnz, col_size);
+		#endif
 		return EXIT_FAILURE;
 	}
-	
-	clean_CSR_MTX(ptr);
-	ptr = malloc(sizeof(CSR_MATRIX));
 
 	if(IsPointerNull(ptr) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: csr struct pointer is NULL");
+		#endif
 		return EXIT_FAILURE;
 	}
 
 	ptr->indptr = (uint32_t *)malloc(indptr_length*(sizeof(uint32_t))); 
 	if(IsPointerNull(ptr->indptr) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#endif
 		goto cleanup;
 	}
 
 	ptr->col_index = (uint32_t *)malloc(nnz*(sizeof(uint32_t))); 
 	if(IsPointerNull(ptr->col_index) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#endif
 		goto cleanup;
 	}
 
 	ptr->val = (double*)malloc(nnz*(sizeof(double))); 
 	if(IsPointerNull(ptr->val) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
+		#endif
 		goto cleanup;
 	}
 	
@@ -297,7 +298,10 @@ int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32
 	return EXIT_SUCCESS;
 	
 	cleanup:
-	clean_CSR_MTX(ptr);
+	free(ptr->banner);
+	free(ptr->indptr);
+	free(ptr->col_index);
+	free(ptr->val);
 	return EXIT_FAILURE;
 }
 
@@ -426,28 +430,31 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 	if (f == NULL)
 	{
-		fprintf(log_ptr, 
-			"\nError: read_matrix_MTX could not open %s\n", file_path);
-
+		#if LOGGING
+			fprintf(log_ptr, 
+				"\nError: read_matrix_MTX could not open %s\n", file_path);
+		#endif
 		return EXIT_FAILURE;
 	} 
     
 	// check for mtx size
 	if( mm_read_mtx_crd_size(f, &rows, &cols, &nnz) != 0 )
 	{
-		fprintf(log_ptr, 
-			"\nError: read_matrix_MTX could not read the "
-			"matrix file sizes %s\n", file_path);
-		
+		#if LOGGING
+			fprintf(log_ptr, 
+				"\nError: read_matrix_MTX could not read the "
+				"matrix file sizes %s\n", file_path);
+		#endif
 		goto cleanup;
 	} 
 	else
 	{
 		if(rows >= UINT32_MAX || cols >= UINT32_MAX)
 		{
-			fprintf(log_ptr, "\nError: read_matrix_MTX, matrix %s is too large.\n", 
-				file_path);
-			
+			#if LOGGING
+				fprintf(log_ptr, "\nError: read_matrix_MTX, matrix %s is too large.\n", 
+					file_path);
+			#endif
 			goto cleanup;
 		}
 	}
@@ -455,8 +462,9 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	fclose(f);
 	
 	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
-		fprintf(log_ptr, "\nError: read_matrix_MTX could not parse the file %s\n", file_path);
-		
+		#if LOGGING
+			fprintf(log_ptr, "\nError: read_matrix_MTX could not parse the file %s\n", file_path);
+		#endif
 		goto cleanup;
 	}
 
@@ -471,16 +479,19 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
 			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
 	{
-		fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
-			"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
-		
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
+				"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
+		#endif
 		goto cleanup;
 	}
 		
 	COO_ENTRY *coo = (COO_ENTRY*) malloc(nnz * sizeof(COO_ENTRY));
 	if( IsPointerNull(coo) != EXIT_SUCCESS ) 
 	{
-		fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
+		#endif
 		goto cleanup;
 	}
 
@@ -511,7 +522,9 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	// Init a CSR matrix without indptr set
 	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), cols, nnz) != EXIT_SUCCESS)
 	{
-		fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
+		#endif
 		goto cleanup;
 	}
 
@@ -544,7 +557,10 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	free(cols_array);
 	free(val_array);
 	free(coo);
-	clean_CSR_MTX(csr_ptr);
+	free(csr_ptr->banner);
+	free(csr_ptr->indptr);
+	free(csr_ptr->col_index);
+	free(csr_ptr->val);
 	return EXIT_FAILURE;
 }
 

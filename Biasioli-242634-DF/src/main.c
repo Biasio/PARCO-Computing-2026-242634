@@ -12,10 +12,10 @@ int main(int argc, char *argv[]) {
 	int ret_code = EXIT_SUCCESS;
 	uint32_t job_count = 0;
 
-	CSR_MATRIX *csr_matrix_a;
-	VECTOR *vec_b;
-	VECTOR *result_vec;
-	CSR_ROW* csr_row;
+	CSR_MATRIX csr_matrix_a;
+	VECTOR vec_b;
+	VECTOR result_vec;
+	CSR_ROW csr_row;
 
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
@@ -51,17 +51,9 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv, csr_matrix_a, vec_b, result_vec);
+		ret_code = master_init_mtx_vec(argv, &csr_matrix_a, &vec_b, &result_vec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
-    } 
-	else
-	{
-		#if LOGGING
-		fprintf(log_ptr, "LOGGING main: call for workers_init_mem\n");
-		#endif
-		ret_code = workers_init_mem(csr_row, vec_b, result_vec);
-		if (ret_code!= EXIT_SUCCESS) goto cleanup;
-	}
+    }
 
 	// all ranks participate in the bcast for 
 	// the distribution of the vector
@@ -69,7 +61,7 @@ int main(int argc, char *argv[]) {
 		fprintf(log_ptr, "LOGGING main: call for Bcast_vector\n");
 	#endif
 	
-	ret_code = Bcast_vector(csr_row, vec_b, result_vec, my_rank, comm_size, &job_count);
+	ret_code = Bcast_vector(&csr_row, &vec_b, &result_vec, my_rank, comm_size, &job_count);
 	
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
@@ -83,8 +75,8 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 			fprintf(log_ptr, "LOGGING main: call for master_mode\n");
 		#endif
-	 	ret_code = master_mode(csr_matrix_a,
-				result_vec,
+	 	ret_code = master_mode(&csr_matrix_a,
+				&result_vec,
 				comm_size);
 				
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
@@ -100,7 +92,7 @@ int main(int argc, char *argv[]) {
 			fprintf(log_ptr, "LOGGING main: call for worker_mode\n");
 		#endif
 
-		ret_code = worker_mode(csr_row, vec_b, result_vec, comm_size, my_rank);
+		ret_code = worker_mode(&csr_row, &vec_b, &result_vec, comm_size, my_rank);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
 		
 		#if LOGGING
@@ -111,10 +103,10 @@ int main(int argc, char *argv[]) {
 
 cleanup:
 	//clean on exit
-	clean_VECTOR(vec_b);
-	clean_VECTOR(result_vec);
-	clean_CSR_MTX(csr_matrix_a);
-	clean_CSR_ROW(csr_row);
+	clean_VECTOR(&vec_b);
+	clean_VECTOR(&result_vec);
+	clean_CSR_MTX(&csr_matrix_a);
+	clean_CSR_ROW(&csr_row);
 
 	// if ret_code not SUCCESS Abort
 	if(ret_code != EXIT_SUCCESS) 

@@ -114,31 +114,6 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 
 
-int workers_init_mem(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr){
-
-    vec_ptr = (VECTOR*) malloc(sizeof(VECTOR));
-    if (IsPointerNull(vec_ptr) != EXIT_SUCCESS) goto cleanup;
-
-    result_ptr = (VECTOR*) malloc(sizeof(VECTOR));
-    if (IsPointerNull(result_ptr) != EXIT_SUCCESS) goto cleanup;
-
-    csr_ptr = (CSR_ROW*) malloc(sizeof(CSR_ROW));
-    if (IsPointerNull(csr_ptr) != EXIT_SUCCESS) goto cleanup;
-
-    return EXIT_SUCCESS;
-
-    cleanup:
-    free(vec_ptr);
-    free(result_ptr);
-    #if LOGGING
-        fprintf(log_ptr,
-            "ERROR in workers_init_mem, allocation failed\n");
-    #endif
-    return EXIT_FAILURE;
-}
-
-
-
 int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, uint32_t *job_count){
     int ret_code = EXIT_FAILURE;
 
@@ -218,12 +193,6 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     return EXIT_SUCCESS;
 
     cleanup:
-    if(rank != 0)
-    {
-        free(vec_ptr->val);
-        free(result_ptr->val);
-        clean_CSR_ROW(csr_ptr);
-    }
     #if LOGGING
         fprintf(log_ptr,
             "ERROR in Bcast_vector, a function call has returned an error\n");
