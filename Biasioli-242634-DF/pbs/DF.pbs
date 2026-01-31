@@ -40,9 +40,9 @@ for (( my_rank=0; my_rank<NPROCESS; my_rank++ ))
 do
     filename="../Data/rank_${my_rank}.log"
 
-	rm -f $filename
-	touch $filename
-    echo "Generated filename: $filename"
+	rm -f $filename && echo "Removed filename: $filename"
+	touch $filename && echo "Created filename: $filename"
+    
 done
 
 echo -e "MPI processes count: $NPROCESSES\n"
@@ -55,8 +55,8 @@ for matrix in ../MATRICES/*.mtx; do
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
 		echo -e "\tCurrent thread count: $NTHREADS\n"
-		mpiexec -np $NPROCESSES ./main "$matrix" "$NTHREADS"
-		#-x OMP_PROC_BIND -x OMP_PLACES
+		mpiexec -genvlist OMP_PROC_BIND,OMP_PLACES -np $NPROCESSES ./main "$matrix" "$NTHREADS"
+		#
 	#done
 done
 
