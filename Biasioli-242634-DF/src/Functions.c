@@ -289,6 +289,7 @@ int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32
 	ptr->indptr_length=indptr_length;
 	ptr->col_dim=col_size;
 	ptr->nnz=nnz;
+	ptr->banner=NULL;
 	
 	//init the indptr array to 0
 	for(uint32_t i=0; i<indptr_length; ++i)
@@ -503,14 +504,17 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 
 			coo[i].val = (double) 1;
 		}
-	}	
-	for(uint32_t i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
-		coo[i].row = rows_array[i] -1;
+	}
+	else
+	{
+		for(uint32_t i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
+			coo[i].row = rows_array[i] -1;
 
-		coo[i].col = cols_array[i] -1;
+			coo[i].col = cols_array[i] -1;
 
-		coo[i].val = (double) val_array[i];
+			coo[i].val = (double) val_array[i];
 
+		}
 	}
 	free(rows_array);
 	free(cols_array);
@@ -520,7 +524,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
 	
 	// Init a CSR matrix without indptr set
-	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), cols, nnz) != EXIT_SUCCESS)
+	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), nnz, cols) != EXIT_SUCCESS)
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
