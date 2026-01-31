@@ -25,25 +25,13 @@ make all
 NTHREADS=4 #Parallel thread count for openmp
 NPROCESSES=10	#Process count for MPI
 
-DATA_PATH="../Data/data.csv"
-
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
 export OMP_PLACES="cores"
 
 
 #prepare data files
-rm -f $DATA_PATH
-touch $DATA_PATH
-
-for (( my_rank=0; my_rank<NPROCESS; my_rank++ ))
-do
-    filename="../Data/rank_${my_rank}.log"
-
-	rm -f $filename && echo "Removed filename: $filename"
-	touch $filename && echo "Created filename: $filename"
-    
-done
+rm -f "../Data/*"
 
 echo -e "MPI processes count: $NPROCESSES\n"
 
