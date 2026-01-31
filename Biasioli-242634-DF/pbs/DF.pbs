@@ -35,17 +35,21 @@ export OMP_PLACES="cores"
 #prepare data files
 rm -f $DATA_PATH
 touch $DATA_PATH
-rm -f ../Data/log.err
-touch ../Data/log.err
 
-for logs in ../Data/*.log; do
-	rm -f $logs
+for (( my_rank=0; my_rank<NPROCESS; my_rank++ ))
+do
+    filename="../Data/rank_${my_rank}.log"
+
+	rm -f $filename
+	touch $filename
+    echo "Generated filename: $filename"
 done
 
 echo -e "MPI processes count: $NPROCESSES\n"
 
 #cycle through each mtx file and execute a call for each
 for matrix in ../MATRICES/*.mtx; do
+
 	echo -e "\tCurrent matrix: $matrix\n"
 
 	#for (( k=1; k <= NTHREADS; k=k*2 ))

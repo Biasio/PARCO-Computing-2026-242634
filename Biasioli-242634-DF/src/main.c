@@ -24,9 +24,9 @@ int main(int argc, char *argv[]) {
 	
 
 	#if LOGGING
-		char filename[25];
-		snprintf(filename, sizeof(filename), "../Data/log_rank_%d.log", my_rank);
-		log_ptr = fopen(filename, "w");
+		char filename[22];
+		snprintf(filename, sizeof(filename), "../Data/rank_%d.log", my_rank);
+		log_ptr = fopen(filename, "a");
 		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
 		{
 			if(my_rank == 0) fprintf(stderr, "ERROR: cannot create log files");
