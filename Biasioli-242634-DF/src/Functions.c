@@ -459,6 +459,8 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 			goto cleanup;
 		}
 	}
+
+	if (f != NULL) fclose(f);
 	
 	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
@@ -569,7 +571,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	return EXIT_SUCCESS;
 
 	cleanup:
-	fclose(f);
+	if (f != NULL) fclose(f);
 	free(rows_array);
 	free(cols_array);
 	free(val_array);
