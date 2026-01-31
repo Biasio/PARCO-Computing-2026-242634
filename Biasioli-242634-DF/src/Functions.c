@@ -324,8 +324,10 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		fprintf(log_ptr, 
 			"\nSpmv_OPENMP: multiplying the CSR row "
 			"with a vector and printing the resulting vector.\n");
-		print_CSR_ROW(csr_ptr);
-		print_VECTOR(vec_ptr);
+		#if EXTENDED_LOGGING	
+			print_CSR_ROW(csr_ptr);
+			print_VECTOR(vec_ptr);
+		#endif
 	#endif
 
 	#if !LOGGING
@@ -344,8 +346,8 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		if (t!=NULL) *t = t1 - t0;
 	#endif
 	
-	#if LOGGING
-		print_VECTOR(result_ptr);
+	#if LOGGING && EXTENDED_LOGGING
+			print_VECTOR(result_ptr);
 	#endif
 
 	return EXIT_SUCCESS;
@@ -369,8 +371,10 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		fprintf(log_ptr, 
 			"\nSpmv_OPENMP: multiplying the CSR row "
 			"with a vector and printing the resulting vector.\n");
-		print_CSR_ROW(csr_ptr);
-		print_VECTOR(vec_ptr);
+		#if EXTENDED_LOGGING
+			print_CSR_ROW(csr_ptr);
+			print_VECTOR(vec_ptr);
+		#endif
 	#endif
 
 	#if !LOGGING
@@ -388,7 +392,7 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		if (t!=NULL) *t = t1 - t0;
 	#endif
 	
-	#if LOGGING
+	#if LOGGING && EXTENDED_LOGGING
 		print_VECTOR(result_ptr);
 	#endif
 
@@ -586,7 +590,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		csr_ptr->indptr[p] += csr_ptr->indptr[(p-1)];
 	}
 	
-	#if LOGGING
+	#if LOGGING && EXTENDED_LOGGING
 		fprintf(log_ptr, "\n read_matrix_MTX: parsed CSR matrix...\n");
 		print_CSR_matrix(csr_ptr);
 	#endif

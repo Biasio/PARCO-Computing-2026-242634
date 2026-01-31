@@ -19,6 +19,10 @@
 	#define LOGGING 1
 #endif
 
+#ifndef EXTENDEND_LOGGING
+	#define EXTENDEND_LOGGING 0
+#endif
+
 #ifndef OPENMP
 	#define OPENMP 1
 #endif

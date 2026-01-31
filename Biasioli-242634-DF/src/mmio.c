@@ -98,13 +98,7 @@ int mm_read_banner(FILE *f, MM_typecode *matcode){
 
     if (fgets(line, MM_MAX_LINE_LENGTH, f) == NULL) 
         return MM_PREMATURE_EOF;
-
-    printf("\n[DEBUG] File Pointer pos: %ld\n", ftell(f));
-    printf("[DEBUG] Banner Line String: '%s'\n", line);
-    printf("[DEBUG] Banner Line Hex:    ");
-    for(int i=0; i<15 && line[i] != '\0'; i++) printf("%02X ", (unsigned char)line[i]);
-    printf("\n--------------------------------\n");
-
+        
     if (sscanf(line, "%s %s %s %s %s", banner, mtx, crd, data_type, 
         storage_scheme) != 5)
         return MM_PREMATURE_EOF;
