@@ -31,7 +31,7 @@ export OMP_PLACES="cores"
 
 
 #prepare data files
-rm -f "../Data/*"
+rm -f ../Data/*
 
 echo -e "MPI processes count: $NPROCESSES\n"
 
