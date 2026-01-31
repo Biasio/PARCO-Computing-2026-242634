@@ -73,9 +73,8 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 			return EXIT_FAILURE;
 		}
 		
-		#if LOGGING
-			fprintf(log_ptr, SPACING_FLOAT, ptr->val[i]);
-			fprintf(log_ptr, "\n");
+		#if LOGGING && EXTENDED_LOGGING
+			print_VECTOR(ptr);
 		#endif
 	}
 	#if LOGGING
@@ -322,10 +321,10 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nSpmv_OPENMP: multiplying the CSR row "
-			"with a vector and printing the resulting vector.\n");
+			"\nLOGGING in Spmv_OPENMP: multiplying the CSR row "
+			"with the vector.\n");
 	#endif
-	
+
 	#if LOGGING && EXTENDED_LOGGING
 		print_CSR_ROW(csr_ptr);
 		print_VECTOR(vec_ptr);
@@ -370,8 +369,8 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nSpmv_OPENMP: multiplying the CSR row "
-			"with a vector and printing the resulting vector.\n");
+			"\nLOGGING inSpmv_SERIAL: multiplying the CSR row "
+			"with the vector.\n");
 	#endif
 
 	#if LOGGING && EXTENDED_LOGGING
