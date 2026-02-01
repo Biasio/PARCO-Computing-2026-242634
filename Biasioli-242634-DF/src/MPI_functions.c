@@ -123,6 +123,10 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     // send vec_b length this allows to allocate necessary space for 
     // further communications
     // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
+    #if LOGGING
+        fprintf(log_ptr,
+        "LOGGING in Bcast_vector: bcast for vec_ptr->length\n");
+    #endif
     ret_code = MPI_Bcast( &(vec_ptr->length),
                 1,
                 MPI_UINT32_T,
@@ -139,8 +143,13 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     }
 
     // send result_vec length (=mtx row size), this allows to allocate necessary space for 
-    // further communications
+    // further communications.
     // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
+    #if LOGGING
+        fprintf(log_ptr,
+        "LOGGING in Bcast_vector: bcast for result_ptr->length\n");
+    #endif
+
     ret_code = MPI_Bcast( &(result_ptr->length),
                 1,
                 MPI_UINT32_T,
@@ -178,6 +187,11 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     // send vector data values as bcast
     // NOTE: only rank 0 sends, others receive in a same
     // named buffer variable (local to the ranks).
+    #if LOGGING
+        fprintf(log_ptr,
+        "LOGGING in Bcast_vector: bcast for vec_ptr->val\n");
+    #endif
+
     ret_code = MPI_Bcast( (vec_ptr->val),
                 (vec_ptr->length),
                 MPI_DOUBLE,
@@ -276,9 +290,9 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
 
         // send global row index
         #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_ROW_INFO\n");
+		    fprintf(log_ptr, "LOGGING master_TX_data: Send TAG DATA_ROW_INFO\n");
 	    #endif
-        ret_code = MPI_Send(&buffer,
+        ret_code = MPI_Send(buffer,
                     2,
                     MPI_UINT32_T,
                     dest_rank,
@@ -289,7 +303,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, MPI_Isend(&i.. has returned an error\n");
+                    "ERROR in master_TX_data, MPI_Send(&i.. has returned an error\n");
             #endif
             return EXIT_FAILURE;
         }
@@ -402,7 +416,7 @@ int master_RX_data(VECTOR* result_vec, const int comm_size){
             goto cleanup;
         }
         #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_RX_data: Recv TAG SENDBACK\n");
+		    fprintf(log_ptr, "LOGGING master_RX_data: Recv TAG SENDBACK from %d\n", status.MPI_SOURCE);
 	    #endif
         ret_code = MPI_Recv(buffer,
                     job_size,
@@ -569,7 +583,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
         #if LOGGING
             fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX\n");
         #endif
-        ret_code = MPI_Recv(&(csr_ptr->col_index[0]),
+        ret_code = MPI_Recv(csr_ptr->col_index,
                     csr_ptr->nnz,
                     MPI_UINT32_T,
                     0,
@@ -625,10 +639,10 @@ int worker_TX_data(VECTOR* result_ptr){
 
     // send the result vector (has count = length of job_count)
     #if LOGGING
-        fprintf(log_ptr, "LOGGING worker_TX_data: Recv TAG SENDBACK\n");
+        fprintf(log_ptr, "LOGGING worker_TX_data: Send TAG SENDBACK to master\n");
     #endif
     ret_code = MPI_Send(
-        &(result_ptr->val),
+        result_ptr->val,
         result_ptr->length,
         MPI_DOUBLE,
         0,

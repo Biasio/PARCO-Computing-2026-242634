@@ -322,7 +322,7 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nLOGGING in Spmv_OPENMP: multiplying the CSR row "
+			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
 			"with the vector.\n");
 	#endif
 
@@ -373,7 +373,7 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 	#if LOGGING
 		fprintf(log_ptr, 
-			"\nLOGGING in Spmv_SERIAL: multiplying the CSR row "
+			"LOGGING in Spmv_SERIAL: multiplying the CSR row "
 			"with the vector.\n");
 	#endif
 

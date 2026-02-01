@@ -13,9 +13,20 @@ int main(int argc, char *argv[]) {
 	uint32_t job_count = 0;
 
 	CSR_MATRIX csr_matrix_a;
+	csr_matrix_a.banner=NULL;
+	csr_matrix_a.indptr=NULL;
+	csr_matrix_a.col_index=NULL;
+	csr_matrix_a.val=NULL;
+
 	VECTOR vec_b;
+	vec_b.val = NULL;
+
 	VECTOR result_vec;
+	result_vec.val = NULL;
+
 	CSR_ROW csr_row;
+	csr_row.col_index=NULL;
+	csr_row.val=NULL;
 
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
@@ -104,6 +115,7 @@ int main(int argc, char *argv[]) {
 		ret_code = EXIT_SUCCESS;
 	}
 
+	MPI_Barrier(MPI_COMM_WORLD);
 cleanup:
 	//clean on exit
 	clean_VECTOR(&vec_b);
