@@ -294,7 +294,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
 
         // send global row index
         #if LOGGING && EXTENDED_LOGGING
-		    fprintf(log_ptr, "LOGGING master_TX_data: Send TAG DATA_ROW_INFO\n");
+		    fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Send TAG DATA_ROW_INFO\n");
 	    #endif
         ret_code = MPI_Send(buffer,
                     2,
@@ -317,7 +317,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
             // send global col index for the
             // current row if there is at least one nz
             #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_COL_INDEX\n");
+		        fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_COL_INDEX\n");
 	        #endif
             ret_code = MPI_Isend(&(csr_matrix_a->col_index[nz_offset]),
                         nz_row,
@@ -340,7 +340,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
             // send val array of length
             // nnz found in the current row
             #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_NZ_VALUE\n");
+		        fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_NZ_VALUE\n");
 	        #endif
             ret_code = MPI_Isend(&(csr_matrix_a->val[nz_offset]),
                         nz_row,
@@ -469,7 +469,7 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
         // check the arriving message, without mark it as viewed.
         // If no message is arriving it blocks execution till one arrives.
         #if LOGGING && EXTENDED_LOGGING
-		    fprintf(log_ptr, "LOGGING worker_mode: call to MPI_Probe\n");
+		    fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call to MPI_Probe\n");
 	    #endif
         ret_code = MPI_Probe(0, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
         if (ret_code != MPI_SUCCESS) 
@@ -484,7 +484,7 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
         if(status.MPI_TAG == TAG_DATA_ROW_INFO)
         {
             #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "LOGGING worker_mode: TAG_DATA_ROW_INFO probed, call for worker_RX_data\n");
+		        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: TAG_DATA_ROW_INFO probed, call for worker_RX_data\n");
 	        #endif
             ret_code = worker_RX_data(csr_ptr, vec_ptr);
             if (ret_code != MPI_SUCCESS)
@@ -497,7 +497,7 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
             }
             // start spmv on this row and return to check messages
             #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "LOGGING worker_mode: call for spmv\n");
+		        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call for spmv\n");
 	        #endif
 
             #if OPENMP
@@ -551,7 +551,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
     int ret_code = EXIT_FAILURE;
 
     #if LOGGING && EXTENDED_LOGGING
-        fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_ROW_INFO\n");
+        fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_ROW_INFO\n");
     #endif
     ret_code = MPI_Recv(&buffer, 
                 2,
@@ -586,7 +586,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
         }
 
         #if LOGGING && EXTENDED_LOGGING
-            fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX\n");
+            fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_COL_INDEX\n");
         #endif
         ret_code = MPI_Recv(csr_ptr->col_index,
                     csr_ptr->nnz,
@@ -615,7 +615,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
         } 
 
         #if LOGGING && EXTENDED_LOGGING
-            fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE\n");
+            fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_NZ_VALUE\n");
         #endif
         ret_code = MPI_Recv(csr_ptr->val,
                     csr_ptr->nnz,
