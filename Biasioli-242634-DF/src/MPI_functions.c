@@ -269,6 +269,10 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
     // Rank 0 sends matrix entries with 1D partitioning.
 
     //cycle through rows (indptr_length-1)
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in master_TX_data, started transmission of jobs\n");
+    #endif
     for(uint32_t i=0; i < (csr_matrix_a->indptr_length -1); ++i)
     {
         // cycle through ranks in comm_size -1 (rank 0
@@ -289,7 +293,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
         // start transmittinng the rows or otherwise skip the transmission.
 
         // send global row index
-        #if LOGGING
+        #if LOGGING && EXTENDED_LOGGING
 		    fprintf(log_ptr, "LOGGING master_TX_data: Send TAG DATA_ROW_INFO\n");
 	    #endif
         ret_code = MPI_Send(buffer,
@@ -312,7 +316,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
         {
             // send global col index for the
             // current row if there is at least one nz
-            #if LOGGING
+            #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_COL_INDEX\n");
 	        #endif
             ret_code = MPI_Isend(&(csr_matrix_a->col_index[nz_offset]),
@@ -335,7 +339,7 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
 
             // send val array of length
             // nnz found in the current row
-            #if LOGGING
+            #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_NZ_VALUE\n");
 	        #endif
             ret_code = MPI_Isend(&(csr_matrix_a->val[nz_offset]),
@@ -464,7 +468,7 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
     {
         // check the arriving message, without mark it as viewed.
         // If no message is arriving it blocks execution till one arrives.
-        #if LOGGING
+        #if LOGGING && EXTENDED_LOGGING
 		    fprintf(log_ptr, "LOGGING worker_mode: call to MPI_Probe\n");
 	    #endif
         ret_code = MPI_Probe(0, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
@@ -479,7 +483,7 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
 
         if(status.MPI_TAG == TAG_DATA_ROW_INFO)
         {
-            #if LOGGING
+            #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "LOGGING worker_mode: TAG_DATA_ROW_INFO probed, call for worker_RX_data\n");
 	        #endif
             ret_code = worker_RX_data(csr_ptr, vec_ptr);
@@ -492,9 +496,10 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
                 return EXIT_FAILURE;
             }
             // start spmv on this row and return to check messages
-            #if LOGGING
+            #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "LOGGING worker_mode: call for spmv\n");
 	        #endif
+
             #if OPENMP
                 ret_code = Spmv_OPENMP(csr_ptr, vec_ptr, &t, result_ptr, comm_size);
             #else
@@ -545,7 +550,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
     uint32_t buffer[2];
     int ret_code = EXIT_FAILURE;
 
-    #if LOGGING
+    #if LOGGING && EXTENDED_LOGGING
         fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_ROW_INFO\n");
     #endif
     ret_code = MPI_Recv(&buffer, 
@@ -580,7 +585,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
             return EXIT_FAILURE;
         }
 
-        #if LOGGING
+        #if LOGGING && EXTENDED_LOGGING
             fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX\n");
         #endif
         ret_code = MPI_Recv(csr_ptr->col_index,
@@ -609,7 +614,7 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
             return EXIT_FAILURE;
         } 
 
-        #if LOGGING
+        #if LOGGING && EXTENDED_LOGGING
             fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE\n");
         #endif
         ret_code = MPI_Recv(csr_ptr->val,
