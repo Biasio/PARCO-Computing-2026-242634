@@ -18,16 +18,10 @@ The communications of data is sent with different tags:
 */
 
 
-#define TAG_DATA_ROW_INDEX 2
-#define TAG_DATA_NZ_COUNT 3
+#define TAG_DATA_ROW_INFO 2
 #define TAG_DATA_COL_INDEX 4
 #define TAG_DATA_NZ_VALUE 5
-
-
-#define TAG_START_DATA 20
-#define TAG_END_DATA 21
-#define TAG_SENDBACK 22
-#define TAG_END 23
+#define TAG_SENDBACK 20
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 

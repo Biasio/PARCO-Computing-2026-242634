@@ -34,7 +34,7 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 	omp_set_num_threads(thread_count);
     #if LOGGING
             fprintf(log_ptr,
-                "The thread count is set to %d\n", thread_count);
+                "The thread count is set to %ld\n", thread_count);
     #endif
 
 	return EXIT_SUCCESS;
@@ -242,6 +242,7 @@ int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_siz
 int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
     int ret_code = EXIT_FAILURE;
     MPI_Request request;
+    uint32_t buffer[2];
     
     if (csr_matrix_a->indptr_length < 2)
     {
@@ -264,6 +265,9 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
         // calculate nnz for the i-indexed row
         uint32_t nz_row = csr_matrix_a->indptr[(i+1)] - csr_matrix_a->indptr[i];
         uint32_t nz_offset = csr_matrix_a->indptr[i];
+       
+        buffer[0] = i;
+        buffer[1] = nz_row;
 
         //If there's at least a non zero element in this row
 
@@ -272,41 +276,20 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
 
         // send global row index
         #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_ROW_INDEX\n");
+		    fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_ROW_INFO\n");
 	    #endif
-        ret_code = MPI_Isend(&i,
-                    1,
+        ret_code = MPI_Send(&buffer,
+                    2,
                     MPI_UINT32_T,
                     dest_rank,
-                    TAG_DATA_ROW_INDEX,
-                    MPI_COMM_WORLD, 
-                    &request);
+                    TAG_DATA_ROW_INFO,
+                    MPI_COMM_WORLD);
 
         if(ret_code != MPI_SUCCESS)
         {
             #if LOGGING
                 fprintf(log_ptr,
                     "ERROR in master_TX_data, MPI_Isend(&i.. has returned an error\n");
-            #endif
-            return EXIT_FAILURE;
-        }
-        // send number of nz elements
-        #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_TX_data: Isend TAG DATA_NZ_COUNT\n");
-	    #endif
-        ret_code = MPI_Isend(&nz_row,
-                    1,
-                    MPI_UINT32_T,
-                    dest_rank,
-                    TAG_DATA_NZ_COUNT,
-                    MPI_COMM_WORLD, 
-                    &request);
-
-        if(ret_code != MPI_SUCCESS)
-        {
-            #if LOGGING
-                fprintf(log_ptr,
-                    "ERROR in master_TX_data, MPI_Isend(&nz_row.. has returned an error\n");
             #endif
             return EXIT_FAILURE;
         }
@@ -480,13 +463,13 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
             return EXIT_FAILURE;
         }
 
-        if(status.MPI_TAG == TAG_DATA_ROW_INDEX)
+        if(status.MPI_TAG == TAG_DATA_ROW_INFO)
         {
             #if LOGGING
-		        fprintf(log_ptr, "LOGGING worker_mode: call for worker_RX_data\n");
+		        fprintf(log_ptr, "LOGGING worker_mode: TAG_DATA_ROW_INFO probed, call for worker_RX_data\n");
 	        #endif
             ret_code = worker_RX_data(csr_ptr, vec_ptr);
-            if (ret_code != MPI_SUCCESS) 
+            if (ret_code != MPI_SUCCESS)
             {
                 #if LOGGING
                     fprintf(log_ptr,
@@ -545,16 +528,17 @@ int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int
 
 
 int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
-
+    uint32_t buffer[2];
     int ret_code = EXIT_FAILURE;
+
     #if LOGGING
-        fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX\n");
+        fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_ROW_INFO\n");
     #endif
-    ret_code = MPI_Recv(&(csr_ptr->global_row), 
-                1,
+    ret_code = MPI_Recv(&buffer, 
+                2,
                 MPI_UINT32_T,
                 0,
-                TAG_DATA_ROW_INDEX,
+                TAG_DATA_ROW_INFO,
                 MPI_COMM_WORLD,
                 MPI_STATUS_IGNORE);
 
@@ -562,30 +546,13 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
     {
         #if LOGGING
             fprintf(log_ptr,
-                "ERROR in worker_RX_data: MPI_Recv(&global_row... has returned an error\n");
+                "ERROR in worker_RX_data: MPI_Recv(&buffer... has returned an error\n");
         #endif
         return EXIT_FAILURE;
     }
 
-    #if LOGGING
-        fprintf(log_ptr, "LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT\n");
-    #endif
-    ret_code = MPI_Recv(&(csr_ptr->nnz), 
-                1,
-                MPI_UINT32_T,
-                0,
-                TAG_DATA_NZ_COUNT,
-                MPI_COMM_WORLD,
-                MPI_STATUS_IGNORE);
-
-    if (ret_code != MPI_SUCCESS) 
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_RX_data: MPI_Recv(&nnz... has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
+    csr_ptr->global_row = buffer[0];
+    csr_ptr->nnz = buffer[1];
 
     if (csr_ptr->nnz >0)
     {

@@ -1,0 +1,2651 @@
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/Baumann.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 12468 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/cage13.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 49480 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/heart1.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 395 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/lp_fit2d.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 3 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call for worker_TX_data
+LOGGING worker_TX_data: Recv TAG SENDBACK
+Rank 3: Worker mode complete
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/rajat31.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 521112 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+
+
+---------------------------------------------------------------
+Rank 3: MPI initialized. Comm size = 10
+Matrix file: ../MATRICES/TSOPF_RS_b678_c1.mtx
+---------------------------------------------------------------
+LOGGING main: call for Init_checks
+The thread count is set to 4
+LOGGING main: call for Bcast_vector
+LOGGING workers_job_size: worker 2 has 2078 jobs
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: calling init_VEC
+LOGGING in Init_Vec: allocating VECTOR struct
+LOGGING in Init_Vec: allocating val array
+LOGGING in Init_rand_Vec: Populating the random vector...
+LOGGING in init_rand_VEC: Success
+LOGGING in Init_CSR_ROW: allocating csr_row's arrays
+LOGGING main: Rank 3, vector broadcast complete
+LOGGING main: call for worker_mode
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
+LOGGING worker_mode: call for worker_RX_data
+LOGGING worker_RX_data: Recv TAG DATA_ROW_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_COUNT
+LOGGING worker_RX_data: Recv TAG DATA_COL_INDEX
+LOGGING worker_RX_data: Recv TAG DATA_NZ_VALUE
+LOGGING worker_mode: call for spmv
+
+LOGGING in Spmv_OPENMP: multiplying the CSR row with the vector.
+LOGGING worker_mode: call to MPI_Probe
