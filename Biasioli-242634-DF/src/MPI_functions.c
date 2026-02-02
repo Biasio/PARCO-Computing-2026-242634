@@ -257,7 +257,11 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
     int ret_code = EXIT_FAILURE;
     MPI_Request request;
     uint32_t buffer[2];
-    
+
+    #if LOGGING
+        uint32_t empty_rows=0;
+    #endif
+
     if (csr_matrix_a->indptr_length < 2)
     {
         #if LOGGING
@@ -360,7 +364,17 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
                 return EXIT_FAILURE;
             };
         }
+        else 
+        {
+            #if LOGGING
+                empty_rows++;
+            #endif
+        }
     }
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in master_TX_data, empty rows skipped: %" PRIu32 "\n", empty_rows);
+    #endif
     return EXIT_SUCCESS;
 }
 

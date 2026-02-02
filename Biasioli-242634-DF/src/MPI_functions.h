@@ -17,7 +17,6 @@ The communications of data is sent with different tags:
     20 for the end of all communication
 */
 
-
 #define TAG_DATA_ROW_INFO 2
 #define TAG_DATA_COL_INDEX 4
 #define TAG_DATA_NZ_VALUE 5
