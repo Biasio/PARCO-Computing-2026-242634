@@ -116,15 +116,16 @@ int main(int argc, char *argv[]) {
 	}
 
 	MPI_Barrier(MPI_COMM_WORLD);
-	#if LOGGING
-        fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", sent_count, recv_count);
-    #endif
 cleanup:
 	//clean on exit
 	clean_VECTOR(&vec_b);
 	clean_VECTOR(&result_vec);
 	clean_CSR_MTX(&csr_matrix_a);
 	clean_CSR_ROW(&csr_row);
+
+	#if LOGGING
+        fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", my_rank, sent_count, recv_count);
+    #endif
 
 	// if ret_code not SUCCESS Abort
 	if(ret_code != EXIT_SUCCESS) 

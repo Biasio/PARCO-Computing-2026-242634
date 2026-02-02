@@ -150,9 +150,14 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     // further communications.
     // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
     #if LOGGING
-        if(rank == 0) sent_count++;
-        else recv_count++;
-
+        if(rank == 0) 
+        {
+            sent_count++;
+        }   
+        else 
+        {
+            recv_count++;
+        }
         fprintf(log_ptr,
         "LOGGING in Bcast_vector: bcast for result_ptr->length\n");
     #endif
@@ -173,8 +178,14 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     } 
 
     #if LOGGING
-        if(rank == 0) sent_count++;
-        else recv_count++;
+        if(rank == 0) 
+        {
+            sent_count++;
+        }   
+        else 
+        {
+            recv_count++;
+        }
     #endif
 
     if(rank != 0)
@@ -220,8 +231,14 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     }
 
     #if LOGGING
-        if(rank == 0) sent_count++;
-        else recv_count++;
+        if(rank == 0) 
+        {
+            sent_count++;
+        }   
+        else 
+        {
+            recv_count++;
+        }
     #endif
 
 
