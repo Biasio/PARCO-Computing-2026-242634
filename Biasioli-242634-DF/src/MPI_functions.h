@@ -22,6 +22,11 @@ The communications of data is sent with different tags:
 #define TAG_DATA_NZ_VALUE 5
 #define TAG_SENDBACK 20
 
+#if LOGGING
+extern uint64_t sent_count;
+extern uint64_t recv_count;
+#endif
+
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
 int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);

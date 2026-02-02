@@ -1,5 +1,9 @@
 #include "MPI_functions.h"
 
+#if LOGGING
+uint64_t sent_count=0;
+uint64_t recv_count=0;
+#endif
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank){
 		// check for comm size
@@ -146,6 +150,9 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     // further communications.
     // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
     #if LOGGING
+        if(rank == 0) sent_count++;
+        else recv_count++;
+
         fprintf(log_ptr,
         "LOGGING in Bcast_vector: bcast for result_ptr->length\n");
     #endif
@@ -164,6 +171,11 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
         #endif
         goto cleanup;
     } 
+
+    #if LOGGING
+        if(rank == 0) sent_count++;
+        else recv_count++;
+    #endif
 
     if(rank != 0)
     {
@@ -206,6 +218,12 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
         #endif
         goto cleanup;
     }
+
+    #if LOGGING
+        if(rank == 0) sent_count++;
+        else recv_count++;
+    #endif
+
 
     return EXIT_SUCCESS;
 
@@ -251,7 +269,14 @@ int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_siz
     return EXIT_SUCCESS;
 }
 
+// due array, uno  per job_count (indexed con numero worker rank) per il displacement , e un array con i nnz totali in tutti i work job dello stesso rank (indexed sempre x worker rank) che mi da il count per lo scatterv
 
+/*
+Potre:
+1) costruire un array di job_count (indexed con numero worker rank) per il count nello scatterv
+2) quello che mando é prima l'index col, e poi il val. (due scatterv separati con lo stesso count array).
+3) Devo sapere i nnz quindi dovrei avere un array da mandare sempre con scattv con il numero di nnz pero ordinato gia'
+*/
 
 int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
     int ret_code = EXIT_FAILURE;
@@ -316,6 +341,10 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
             return EXIT_FAILURE;
         }
 
+        #if LOGGING
+            sent_count++;
+        #endif
+
         if( nz_row > 0 )
         {
             // send global col index for the
@@ -323,13 +352,12 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
             #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_COL_INDEX\n");
 	        #endif
-            ret_code = MPI_Isend(&(csr_matrix_a->col_index[nz_offset]),
+            ret_code = MPI_Send(&(csr_matrix_a->col_index[nz_offset]),
                         nz_row,
                         MPI_UINT32_T,
                         dest_rank,
                         TAG_DATA_COL_INDEX,
-                        MPI_COMM_WORLD, 
-                        &request);
+                        MPI_COMM_WORLD);
 
             if(ret_code != MPI_SUCCESS)
             {
@@ -346,13 +374,12 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
             #if LOGGING && EXTENDED_LOGGING
 		        fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_NZ_VALUE\n");
 	        #endif
-            ret_code = MPI_Isend(&(csr_matrix_a->val[nz_offset]),
+            ret_code = MPI_Send(&(csr_matrix_a->val[nz_offset]),
                         nz_row,
                         MPI_DOUBLE,
                         dest_rank,
                         TAG_DATA_NZ_VALUE,
-                        MPI_COMM_WORLD, 
-                        &request);
+                        MPI_COMM_WORLD);
             
             if(ret_code != MPI_SUCCESS)
             {
@@ -363,6 +390,9 @@ int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
                 #endif
                 return EXIT_FAILURE;
             };
+            #if LOGGING
+                sent_count+=2;
+            #endif
         }
         else 
         {
@@ -452,6 +482,10 @@ int master_RX_data(VECTOR* result_vec, const int comm_size){
             #endif
             goto cleanup;
         }
+
+        #if LOGGING
+            recv_count++;
+        #endif
 
         uint32_t global_index = worker_rank;
 
@@ -584,6 +618,10 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
         return EXIT_FAILURE;
     }
 
+    #if LOGGING
+            recv_count++;
+    #endif
+
     csr_ptr->global_row = buffer[0];
     csr_ptr->nnz = buffer[1];
 
@@ -619,7 +657,6 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
             return EXIT_FAILURE;
         }
 
-
         // check if nnz exceeds mtx col size
         if(csr_ptr->nnz >= vec_ptr->length){
             #if LOGGING
@@ -647,6 +684,9 @@ int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
             #endif
             return EXIT_FAILURE;
         }
+        #if LOGGING
+            recv_count+=2;
+        #endif
     }
     return EXIT_SUCCESS;
 }
@@ -676,6 +716,9 @@ int worker_TX_data(VECTOR* result_ptr){
         #endif
         return EXIT_FAILURE;
     }
+    #if LOGGING
+        sent_count++;
+    #endif
 
     return EXIT_SUCCESS;
 }

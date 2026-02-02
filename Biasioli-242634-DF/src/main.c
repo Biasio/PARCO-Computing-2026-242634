@@ -116,6 +116,9 @@ int main(int argc, char *argv[]) {
 	}
 
 	MPI_Barrier(MPI_COMM_WORLD);
+	#if LOGGING
+        fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", sent_count, recv_count);
+    #endif
 cleanup:
 	//clean on exit
 	clean_VECTOR(&vec_b);
