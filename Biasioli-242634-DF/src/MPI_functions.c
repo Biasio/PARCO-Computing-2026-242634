@@ -5,6 +5,44 @@ uint64_t sent_count=0;
 uint64_t recv_count=0;
 #endif
 
+MPI_Datatype mpi_coo_entry;
+
+int create_mpi_coo_type() {
+    // https://docs.open-mpi.org/en/v5.0.x/man-openmpi/man3/MPI_Type_create_struct.3.html
+    int ret_code = EXIT_SUCCESS;
+    // 3 members + 1 for the upper bound (UB) to handle padding
+    int count = 3;
+    
+    // block lengths: 1 for each variable, 1 for the UB
+    int blocklengths[] = {1, 1, 1};
+
+    // MPI Datatypes corresponding to C types:
+    MPI_Datatype types[] = {
+        MPI_UINT32_T, 
+        MPI_UINT32_T, 
+        MPI_DOUBLE
+    };
+    
+    // displacements relative to the start of the struct
+    MPI_Aint displacements[3];
+    
+    displacements[0] = offsetof(COO_ENTRY, row);
+    displacements[1] = offsetof(COO_ENTRY, col);
+    displacements[2] = offsetof(COO_ENTRY, val);
+
+    MPI_Datatype tmp_type;
+
+    ret_code = MPI_Type_create_struct(count, blocklengths, displacements, types, &mpi_coo_entry);
+    ret_code = MPI_Type_create_resized(tmp_type, 0, sizeof(COO_ENTRY), &mpi_coo_entry);
+    MPI_Type_free(&tmp_type);
+
+    // submit the datatype so it can be used in communication
+    ret_code = MPI_Type_commit(&mpi_coo_entry);
+
+    if (ret_code == MPI_SUCCESS) return EXIT_SUCCESS;
+    return EXIT_FAILURE;
+}
+
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank){
 		// check for comm size
 	if(comm_count<2)
@@ -46,38 +84,39 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 
 
 
-int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr){
+int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info){
     // init of matrix and vector
     int ret_code=EXIT_FAILURE;
 
     #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for read_matrix_MTX(%s,...)\n", argv[1]);
 	#endif
-    ret_code = read_matrix_MTX(argv[1], csr_ptr);
+    ret_code = read_matrix_MTX_COO(argv[1], coo_ptr, mtx_info);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
     #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for init_rand_VEC\n");
 	#endif
     ret_code = init_rand_VEC(vec_ptr,
-                csr_ptr->col_dim, 
+                mtx_info->col_dim, 
                 '0');
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
      #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for init_VEC\n");
 	#endif
-    ret_code = init_VEC(result_ptr, (csr_ptr->indptr_length -1));
+    ret_code = init_VEC(result_ptr, mtx_info->row_dim);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
     return EXIT_SUCCESS;
 
     cleanup:
-    clean_CSR_MTX(csr_ptr);
-    clean_VECTOR(vec_ptr);
+    free(*coo_ptr);
+    free(vec_ptr);
+    free(result_ptr);
     #if LOGGING
-    fprintf(log_ptr, "ERROR in master_init_mtx_vec, a function call" 
-        "has returned an error\n");
+        fprintf(log_ptr, "ERROR in master_init_mtx_vec, a function call" 
+            "has returned an error\n");
     #endif
     return EXIT_FAILURE;
 }
@@ -121,18 +160,37 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 
 
-int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, uint32_t *job_count){
+int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
+    uint32_t job_count = 0;
 
-    // send vec_b length this allows to allocate necessary space for 
+    uint32_t buffer[2];
+
+    if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in collective_Bcast_vector, array length < 1\n");
+        #endif
+        return EXIT_FAILURE;
+    }
+
+    if(rank == 0) 
+    {
+        buffer[0] = mtx_info->col_dim;
+        buffer[1] = mtx_info->row_dim;
+    }
+
+    // send vec_b length and result ptr length (=col_dim and =row_dim)
+    // this allows to allocate necessary space for 
     // further communications
-    // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
     #if LOGGING
         fprintf(log_ptr,
-        "LOGGING in Bcast_vector: bcast for vec_ptr->length\n");
+        "LOGGING in collective_Bcast_vector: bcast for vec_ptr->length and result_ptr->length\n");
     #endif
-    ret_code = MPI_Bcast( &(vec_ptr->length),
-                1,
+
+    ret_code = MPI_Bcast( buffer,
+                2,
                 MPI_UINT32_T,
                 0,
                 MPI_COMM_WORLD);
@@ -141,69 +199,50 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     {
         #if LOGGING
             fprintf(log_ptr,
-            "ERROR in Bcast_vector, bcast for vec_ptr->length failed\n");
+            "ERROR in collective_Bcast_vector, bcast for vec_ptr->length and result_ptr->length failed\n");
         #endif
         goto cleanup;
     }
 
-    // send result_vec length (=mtx row size), this allows to allocate necessary space for 
-    // further communications.
-    // NOTE: only rank 0 sends other receives in a same named buffer variable (local to the ranks).
+    if (rank != 0)
+    {
+        mtx_info->col_dim = buffer[0];
+        mtx_info->row_dim = buffer[1];
+    }
+    
     #if LOGGING
         if(rank == 0) 
         {
-            sent_count++;
+            ++sent_count;
         }   
         else 
         {
-            recv_count++;
+            ++recv_count;
         }
         fprintf(log_ptr,
-        "LOGGING in Bcast_vector: bcast for result_ptr->length\n");
-    #endif
-
-    ret_code = MPI_Bcast( &(result_ptr->length),
-                1,
-                MPI_UINT32_T,
-                0,
-                MPI_COMM_WORLD);
-
-    if(ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in Bcast_vector, bcast for result_ptr->length failed\n");
-        #endif
-        goto cleanup;
-    } 
-
-    #if LOGGING
-        if(rank == 0) 
-        {
-            sent_count++;
-        }   
-        else 
-        {
-            recv_count++;
-        }
+        "LOGGING in collective_Bcast_vector: bcast for result_ptr->length\n");
     #endif
 
     if(rank != 0)
     {
-        *job_count = workers_job_size(rank, comm_size, result_ptr->length);
-        if(*job_count <= 0) goto cleanup;
+        job_count = workers_job_size(rank, comm_size, mtx_info->row_dim);
+        if(job_count <= 0)
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n");
+            #endif
+            goto cleanup;
+        } 
 
         // ranks different from 0 
         // have to allocate the space necessary 
         // for receiving vector data and for result vec
-        ret_code = init_VEC(vec_ptr, vec_ptr->length);
+        ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
         if (ret_code != EXIT_SUCCESS)  goto cleanup;
         
         //init to all zeroes
-        ret_code = init_rand_VEC(result_ptr, *job_count, '2'); 
-        if (ret_code != EXIT_SUCCESS) goto cleanup;
-
-        ret_code = init_CSR_ROW(csr_ptr, vec_ptr->length);
+        ret_code = init_rand_VEC(result_ptr, job_count, '2'); 
         if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
@@ -212,11 +251,12 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     // named buffer variable (local to the ranks).
     #if LOGGING
         fprintf(log_ptr,
-        "LOGGING in Bcast_vector: bcast for vec_ptr->val\n");
+        "LOGGING in collective_Bcast_vector: bcast for vec_ptr->val\n");
     #endif
 
-    ret_code = MPI_Bcast( (vec_ptr->val),
-                (vec_ptr->length),
+    // BCAST vector
+    ret_code = MPI_Bcast( vec_ptr->val,
+                vec_ptr->length,
                 MPI_DOUBLE,
                 0,
                 MPI_COMM_WORLD);
@@ -225,7 +265,7 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     {
         #if LOGGING
             fprintf(log_ptr,
-            "ERROR in Bcast_vector, bcast for vec_ptr->val failed\n");
+            "ERROR in collective_Bcast_vector, bcast for vec_ptr->val failed\n");
         #endif
         goto cleanup;
     }
@@ -233,186 +273,196 @@ int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const in
     #if LOGGING
         if(rank == 0) 
         {
-            sent_count++;
+            ++sent_count;
         }   
         else 
         {
-            recv_count++;
+            ++recv_count;
         }
     #endif
 
-
+    #if LOGGING
+		fprintf(log_ptr, "LOGGING in collective_Bcast_vector: Rank %d, vector broadcast complete\n", rank);
+	#endif
     return EXIT_SUCCESS;
 
     cleanup:
     #if LOGGING
         fprintf(log_ptr,
-            "ERROR in Bcast_vector, a function call has returned an error\n");
+            "ERROR in collective_Bcast_vector, a function call has returned an error\n");
     #endif
+    free(vec_ptr);
+    free(result_ptr);
     return EXIT_FAILURE;
 }
 
 
 
-int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_size){
-
+int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
-    #if LOGGING
-		fprintf(log_ptr, "LOGGING master_mode: call for master_TX_data\n");
-	#endif
-    ret_code = master_TX_data(csr_matrix_a, comm_size);
-    if(ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in master_mode, master_TX_data has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
+    COO_ENTRY* coo = *coo_ptr;
+    int *vcounts, *vdispl;
+    int buffer;
 
-    #if LOGGING
-		fprintf(log_ptr, "LOGGING master_mode: call for master_RX_data\n");
-	#endif
-    ret_code = master_RX_data(result_vec, comm_size);
-    if(ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in master_mode, master_RX_data has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-
-    return EXIT_SUCCESS;
-}
-
-// due array, uno  per job_count (indexed con numero worker rank) per il displacement , e un array con i nnz totali in tutti i work job dello stesso rank (indexed sempre x worker rank) che mi da il count per lo scatterv
-
-/*
-Potre:
-1) costruire un array di job_count (indexed con numero worker rank) per il count nello scatterv
-2) quello che mando é prima l'index col, e poi il val. (due scatterv separati con lo stesso count array).
-3) Devo sapere i nnz quindi dovrei avere un array da mandare sempre con scattv con il numero di nnz pero ordinato gia'
-*/
-
-int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size){
-    int ret_code = EXIT_FAILURE;
-    MPI_Request request;
-    uint32_t buffer[2];
-
-    #if LOGGING
-        uint32_t empty_rows=0;
-    #endif
-
-    if (csr_matrix_a->indptr_length < 2)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in master_TX_data, indptr_length < 2\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-    // Rank 0 sends matrix entries with 1D partitioning.
-
-    //cycle through rows (indptr_length-1)
     #if LOGGING
         fprintf(log_ptr,
             "LOGGING in master_TX_data, started transmission of jobs\n");
     #endif
-    for(uint32_t i=0; i < (csr_matrix_a->indptr_length -1); ++i)
-    {
-        // cycle through ranks in comm_size -1 (rank 0
-        // is the master not a worker) and
-        // add 1 of offset to avoid dest_rank = 0.
-        int dest_rank = i % (comm_size - 1) + 1;
     
-        // calculate nnz for the i-indexed row
-        uint32_t nz_row = csr_matrix_a->indptr[(i+1)] - csr_matrix_a->indptr[i];
-        uint32_t nz_offset = csr_matrix_a->indptr[i];
-       
-        buffer[0] = i;
-        buffer[1] = nz_row;
 
-        //If there's at least a non zero element in this row
-
-        // if there is at least a nz value matching the row of the matrix in the vector, 
-        // start transmittinng the rows or otherwise skip the transmission.
-
-        // send global row index
-        #if LOGGING && EXTENDED_LOGGING
-		    fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Send TAG DATA_ROW_INFO\n");
-	    #endif
-        ret_code = MPI_Send(buffer,
-                    2,
-                    MPI_UINT32_T,
-                    dest_rank,
-                    TAG_DATA_ROW_INFO,
-                    MPI_COMM_WORLD);
-
-        if(ret_code != MPI_SUCCESS)
+    if(rank == 0)
+    {
+        // check for int overflow over the max job size (worker rank 0)
+        if ( INT_MAX < workers_job_size(0, comm_size, mtx_info->row_dim) )
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, MPI_Send(&i.. has returned an error\n");
+                    "ERROR in master_TX_data, array count[] for the Scatterv routine\n" 
+                    "cannot hold this work size. Try to increase MPI processes numbers\n");
             #endif
             return EXIT_FAILURE;
         }
 
-        #if LOGGING
-            sent_count++;
-        #endif
-
-        // send global col index for the
-        // current row
-        #if LOGGING && EXTENDED_LOGGING
-            fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_COL_INDEX\n");
-        #endif
-        ret_code = MPI_Send(&(csr_matrix_a->col_index[nz_offset]),
-                    nz_row,
-                    MPI_UINT32_T,
-                    dest_rank,
-                    TAG_DATA_COL_INDEX,
-                    MPI_COMM_WORLD);
-
-        if(ret_code != MPI_SUCCESS)
+        // variable count for scatterv
+        vcounts = (int*) malloc((comm_size)*sizeof(int));
+        if (IsPointerNull(vcounts) != EXIT_SUCCESS) 
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, MPI_Isend(&col_index.." 
-                    "has returned an error\n");
+                    "ERROR in master_TX_data, cannot allocate vcounts\n");
             #endif
-            return EXIT_FAILURE;
-        };
-        #if LOGGING
-            sent_count++;
-        #endif
-
-        // send val array of length
-        #if LOGGING && EXTENDED_LOGGING
-            fprintf(log_ptr, "EXTENDED_LOGGING in master_TX_data: Isend TAG DATA_NZ_VALUE\n");
-        #endif
-        ret_code = MPI_Send(&(csr_matrix_a->val[nz_offset]),
-                    nz_row,
-                    MPI_DOUBLE,
-                    dest_rank,
-                    TAG_DATA_NZ_VALUE,
-                    MPI_COMM_WORLD);
+            goto cleanup;
+        }
+        // displacement for scatterv
+        vdispl = (int*) malloc((comm_size)*sizeof(int));
+        if (IsPointerNull(vdispl) != EXIT_SUCCESS) 
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "ERROR in master_TX_data, cannot allocate vdispl\n");
+            #endif
+            goto cleanup;
+        }
         
-        if(ret_code != MPI_SUCCESS)
+        uint32_t total_nnz = mtx_info->nnz;
+        uint32_t total_row = mtx_info->row_dim;
+        uint32_t row_end = 0;
+        uint32_t k=0;
+
+        vcounts[0] = 0;
+        vdispl[0]  = 0;
+
+        for (int r = 1; r < comm_size; ++r) 
+        {
+            row_end += workers_job_size(r, comm_size, total_row);
+            uint32_t worker_nnz = 0;
+
+            // loop through rows of coo struct array
+            while (k < total_nnz)
+            {
+                if (coo[k].row < row_end) {
+                    // entry is of the current worker rank
+                    ++worker_nnz;
+                    ++k;
+                } else {
+                    // skip to next worker rank
+                    break; 
+                }
+            }
+            vcounts[r] = worker_nnz;
+            vdispl[r] = vdispl[r-1] + vcounts[r-1];
+        }
+    }
+    else
+
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in collective_scatter_mtx: scattering nz count per worker\n");
+    #endif
+
+    // scatter vcounts for mem allocation
+    ret_code = MPI_Scatter(vcounts,
+                1,
+                MPI_INT,
+                &buffer,
+                1,
+                MPI_INT,
+                0,
+                MPI_COMM_WORLD);
+
+    if(ret_code != MPI_SUCCESS)
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in master_TX_data, Scatterv reported an error\n");
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
+
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in collective_scatter_mtx: received number of nz entries: %d\n", buffer);
+
+        if(rank ==0){ ++sent_count; }
+        else { ++recv_count; }
+
+        fprintf(log_ptr,
+            "LOGGING in collective_scatter_mtx: starting scatterv for mtx data\n");
+    #endif
+
+    // worker rank should allocate mtx space
+    if (rank !=0 )
+    {
+        mtx_info->nnz = buffer;
+
+        coo = (COO_ENTRY*) malloc(buffer * sizeof(COO_ENTRY));
+        if( IsPointerNull(coo) != EXIT_SUCCESS ) 
         {
             #if LOGGING
-                fprintf(log_ptr,
-                    "ERROR in master_TX_data, MPI_Isend(&val.." 
-                    "has returned an error\n");
+                fprintf(log_ptr, "ERROR in collective_scatter_mtx: cannot allocate coo matrix entries\n");
             #endif
             return EXIT_FAILURE;
-        }
-        #if LOGGING
-            sent_count++;
-        #endif
+	    }
     }
-    return EXIT_SUCCESS;
+    
+    //scatterv send
+    ret_code = MPI_Scatterv(coo,
+                vcounts,
+                vdispl,
+                mpi_coo_entry,
+                coo,
+                buffer,
+                mpi_coo_entry,
+                0,
+                MPI_COMM_WORLD);
+
+    if(ret_code != MPI_SUCCESS)
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in collective_scatter_mtx: Scatterv reported an error\n");
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in collective_scatter_mtx: scatterv completed\n");
+
+        if(rank ==0){ ++sent_count; }
+        else { ++recv_count; }
+    #endif
+    
+    cleanup:
+    free(vcounts);
+    free(vdispl);
+    if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
+    
+    free(coo);
+    return EXIT_FAILURE;
 }
+
 
 
 
@@ -490,7 +540,7 @@ int master_RX_data(VECTOR* result_vec, const int comm_size){
         }
 
         #if LOGGING
-            recv_count++;
+            ++recv_count;
         #endif
 
         uint32_t global_index = worker_rank;
@@ -510,187 +560,40 @@ int master_RX_data(VECTOR* result_vec, const int comm_size){
 
 
 
-int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank){
-    int ret_code = EXIT_FAILURE;
-    double t=0;
-    MPI_Status status;
-
-    uint32_t counter=0;
-    uint32_t job_count = result_ptr->length;
-
-    while (counter < job_count)
-    {
-        // check the arriving message, without mark it as viewed.
-        // If no message is arriving it blocks execution till one arrives.
-        #if LOGGING && EXTENDED_LOGGING
-		    fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call to MPI_Probe\n");
-	    #endif
-        ret_code = MPI_Probe(0, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
-        if (ret_code != MPI_SUCCESS) 
-        {
-            #if LOGGING
-                fprintf(log_ptr,
-                    "ERROR in worker_mode: MPI_Probe has returned an error\n");
-            #endif
-            return EXIT_FAILURE;
-        }
-
-        if(status.MPI_TAG == TAG_DATA_ROW_INFO)
-        {
-            #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: TAG_DATA_ROW_INFO probed, call for worker_RX_data\n");
-	        #endif
-            ret_code = worker_RX_data(csr_ptr, vec_ptr);
-            if (ret_code != MPI_SUCCESS)
-            {
-                #if LOGGING
-                    fprintf(log_ptr,
-                        "ERROR in worker_mode: worker_RX_data has returned an error\n");
-                #endif
-                return EXIT_FAILURE;
-            }
-            // start spmv on this row and return to check messages
-            #if LOGGING && EXTENDED_LOGGING
-		        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call for spmv\n");
-	        #endif
-
-            #if OPENMP
-                ret_code = Spmv_OPENMP(csr_ptr, vec_ptr, &t, result_ptr, comm_size);
-            #else
-                ret_code = Spmv_SERIAL(csr_ptr, vec_ptr, &t, result_ptr, comm_size);
-            #endif
-
-            if (ret_code != MPI_SUCCESS) 
-            {
-                #if LOGGING
-                    fprintf(log_ptr,
-                        "ERROR in worker_mode: Spmv_OPENMP has returned an error\n");
-                #endif
-                return EXIT_FAILURE;
-            }
-            
-            ++counter;
-        }
-        else
-        {
-            #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_mode: communications in %d"
-                "has arrived in wrong order or has been lost,\n"
-                "Arrived tag: %d\n", rank , status.MPI_TAG);
-            #endif
-                return EXIT_FAILURE;
-        }
-    }
-    //start routine to send back data
-    #if LOGGING
-        fprintf(log_ptr, "LOGGING worker_mode: call for worker_TX_data\n");
-    #endif
-    ret_code = worker_TX_data(result_ptr);
-    if (ret_code != MPI_SUCCESS) 
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_mode: worker_TX_data has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-    return EXIT_SUCCESS;
-}
-
-
-
-int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr){
-    uint32_t buffer[2];
-    int ret_code = EXIT_FAILURE;
-
+int worker_compute(MATRIX_INFO* mtx_info, COO_ENTRY** coo, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank){
+    int ret_code = EXIT_SUCCESS;
+    // start spmv on this row and return to check messages
     #if LOGGING && EXTENDED_LOGGING
-        fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_ROW_INFO\n");
+        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call for spmv\n");
     #endif
-    ret_code = MPI_Recv(&buffer, 
-                2,
-                MPI_UINT32_T,
-                0,
-                TAG_DATA_ROW_INFO,
-                MPI_COMM_WORLD,
-                MPI_STATUS_IGNORE);
 
-    if (ret_code != MPI_SUCCESS) 
+    double t;
+    #if OPENMP
+        ret_code = Spmv_OPENMP(mtx_info, 
+            coo, 
+            csr_indptr, 
+            vec_ptr, 
+            result_ptr, 
+            comm_size, 
+            &t);
+    #else
+        ret_code = Spmv_SERIAL(mtx_info, 
+            coo, 
+            csr_indptr, 
+            vec_ptr, 
+            result_ptr, 
+            comm_size, 
+            &t);
+    #endif
+
+    if (ret_code != EXIT_SUCCESS) 
     {
         #if LOGGING
             fprintf(log_ptr,
-                "ERROR in worker_RX_data: MPI_Recv(&buffer... has returned an error\n");
+                "ERROR in worker_mode: Spmv_OPENMP has returned an error\n");
         #endif
         return EXIT_FAILURE;
     }
-
-    #if LOGGING
-            recv_count++;
-    #endif
-
-    csr_ptr->global_row = buffer[0];
-    csr_ptr->nnz = buffer[1];
-
-    // check if nnz exceeds mtx col size
-    if(csr_ptr->nnz >= vec_ptr->length)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_RX_data: nnz exceeds vec_ptr->length\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-
-    #if LOGGING && EXTENDED_LOGGING
-        fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_COL_INDEX\n");
-    #endif
-    ret_code = MPI_Recv(csr_ptr->col_index,
-                csr_ptr->nnz,
-                MPI_UINT32_T,
-                0,
-                TAG_DATA_COL_INDEX,
-                MPI_COMM_WORLD, 
-                MPI_STATUS_IGNORE);
-
-    if (ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_RX_data: MPI_Recv(&col_index... has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-
-    // check if nnz exceeds mtx col size
-    if(csr_ptr->nnz >= vec_ptr->length){
-        #if LOGGING
-            fprintf(log_ptr, "ERROR worker_RX_data: nnz exceeds vec_ptr->length\n");
-        #endif
-        return EXIT_FAILURE;
-    } 
-
-    #if LOGGING && EXTENDED_LOGGING
-        fprintf(log_ptr, "EXTENDED_LOGGING in worker_RX_data: Recv TAG DATA_NZ_VALUE\n");
-    #endif
-    ret_code = MPI_Recv(csr_ptr->val,
-                csr_ptr->nnz,
-                MPI_DOUBLE,
-                0,
-                TAG_DATA_NZ_VALUE,
-                MPI_COMM_WORLD, 
-                MPI_STATUS_IGNORE);
-
-    if (ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_RX_data: MPI_Recv(&val... has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-    #if LOGGING
-        recv_count+=2;
-    #endif
 
     return EXIT_SUCCESS;
 }
@@ -721,7 +624,7 @@ int worker_TX_data(VECTOR* result_ptr){
         return EXIT_FAILURE;
     }
     #if LOGGING
-        sent_count++;
+        ++sent_count;
     #endif
 
     return EXIT_SUCCESS;

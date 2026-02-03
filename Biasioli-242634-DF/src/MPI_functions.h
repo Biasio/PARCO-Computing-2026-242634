@@ -8,7 +8,6 @@
 #include <omp.h>
 
 
-
 /*
 The communications of data is sent with different tags:
 	1 for the data,
@@ -27,23 +26,23 @@ extern uint64_t sent_count;
 extern uint64_t recv_count;
 #endif
 
+extern MPI_Datatype mpi_coo_entry;
+
+int create_mpi_coo_type();
+
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
-int master_init_mtx_vec(char** argv, CSR_MATRIX* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr);
+int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info);
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
-int Bcast_vector(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, uint32_t *job_count);
+int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
 
-int master_mode(CSR_MATRIX *csr_matrix_a, VECTOR* result_vec, const int comm_size);
-
-int master_TX_data(CSR_MATRIX *csr_matrix_a, const int comm_size);
+int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size);
 
 int master_RX_data(VECTOR* result_vec, const int comm_size);
 
-int worker_mode(CSR_ROW* csr_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank);
-
-int worker_RX_data(CSR_ROW* csr_ptr, VECTOR* vec_ptr);
+int worker_compute(MATRIX_INFO* mtx_info, COO_ENTRY** coo, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank);
 
 int worker_TX_data(VECTOR* result_ptr);
 

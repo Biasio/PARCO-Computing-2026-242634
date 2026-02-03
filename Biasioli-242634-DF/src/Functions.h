@@ -10,6 +10,7 @@
 #include <math.h>
 #include <mpi.h>
 #include <inttypes.h>
+#include <limits.h>
 
 #include "mmio.h"
 
@@ -57,15 +58,11 @@
 
 // CUSTOM DATA STRUCTUREs
 
-typedef struct csr_matrix { //struct for storing Compressed Sparse Row matrices
-		uint32_t indptr_length; //=row size +1
+typedef struct { 
+		uint32_t row_dim;
 		uint32_t col_dim;
 		uint32_t nnz;
-		char* banner;
-		uint32_t* indptr;
-		uint32_t* col_index;
-		double* val;
-} CSR_MATRIX;
+} MATRIX_INFO;
 
 typedef struct {
 	uint32_t row;
@@ -78,12 +75,6 @@ typedef struct {
 	double* val;
 } VECTOR;
 
-typedef struct csr_row { //struct for storing CSR matrices' rows
-		uint32_t global_row;
-        uint32_t nnz;
-		uint32_t* col_index;
-		double* val;
-} CSR_ROW;
 
 // FUNCTIONs PROTOTYPEs
 
@@ -101,45 +92,24 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 // print a vec struct
 void print_VECTOR(VECTOR* ptr);
 
-// destructor function for vector struct
-void clean_VECTOR (VECTOR* ptr);
-
-// destructor function for csr_matrix struct
-void clean_CSR_MTX(CSR_MATRIX* ptr);	
-
-// CSR ROW constructor
-int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length);
-
-// CSR ROW destructor
-void clean_CSR_ROW(CSR_ROW* csr_ptr);
-
-//print a csr row struct
-void print_CSR_ROW(CSR_ROW* ptr);
-
-//print a csr mtx struct
-void print_CSR_matrix(CSR_MATRIX* ptr); 
-
-// constructor function for csr_matrix structs
-// (remember that indptr_length =row_count +1)!
-int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size); 
 
 // parallel imlementation of SpMV 
-int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
+int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t);
 
 // serial imlementation of SpMV 
-int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size);
+int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t);
 
-// compare function for qsort, if rows are identical then 
-// sort by column the coo entries. 
-int cmp_coo_entries(const void *a, const void *b);
+int cmp_coo_by_rank(const void *a, const void *b);
 
-// Read and parse a market matrix file into a csr_matrix struct
-int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr);
+int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info);
+
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr);
 
 // compare function for qsort in percentile function
 int cmp_double(const void* a, const void* b);
 
 // function to calculate the percentile of a series of double values
 double percentile(const double* exec_time_array, int rounds, double percentile_val);
+
 
 #endif

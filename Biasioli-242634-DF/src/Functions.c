@@ -1,5 +1,6 @@
 #include "Functions.h"
 
+extern int NWorkers = 0;
 
 int IsPointerNull (void* ptr) {
 	if(ptr==NULL)		 
@@ -103,220 +104,18 @@ void print_VECTOR(VECTOR* ptr){
 	return;
 }
 
-void clean_VECTOR (VECTOR* ptr){
-	free(ptr->val);
-	//free(ptr);
-	return;
-}
 
 
+int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t){
 
-void clean_CSR_MTX(CSR_MATRIX* ptr){
-	free(ptr->banner);
-	free(ptr->indptr);
-	free(ptr->col_index);
-	free(ptr->val);
-	//free(ptr);
-	return;
-}
-
-
-
-int init_CSR_ROW(CSR_ROW* csr_ptr, const uint32_t length){
-
-    if(length <= 0)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in Init_CSR_ROW: length parameter is <=0\n");
-		#endif
-		return EXIT_FAILURE;
-	} 
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in Init_CSR_ROW: allocating csr_row's arrays\n");
-	#endif
-
-    csr_ptr->col_index = (uint32_t*) malloc(length * sizeof(uint32_t));
-    if( IsPointerNull(csr_ptr) != EXIT_SUCCESS) goto cleanup;
-
-    csr_ptr->val = (double*) malloc(length *sizeof(double));
-    if( IsPointerNull(csr_ptr) != EXIT_SUCCESS) goto cleanup;
-
-    csr_ptr->nnz=length;
-    csr_ptr->global_row=0;
-
-    return EXIT_SUCCESS;
-
-    cleanup:
-	#if LOGGING
-		fprintf(log_ptr, "ERROR in Init_CSR_ROW: allocation of arrays failed\n");
-	#endif
-    free(csr_ptr->col_index);
-    free(csr_ptr->val);
-
-    return EXIT_FAILURE;
-}
-
-
-
-void clean_CSR_ROW(CSR_ROW* csr_ptr){
-    free(csr_ptr->col_index);
-    free(csr_ptr->val);
-    //free(csr_ptr);
-
-    return;
-}
-
-
-
-void print_CSR_ROW(CSR_ROW* ptr){
-	if(IsPointerNull(ptr) == EXIT_SUCCESS)
-	{
-		
-		fprintf(log_ptr, "CSR Row: %" PRIu32 " NNZ: %" PRIu32 "\n", ptr->global_row, ptr->nnz);
-
-		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n", "Col_ind", "Values");
-
-		for (uint32_t i = 0; i < ptr->nnz; ++i) 
-		{
-			fprintf(log_ptr, SPACING_U, i);
-			fprintf(log_ptr, SPACING_U, ptr->col_index[i]);
-			fprintf(log_ptr, SPACING_FLOAT, ptr->val[i]);
-			fprintf(log_ptr, "\n"); // Newline for the next row
-		}
-		fprintf(log_ptr, "\n");
-	}
-	else
-	{
-		fprintf(log_ptr, "WARNING: print_VECTOR has received a NULL pointer\n");
-	}
-	return;
-}
-
-
-
-void print_CSR_matrix(CSR_MATRIX* ptr){
-
-	if(IsPointerNull(ptr) == EXIT_SUCCESS)
-	{
-		fprintf(log_ptr, "\nCSR Matrix: %s", ptr->banner);
-		fprintf(log_ptr, "\nNNZ: %" PRIu32 "Rows: %" PRIu32 "\n", ptr->nnz, ptr->indptr_length - 1);
-
-		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS SPACING_STRINGS SPACING_STRINGS "\n",
-			"Index", "IndPtr", "Col_ind", "Values");
-
-		uint32_t limit = ptr->nnz;
-		if (ptr->indptr_length > limit) limit = ptr->indptr_length;
-
-		for (uint32_t i = 0; i < limit; ++i) 
-		{
-			fprintf(log_ptr, SPACING_U, i);
-
-			if (i < ptr->indptr_length) {
-				fprintf(log_ptr, SPACING_U, ptr->indptr[i]);
-			} 
-			else 
-			{
-				fprintf(log_ptr, SPACING_STRINGS, ""); // Empty space if array finished
-			}
-
-			if (i < ptr->nnz) 
-			{
-				fprintf(log_ptr, SPACING_U, ptr->col_index[i]);
-				fprintf(log_ptr, SPACING_FLOAT, ptr->val[i]);
-			}
-			fprintf(log_ptr, "\n"); // Newline for the next row
-		}
-		fprintf(log_ptr, "\n");
-	}
-	else
-	{
-		fprintf(log_ptr, "WARNING: print_VECTOR has received a NULL pointer\n");
-	}
-
-	return;
-}
-
-
-
-int init_CSR_MATRIX (CSR_MATRIX* ptr, const uint32_t indptr_length, const uint32_t nnz, const uint32_t col_size){
-	if(indptr_length <= 0 || nnz<=0 || col_size<=0)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: wrong parameters values"
-				"indptr_length %" PRIu32 ", nnz = %" PRIu32 ", col_size=%" PRIu32 "\n",
-				indptr_length, nnz, col_size);
-		#endif
-		return EXIT_FAILURE;
-	}
-
-	if(IsPointerNull(ptr) != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: csr struct pointer is NULL");
-		#endif
-		return EXIT_FAILURE;
-	}
-
-	ptr->indptr = (uint32_t *)malloc(indptr_length*(sizeof(uint32_t))); 
-	if(IsPointerNull(ptr->indptr) != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
-		#endif
-		goto cleanup;
-	}
-
-	ptr->col_index = (uint32_t *)malloc(nnz*(sizeof(uint32_t))); 
-	if(IsPointerNull(ptr->col_index) != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
-		#endif
-		goto cleanup;
-	}
-
-	ptr->val = (double*)malloc(nnz*(sizeof(double))); 
-	if(IsPointerNull(ptr->val) != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in init_CSR_MATRIX: cannot allocate csr struct");
-		#endif
-		goto cleanup;
-	}
-	
-	// assign other struct values
-	ptr->indptr_length=indptr_length;
-	ptr->col_dim=col_size;
-	ptr->nnz=nnz;
-	ptr->banner=NULL;
-	
-	//init the indptr array to 0
-	for(uint32_t i=0; i<indptr_length; ++i)
-	{
-		ptr->indptr[i]=0;
-	}
-	return EXIT_SUCCESS;
-	
-	cleanup:
-	free(ptr->banner);
-	free(ptr->indptr);
-	free(ptr->col_index);
-	free(ptr->val);
-	return EXIT_FAILURE;
-}
-
-
-
-
-int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size){
-
+	COO_ENTRY* coo = *coo_ptr;
 	double t0,t1;
 	double temp_acc = 0.0;
+	const int workers_count = comm_size-1;
 
-	uint32_t local_index = (csr_ptr->global_row) / (comm_size - 1);
-
-	if ( IsPointerNull(csr_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(csr_indptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(vec_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 
@@ -336,13 +135,25 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 		t0 = omp_get_wtime();
 	#endif
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
-	#pragma omp parallel for reduction(+:temp_acc)
-		for(uint32_t k = 0 ; k < csr_ptr->nnz; ++k){
-			temp_acc+= ( vec_ptr->val[ csr_ptr->col_index[k] ] ) * (csr_ptr->val[k]); 
+	#pragma omp parallel for
+
+	for(int i=0; i <= mtx_info->row_dim; ++i)
+	{
+		double temp_acc = 0.0;
+		uint32_t local_index = i / workers_count;
+
+		for(uint32_t k = csr_indptr->val[i] ; k < csr_indptr->val[(i+1)]; ++k)
+		{
+			uint32_t col = coo[k].col;
+			double val = coo[k].val;
+
+			temp_acc += ( vec_ptr->val[col]) * val; 
 		}
+		result_ptr->val[local_index] = temp_acc;
+	}
 ///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
-	result_ptr->val[local_index] = temp_acc;
-	
+
+
 	#if !LOGGING
 		t1 = omp_get_wtime();
 		if (t!=NULL) *t = t1 - t0;
@@ -359,45 +170,58 @@ int Spmv_OPENMP(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 
 
-int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr, const int comm_size){
+int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t){
 
+	COO_ENTRY* coo = *coo_ptr;
 	double t0,t1;
 	double temp_acc = 0.0;
+	const int workers_count = comm_size-1;
 
-	uint32_t local_index = (csr_ptr->global_row) / (comm_size - 1);
-
-	if ( IsPointerNull(csr_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(csr_indptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(vec_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 
+
 	#if LOGGING && EXTENDED_LOGGING
 		fprintf(log_ptr, 
-			"LOGGING in Spmv_SERIAL: multiplying the CSR row "
+			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
 			"with the vector.\n");
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
+
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
 		print_CSR_ROW(csr_ptr);
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: vector:\n");
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
 		print_VECTOR(vec_ptr);
 	#endif
-	
 
 	#if !LOGGING
 		t0 = omp_get_wtime();
 	#endif
 
-	for(uint32_t k = 0 ; k < csr_ptr->nnz; ++k){
-		temp_acc+= ( vec_ptr->val[ csr_ptr->col_index[k] ] ) * (csr_ptr->val[k]); 
+	for(uint32_t i=0; i <= mtx_info->row_dim; ++i)
+	{
+		double temp_acc = 0.0;
+		uint32_t local_index = i / workers_count;
+
+		for(uint32_t k = csr_indptr->val[i] ; k < csr_indptr->val[(i+1)]; ++k)
+		{
+			uint32_t col = coo[k].col;
+			double val = coo[k].val;
+
+			temp_acc += ( vec_ptr->val[col]) * val; 
+		}
+		result_ptr->val[local_index] = temp_acc;
 	}
-	
-	result_ptr->val[local_index] = temp_acc;
-	
+
+
 	#if !LOGGING
 		t1 = omp_get_wtime();
 		if (t!=NULL) *t = t1 - t0;
 	#endif
 	
 	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_SERIAL: result VECTOR:\n");
+		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: result VECTOR:\n");
 		print_VECTOR(result_ptr);
 	#endif
 
@@ -406,16 +230,22 @@ int Spmv_SERIAL(CSR_ROW* csr_ptr, VECTOR* vec_ptr, double *t, VECTOR* result_ptr
 
 
 
-int cmp_coo_entries(const void *a, const void *b)
-{
+
+int cmp_coo_by_rank(const void *a, const void *b){
 	const COO_ENTRY *A = a;
 	const COO_ENTRY *B = b;
 
-	//compare rows
+	uint32_t rank_A = A->row % NWorkers;
+    uint32_t rank_B = B->row % NWorkers;
+
+	if (rank_A < rank_B) return -1;
+    if (rank_A > rank_B) return  1;
+
+	//same rank, so compare rows
 	if (A->row < B->row) return -1;
 	if (A->row > B->row) return  1;
 
-	// same row, so compare columns
+	// same rank and row, so compare columns
 	if (A->col < B->col) return -1;
 	if (A->col > B->col) return  1;
 
@@ -427,14 +257,20 @@ int cmp_coo_entries(const void *a, const void *b)
 
 
 
-int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
+int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info){
 
-	uint32_t rows, cols, nnz;
+	int ret_code = EXIT_SUCCESS;
+	uint32_t *rows, *cols, *nnz;
+
 	uint32_t *rows_array;
 	uint32_t *cols_array;
 	double *val_array;
 	MM_typecode matcode;
 	FILE* f=NULL;
+
+	rows = &(mtx_info->row_dim);
+	cols = &(mtx_info->col_dim);
+	nnz = &(mtx_info->nnz);
 
 	#if LOGGING
 		fprintf(log_ptr, 
@@ -446,7 +282,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	if (f == NULL)
 	{
 		#if LOGGING
-			fprintf(log_ptr, 
+			fprintf(log_ptr,
 				"ERROR in read_matrix_MTX: could not open %s\n", file_path);
 		#endif
 		return EXIT_FAILURE;
@@ -455,10 +291,11 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	if( mm_read_banner(f, &matcode) != 0 )
 	{
 		#if LOGGING
-			fprintf(log_ptr, 
+			fprintf(log_ptr,
 				"ERROR in read_matrix_MTX: could not read the "
 				"matrix banner\n");
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	} 
 
@@ -472,6 +309,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
 				"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	}
 	
@@ -484,6 +322,7 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 				"ERROR in read_matrix_MTX: could not read the "
 				"matrix file sizes %s\n", file_path);
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	} 
 	
@@ -493,9 +332,9 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n", 
 				file_path);
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	}
-
 
 	if (f != NULL) fclose(f);
 	
@@ -504,16 +343,17 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 				"LOGGING in read_matrix_MTX: found compatible sizes for the matrix\n");
 	#endif
 
-	if ( mm_read_mtx_crd(file_path, &rows, &cols, &nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
+	if ( mm_read_mtx_crd(file_path, rows, cols, nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: could not parse the file %s\n", file_path);
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	}
 
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING in read_matrix_MTX: parsed the following matrix infos, "
-			"size:%" PRIu32 "x%" PRIu32 " and  nnz:%" PRIu32 "\n", rows, cols, nnz);
+			"size:%" PRIu32 "x%" PRIu32 " and  nnz:%" PRIu32 "\n", *rows, *cols, *nnz);
 
 		fprintf(log_ptr, "BANNER for %s:\n[%s]\n", file_path, mm_typecode_to_str(matcode));
 	#endif
@@ -523,35 +363,32 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating COO matrix.\n");
 	#endif
 		
-	COO_ENTRY *coo = (COO_ENTRY*) malloc(nnz * sizeof(COO_ENTRY));
+	*coo = (COO_ENTRY*) malloc(*nnz * sizeof(COO_ENTRY));
 	if( IsPointerNull(coo) != EXIT_SUCCESS ) 
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
 		#endif
+		ret_code = EXIT_FAILURE;
 		goto cleanup;
 	}
 
 	if (mm_is_pattern(matcode)){
-		for(uint32_t i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
-			coo[i].row = rows_array[i] -1;
-
-			coo[i].col = cols_array[i] -1;
-
-			coo[i].val = (double) 1;
+		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+			coo[i]->row = rows_array[i] -1;
+			coo[i]->col = cols_array[i] -1;
+			coo[i]->val = (double) 1;
 		}
 	}
 	else
 	{
-		for(uint32_t i=0; i < nnz; ++i){ //-1 because mtx file is 1 indexed
-			coo[i].row = rows_array[i] -1;
-
-			coo[i].col = cols_array[i] -1;
-
-			coo[i].val = (double) val_array[i];
-
+		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+			coo[i]->row = rows_array[i] -1;
+			coo[i]->col = cols_array[i] -1;
+			coo[i]->val = (double) val_array[i];
 		}
 	}
+
 	free(rows_array);
 	free(cols_array);
 	free(val_array);
@@ -559,63 +396,69 @@ int read_matrix_MTX(char* file_path, CSR_MATRIX* csr_ptr){
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING in read_matrix_MTX: ordering COO entries.\n");
 	#endif
-	
+
+	MPI_Comm_size(MPI_COMM_WORLD, &NWorkers);
+	--NWorkers; // MAster is not a worker, so -1
+
 	//order the coo entries using  qsort(*arr, n, size, *comp);
-	qsort(coo, nnz, sizeof(COO_ENTRY), cmp_coo_entries);
+	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
 	
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating the CSR matrix.\n");
-	#endif
-	// Init a CSR matrix without indptr set
-	if ( init_CSR_MATRIX(csr_ptr, (rows + 1), nnz, cols) != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
-		#endif
-		goto cleanup;
-	}
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in read_matrix_MTX: converting COO into CSR.\n");
-	#endif
-
-	csr_ptr->banner = mm_typecode_to_str(matcode);
-	
-	for(uint32_t j=0; j < nnz; ++j){
-		csr_ptr->col_index[j] = coo[j].col;
-		csr_ptr->val[j] = coo[j].val;
-		//add a 1 for each nnz value of the coo matrix (scrolling through rows) in the indptr[row index +1] array
-		++csr_ptr->indptr[(coo[j].row + 1)]; 	
-	}
-	// clean coo
-	free(coo);
-	
-	// make the cumulative sum of elements in indptr
-	for(uint32_t p=1; p< (csr_ptr->indptr_length); ++p){
-		csr_ptr->indptr[p] += csr_ptr->indptr[(p-1)];
-	}
-	
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in read_matrix_MTX: parsed CSR matrix:\n");
-		print_CSR_matrix(csr_ptr);
-	#endif
-	
-	return EXIT_SUCCESS;
-
 	cleanup:
 	if (f != NULL) fclose(f);
 	free(rows_array);
 	free(cols_array);
 	free(val_array);
 	free(coo);
-	free(csr_ptr->banner);
-	free(csr_ptr->indptr);
-	free(csr_ptr->col_index);
-	free(csr_ptr->val);
+	if (ret_code == EXIT_FAILURE) return ret_code;
+
+	return EXIT_SUCCESS;
+}
+
+
+
+
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr){
+	const uint32_t rows = mtx_info->row_dim+1;
+	COO_ENTRY *coo = *coo_ptr;
+
+	// Init a CSR matrix without indptr set
+	if ( init_rand_VEC(csr_indptr, rows, '2') != EXIT_SUCCESS)
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in COO_to_CSR: cannot allocate coo matrix entries\n");
+		#endif
+		goto cleanup;
+	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in COO_to_CSR: converting COO into CSR.\n");
+	#endif
+
+	for(uint32_t j=0; j < mtx_info->nnz; ++j){
+		//add a 1 for each nnz value of the coo matrix (scrolling through rows) in the indptr[row index +1] array
+		int i = coo[j].row + 1;
+		++(csr_indptr)->val[i];
+	}
+	
+	// make the cumulative sum of elements in indptr
+	for(uint32_t p=1; p < (csr_indptr)->length; ++p){
+		csr_indptr->val[p] += (csr_indptr)->val[(p-1)];
+	}
+	
+	#if LOGGING && EXTENDED_LOGGING
+		fprintf(log_ptr, "EXTENDED_LOGGING in COO_to_CSR: parsed CSR matrix:\n");
+		print_VECTOR(csr_indptr);
+	#endif
+	
+	return EXIT_SUCCESS;
+
+	cleanup:
+	free((csr_indptr)->val);
 	return EXIT_FAILURE;
 }
 
-// function for percentils qsort
+
+
 int cmp_double(const void* a, const void* b) {
 
 	double x = *(const double*)a;

@@ -10,13 +10,8 @@ int main(int argc, char *argv[]) {
 /////////////////// VARIABLES SETUP (all processes) ////////////
 	int my_rank, comm_size;
 	int ret_code = EXIT_SUCCESS;
-	uint32_t job_count = 0;
 
-	CSR_MATRIX csr_matrix_a;
-	csr_matrix_a.banner=NULL;
-	csr_matrix_a.indptr=NULL;
-	csr_matrix_a.col_index=NULL;
-	csr_matrix_a.val=NULL;
+	MATRIX_INFO MTX_info;
 
 	VECTOR vec_b;
 	vec_b.val = NULL;
@@ -24,15 +19,15 @@ int main(int argc, char *argv[]) {
 	VECTOR result_vec;
 	result_vec.val = NULL;
 
-	CSR_ROW csr_row;
-	csr_row.col_index=NULL;
-	csr_row.val=NULL;
+	VECTOR CSR_indptr;
+	CSR_indptr.val = NULL;
+
+	COO_ENTRY **COO_ptr;
 
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
 	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 	MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
-	
 
 	#if LOGGING
 		char filename[22];
@@ -58,6 +53,15 @@ int main(int argc, char *argv[]) {
 	ret_code = Init_checks(&argc, argv, comm_size, my_rank);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
+// custom mpi datatype:
+	if ( create_mpi_coo_type() != EXIT_SUCCESS) 
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
+		#endif
+		goto cleanup;
+	}
+
 // master and workers mem init (alloc)
 	if(my_rank == 0)
     {
@@ -65,63 +69,51 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv, &csr_matrix_a, &vec_b, &result_vec);
+		ret_code = master_init_mtx_vec(argv, COO_ptr, &vec_b, &result_vec, &MTX_info);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
 	// all ranks participate in the bcast for 
 	// the distribution of the vector
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING main: call for Bcast_vector\n");
+		fprintf(log_ptr, "LOGGING main: call for collective_Bcast_vector\n");
 	#endif
 	
-	ret_code = Bcast_vector(&csr_row, &vec_b, &result_vec, my_rank, comm_size, &job_count);
-	
+	ret_code =  collective_Bcast_vector(&MTX_info, &vec_b, &result_vec, my_rank, comm_size);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 	#if LOGGING
-		fprintf(log_ptr, "LOGGING main: Rank %d, vector broadcast complete\n", my_rank);
+		fprintf(log_ptr, "LOGGING main: call for collective_scatter_mtx\n");
 	#endif
 
+	ret_code = collective_scatter_mtx(&MTX_info, COO_ptr, my_rank, comm_size);
+	if (ret_code != EXIT_SUCCESS) goto cleanup;
+
+
+
 	// rank 0 distributes the rows of the mtx and receives results
-	if (my_rank == 0)
+	if (my_rank != 0)
 	{
 		#if LOGGING
-			fprintf(log_ptr, "LOGGING main: call for master_mode\n");
-		#endif
-	 	ret_code = master_mode(&csr_matrix_a,
-				&result_vec,
-				comm_size);
-				
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-		
-		#if LOGGING
-			fprintf(log_ptr, "Rank 0: Master mode complete\n");
-		#endif
-		ret_code = EXIT_SUCCESS;
-	}
-	else //ranks != 0 receive rows of the mtx computes and sendback results
-	{
-		#if LOGGING
-			fprintf(log_ptr, "LOGGING main: call for worker_mode\n");
+			fprintf(log_ptr, "LOGGING main: call for COO_to_CSR\n");
 		#endif
 
-		ret_code = worker_mode(&csr_row, &vec_b, &result_vec, comm_size, my_rank);
-        if (ret_code != EXIT_SUCCESS) goto cleanup;
-		
-		#if LOGGING
-			fprintf(log_ptr, "Rank %d: Worker mode complete\n", my_rank);
-		#endif
-		ret_code = EXIT_SUCCESS;
+		VECTOR* CSR_indptr;
+		ret_code = COO_to_CSR(&MTX_info, COO_ptr, CSR_indptr);
+		if (ret_code != EXIT_SUCCESS) goto cleanup;
 	}
+	
+
+
 
 	MPI_Barrier(MPI_COMM_WORLD);
-cleanup:
+	
+	cleanup:
 	//clean on exit
-	clean_VECTOR(&vec_b);
-	clean_VECTOR(&result_vec);
-	clean_CSR_MTX(&csr_matrix_a);
-	clean_CSR_ROW(&csr_row);
+	free(&vec_b.val);
+	free(&result_vec.val);
+	free(&CSR_indptr.val);
+	free(&COO_ptr);
 
 	#if LOGGING
         fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", my_rank, sent_count, recv_count);
