@@ -376,8 +376,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             return EXIT_FAILURE;
         }
 
-        // variable count for scatterv
-        vcounts = (int*) malloc(comm_size*sizeof(int));
+        // variable count for scatterv (note: calloc so init to all zeroes)
+        vcounts = (int*) calloc(comm_size, sizeof(int));
         if (IsPointerNull(vcounts) != EXIT_SUCCESS) 
         {
             #if LOGGING
@@ -386,8 +386,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             #endif
             goto cleanup;
         }
-        // displacement for scatterv
-        vdispl = (int*) malloc(comm_size*sizeof(int));
+        // displacement for scatterv (note: calloc so init to all zeroes)
+        vdispl = (int*) calloc(comm_size, sizeof(int));
         if (IsPointerNull(vdispl) != EXIT_SUCCESS) 
         {
             #if LOGGING
