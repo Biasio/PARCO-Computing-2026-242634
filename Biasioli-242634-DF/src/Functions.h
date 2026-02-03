@@ -99,7 +99,11 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 // print a vec struct
 void print_VECTOR(VECTOR* ptr);
 
+void print_VECTOR_UINT(VECTOR_UINT* ptr);
+
 int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows);
+
+void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length);
 
 // parallel imlementation of SpMV 
 int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);

@@ -138,6 +138,47 @@ int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
 }
 
 
+
+void print_VECTOR_UINT(VECTOR_UINT* ptr){
+
+	if( IsPointerNull(ptr) == EXIT_SUCCESS )
+	{
+		for (uint32_t i=0; i<ptr->length; ++i)
+		{
+			fprintf(log_ptr, SPACING_U, ptr->val[i]);
+			fprintf(log_ptr, "\n");
+		}
+	}
+	else
+	{
+		fprintf(log_ptr, "WARNING: print_VECTOR has received a NULL pointer\n");
+	}
+	
+	return;
+}
+
+void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length){
+	if( IsPointerNull(*coo_ptr) == EXIT_SUCCESS )
+	{
+		fprintf(log_ptr, 
+			SPACING_STRINGS SPACING_STRINGS SPACING_STRINGS, 
+			"row index", "column index", "value\n" );
+
+		for (uint32_t i=0; i< length; ++i)
+		{
+			fprintf(log_ptr, 
+				SPACING_U SPACING_U SPACING_FLOAT "\n", 
+				(*coo_ptr)[i].row, (*coo_ptr)[i].col, (*coo_ptr)[i].val);
+		}
+	}
+	else
+	{
+		fprintf(log_ptr, "WARNING: print_COO_array has received a NULL pointer\n");
+	}
+	return;
+}
+
+
 int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
 
 	double t0,t1;
@@ -153,13 +194,6 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 		fprintf(log_ptr, 
 			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
 			"with the vector.\n");
-	#endif
-
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
-		print_CSR_ROW(csr_ptr);
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
-		print_VECTOR(vec_ptr);
 	#endif
 
 	#if !LOGGING
@@ -190,11 +224,6 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 		if (t!=NULL) *t = t1 - t0;
 	#endif
 	
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: result VECTOR:\n");
-		print_VECTOR(result_ptr);
-	#endif
-
 	return EXIT_SUCCESS;
 }
 
@@ -215,13 +244,6 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 		fprintf(log_ptr, 
 			"LOGGING in Spmv_SERIAL: multiplying the CSR row "
 			"with the vector.\n");
-	#endif
-
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
-		print_CSR_ROW(csr_ptr);
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
-		print_VECTOR(vec_ptr);
 	#endif
 
 	#if !LOGGING
@@ -245,11 +267,6 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	#if !LOGGING
 		t1 = omp_get_wtime();
 		if (t!=NULL) *t = t1 - t0;
-	#endif
-	
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: result VECTOR:\n");
-		print_VECTOR(result_ptr);
 	#endif
 
 	return EXIT_SUCCESS;
@@ -430,11 +447,6 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	}
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(*coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
-	
-	#if LOGGING
-			fprintf(log_ptr, "LOGGING in read_matrix_MTX: qsort completed.\n" 
-				"Nworkers had a vale of: %d\n", NWorkers);
-	#endif
 
 	cleanup:
 	if (f != NULL) fclose(f);

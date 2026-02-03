@@ -124,11 +124,11 @@ int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indp
 		csr_indptr->val[p] += (csr_indptr)->val[(p-1)];
 	}
 	
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in COO_to_CSR: parsed CSR matrix:\n");
-		print_VECTOR(csr_indptr);
-	#endif
-	
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING in COO_to_CSR, printing indptr:\n");
+        print_VECTOR_UINT(csr_indptr);
+    #endif
+
 	return EXIT_SUCCESS;
 
 	cleanup:
@@ -147,9 +147,15 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
     ret_code = read_matrix_MTX_COO(argv[1], coo_ptr, mtx_info);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING master_init_mtx_vec: printing read COO MTX:\n");
+        print_COO_array(coo_ptr, mtx_info->nnz);
+    #endif
+
     #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for init_rand_VEC\n");
 	#endif
+    
     ret_code = init_rand_VEC(vec_ptr,
                 mtx_info->col_dim, 
                 '0');
@@ -158,6 +164,12 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
      #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for init_VEC\n");
 	#endif
+
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING master_init_mtx_vec: printing random VECTOR:\n");
+        print_VECTOR(vec_ptr);
+    #endif
+
     ret_code = init_VEC(result_ptr, mtx_info->row_dim);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
@@ -234,7 +246,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     // further communications
     #if LOGGING
         fprintf(log_ptr,
-        "LOGGING in collective_Bcast_vector: bcast for vec_ptr->length and result_ptr->length\n");
+        "LOGGING in collective_Bcast_vector: bcast for matrix dimensions\n");
     #endif
 
     ret_code = MPI_Bcast( buffer,
@@ -252,6 +264,12 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         goto cleanup;
     }
 
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in collective_Bcast_vector: dimensions %" PRIu32 "x%" PRIu32 "\n",
+            buffer[0], buffer[1]);
+    #endif
+
     if (rank != 0)
     {
         mtx_info->col_dim = buffer[0];
@@ -259,14 +277,8 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     }
     
     #if LOGGING
-        if(rank == 0) 
-        {
-            ++sent_count;
-        }   
-        else 
-        {
-            ++recv_count;
-        }
+        if(rank == 0) sent_count+=comm_size-1;
+        else ++recv_count;
     #endif
 
     if(rank != 0)
@@ -286,15 +298,13 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         // for receiving vector data and for result vec
         ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
         if (ret_code != EXIT_SUCCESS)  goto cleanup;
-        
+
         //init also result_ptr, size = to the local rows (job_count)
         ret_code = init_VEC(result_ptr, job_count); 
         if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
     // send vector data values as bcast
-    // NOTE: only rank 0 sends, others receive in a same
-    // named buffer variable (local to the ranks).
     #if LOGGING
         fprintf(log_ptr,
         "LOGGING in collective_Bcast_vector: bcast for vec_ptr->val\n");
@@ -317,19 +327,19 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     }
 
     #if LOGGING
-        if(rank == 0) 
-        {
-            ++sent_count;
-        }   
-        else 
-        {
-            ++recv_count;
-        }
+        if(rank == 0) sent_count+=comm_size-1;
+        else ++recv_count;
     #endif
 
     #if LOGGING
-		fprintf(log_ptr, "LOGGING in collective_Bcast_vector: Rank %d, vector broadcast complete\n", rank);
+		fprintf(log_ptr, "LOGGING in collective_Bcast_vector: Vector broadcast completed\n");
 	#endif
+
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING collective_Bcast_vector, received:\n");
+        print_VECTOR(vec_ptr);
+    #endif
+
     return EXIT_SUCCESS;
 
     cleanup:
@@ -453,7 +463,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         fprintf(log_ptr,
             "LOGGING in collective_scatter_mtx: received number of nz entries to expect: %d\n", buffer);
 
-        if(rank ==0) ++sent_count;
+        if(rank ==0) sent_count+=comm_size-1;
         else ++recv_count;
 
         fprintf(log_ptr,
@@ -476,7 +486,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     }
     
     //scatterv send
-    ret_code = MPI_Scatterv((*coo_ptr),
+    ret_code = MPI_Scatterv(*coo_ptr,
                 vcounts,
                 vdispl,
                 *mpi_coo_entry,
@@ -499,8 +509,13 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         fprintf(log_ptr,
             "LOGGING in collective_scatter_mtx: scatterv completed\n");
 
-        if(rank ==0){ ++sent_count; }
+        if(rank ==0){ sent_count+=comm_size-1; }
         else { ++recv_count; }
+    #endif
+
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING collective_scatter_mtx: printing received coo entries:\n");
+        print_COO_array(coo_ptr);
     #endif
     
     cleanup:
@@ -637,6 +652,11 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
         ++completed_count;
     }
 
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING master_RX_data: printing received result:\n");
+        print_VECTOR(result_ptr);
+    #endif
+
     cleanup:
     free(requests);
     for (int k=0; k<WorkersCount; ++k) free(recv_buffers[k]);
@@ -653,7 +673,7 @@ int worker_TX_data(VECTOR* result_ptr){
 
     // send the result vector (has count = length of job_count)
     #if LOGGING
-        fprintf(log_ptr, "LOGGING worker_TX_data: Send TAG SENDBACK to master\n");
+        fprintf(log_ptr, "LOGGING worker_TX_data: Sending results to master\n");
     #endif
     ret_code = MPI_Send(
         result_ptr->val,
@@ -673,6 +693,11 @@ int worker_TX_data(VECTOR* result_ptr){
     }
     #if LOGGING
         ++sent_count;
+    #endif
+
+    #if LOGGING && EXTENDED_LOGGING
+        fprintf(log_ptr, "EXTENDED_LOGGING worker_TX_data, printing data to be transmitted:\n");
+        print_VECTOR(result_ptr);
     #endif
 
     return EXIT_SUCCESS;
