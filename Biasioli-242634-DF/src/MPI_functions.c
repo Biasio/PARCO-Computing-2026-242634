@@ -32,7 +32,7 @@ int create_mpi_coo_type() {
 
     MPI_Datatype tmp_type;
 
-    ret_code = MPI_Type_create_struct(count, blocklengths, displacements, types, &mpi_coo_entry);
+    ret_code = MPI_Type_create_struct(count, blocklengths, displacements, types, &tmp_type);
     ret_code = MPI_Type_create_resized(tmp_type, 0, sizeof(COO_ENTRY), &mpi_coo_entry);
     MPI_Type_free(&tmp_type);
 
