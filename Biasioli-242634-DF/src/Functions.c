@@ -253,13 +253,12 @@ int cmp_coo_by_rank(const void *a, const void *b){
 
 
 
-int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_info){
+int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info){
 
 	int ret_code = EXIT_SUCCESS;
 	uint32_t *rows = &(mtx_info->row_dim);
 	uint32_t *cols = &(mtx_info->col_dim);
 	uint32_t *nnz = &(mtx_info->nnz);
-	COO_ENTRY* coo = *coo_ptr;
 
 	uint32_t *rows_array;
 	uint32_t *cols_array;
@@ -358,7 +357,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_i
 		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating COO matrix.\n");
 	#endif
 		
-	coo = (COO_ENTRY*) malloc(*nnz * sizeof(COO_ENTRY));
+	*coo = (COO_ENTRY*) malloc(*nnz * sizeof(COO_ENTRY));
 	if( IsPointerNull(coo) != EXIT_SUCCESS ) 
 	{
 		#if LOGGING
@@ -370,17 +369,17 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_i
 
 	if (mm_is_pattern(matcode)){
 		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
-			coo[i].row = rows_array[i] -1;
-			coo[i].col = cols_array[i] -1;
-			coo[i].val = (double) 1;
+			(*coo)[i].row = rows_array[i] -1;
+			(*coo)[i].col = cols_array[i] -1;
+			(*coo)[i].val = (double) 1;
 		}
 	}
 	else
 	{
 		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
-			coo[i].row = rows_array[i] -1;
-			coo[i].col = cols_array[i] -1;
-			coo[i].val = (double) val_array[i];
+			(*coo)[i].row = rows_array[i] -1;
+			(*coo)[i].col = cols_array[i] -1;
+			(*coo)[i].val = (double) val_array[i];
 		}
 	}
 
@@ -403,8 +402,12 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_i
 		goto cleanup;
 	}
 	//order the coo entries using  qsort(*arr, n, size, *comp);
-	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
+	qsort(*coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
 	
+	#if LOGGING
+			fprintf(log_ptr, "LOGGING in read_matrix_MTX: qsort completed.\n");
+	#endif
+
 	cleanup:
 	if (f != NULL) fclose(f);
 	free(rows_array);

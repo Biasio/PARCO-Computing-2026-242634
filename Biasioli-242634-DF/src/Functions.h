@@ -100,7 +100,7 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 
 int cmp_coo_by_rank(const void *a, const void *b);
 
-int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_info);
+int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info);
 
 // compare function for qsort in percentile function
 int cmp_double(const void* a, const void* b);
