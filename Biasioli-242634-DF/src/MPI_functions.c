@@ -203,11 +203,6 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
     if (worker_rank < left_jobs) {
         ++job_size;
     }
-
-    #if LOGGING
-        fprintf(log_ptr, "LOGGING workers_job_size: worker %d has "
-            "%" PRIu32 " jobs\n", worker_rank, job_size);
-    #endif
     return job_size;
 }
 
@@ -574,6 +569,11 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             ret_code = EXIT_FAILURE;
             goto cleanup;
         }
+        
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING master_RX_data: worker %d has "
+                "%" PRIu32 " jobs\n", i, job_count);
+        #endif
     }
 
     int completed_count = 0;
@@ -584,7 +584,7 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
         // Blocks until one of the request in the array completes, 
         // one at a time is picked up.
         ret_code = MPI_Waitany(WorkersCount, requests, &req_index, &status);
-        
+
         if (ret_code != MPI_SUCCESS)
         {
             #if LOGGING
@@ -594,6 +594,9 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             ret_code = EXIT_FAILURE;
             goto cleanup;
         }
+        #if LOGGING
+            ++recv_count;
+        #endif
         
         int worker_source = status.MPI_SOURCE;
         uint32_t job_count = workers_job_size(worker_source, comm_size, mtx_info->row_dim);
