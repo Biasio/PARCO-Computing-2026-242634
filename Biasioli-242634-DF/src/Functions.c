@@ -256,7 +256,9 @@ int cmp_coo_by_rank(const void *a, const void *b){
 int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_info){
 
 	int ret_code = EXIT_SUCCESS;
-	uint32_t *rows, *cols, *nnz;
+	uint32_t *rows = &(mtx_info->row_dim);
+	uint32_t *cols = &(mtx_info->col_dim);
+	uint32_t *nnz = &(mtx_info->nnz);
 	COO_ENTRY* coo = *coo_ptr;
 
 	uint32_t *rows_array;
@@ -264,10 +266,6 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo_ptr, MATRIX_INFO* mtx_i
 	double *val_array;
 	MM_typecode matcode;
 	FILE* f=NULL;
-
-	rows = &(mtx_info->row_dim);
-	cols = &(mtx_info->col_dim);
-	nnz = &(mtx_info->nnz);
 
 	#if LOGGING
 		fprintf(log_ptr, 
