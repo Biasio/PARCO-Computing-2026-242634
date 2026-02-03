@@ -83,6 +83,56 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 }
 
 
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, const int rank, const int comm_size){
+	
+	const uint32_t job_size = workers_job_size(rank, comm_size, mtx_info->row_dim);
+	const uint32_t WorkersCount = comm_size-1;
+	COO_ENTRY *coo = *coo_ptr;
+
+	// Init a vector to all zeroes to use as indptr and reuse col_ind and val (already sorted)
+	if ( init_rand_VEC(csr_indptr, (job_size+1), '2') != EXIT_SUCCESS)
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in COO_to_CSR: cannot allocate coo matrix entries\n");
+		#endif
+		goto cleanup;
+	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in COO_to_CSR: converting COO into CSR.\n");
+	#endif
+
+	for(uint32_t j=0; j < mtx_info->nnz; ++j){
+
+		uint32_t local_index = coo[j].row / WorkersCount;
+		if (local_index >= job_size){
+			#if LOGGING
+            	fprintf(stderr, "ERROR in COO_to_CSR: Local row index out of bounds!\n");
+			#endif
+            goto cleanup;
+        }
+		// add a 1 for each nnz value of the coo matrix (scrolling 
+		// through rows) in the indptr[row index +1] array
+		++ (csr_indptr->val[local_index + 1]);
+	}
+	
+	// make the cumulative sum of elements in indptr
+	for(uint32_t p=1; p < (csr_indptr)->length; ++p){
+		csr_indptr->val[p] += (csr_indptr)->val[(p-1)];
+	}
+	
+	#if LOGGING && EXTENDED_LOGGING
+		fprintf(log_ptr, "EXTENDED_LOGGING in COO_to_CSR: parsed CSR matrix:\n");
+		print_VECTOR(csr_indptr);
+	#endif
+	
+	return EXIT_SUCCESS;
+
+	cleanup:
+	free((csr_indptr)->val);
+	return EXIT_FAILURE;
+}
+
 
 int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info){
     // init of matrix and vector
@@ -241,8 +291,8 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
         if (ret_code != EXIT_SUCCESS)  goto cleanup;
         
-        //init to all zeroes
-        ret_code = init_rand_VEC(result_ptr, job_count, '2'); 
+        //init also result_ptr, size = to the local rows (job_count)
+        ret_code = init_VEC(result_ptr, job_count); 
         if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
@@ -465,137 +515,128 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
 
 
 
+int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size){
+    int ret_code = EXIT_SUCCESS;
 
-int master_RX_data(VECTOR* result_vec, const int comm_size){
-    int ret_code = EXIT_FAILURE;
-    MPI_Status status;
-    uint32_t workers_count = comm_size-1;
+    int WorkersCount = comm_size - 1;
+    MPI_Request* requests = (MPI_Request*)malloc(WorkersCount * sizeof(MPI_Request));
 
-    // allocate a buffer that has the max job size (the one of the first worker).
-    uint32_t job_size = workers_job_size(1, comm_size, result_vec->length);
-    if(job_size < 1) 
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in master_RX_data, workers_job_size has returned an int <= 0\n");
-        #endif
-        goto cleanup;
-    }
+    // Allocate an array of pointers to create the buffer (one pointer for each worker,
+    // after we will allocate the job-sized buffer).
+    double** recv_buffers = (double**)malloc(WorkersCount * sizeof(double*));
 
-    double* buffer = (double*) malloc(job_size*sizeof(double));
-    if (IsPointerNull(buffer) != EXIT_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in master_RX_data, allocation of the buffer failed\n");
-        #endif
-        goto cleanup;
-    }
-    
-    for(uint32_t j=0; j < workers_count; ++j)
-    {
-        uint32_t worker_rank = 0;
-        // check arriving rank
-        #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_RX_data: call to MPI_Probe\n");
-	    #endif
-        ret_code = MPI_Probe(MPI_ANY_SOURCE, TAG_SENDBACK, MPI_COMM_WORLD, &status);
-        if (ret_code != MPI_SUCCESS){
-            #if LOGGING
-                fprintf(log_ptr,
-                    "ERROR in master_RX_data, MPI_Probe has returned an error\n");
-            #endif
-            goto cleanup;
-        }
-
-        // MPI_SOURCE -1 indicates the 0-index of first job for each worker (rank number)
-        worker_rank = (status.MPI_SOURCE -1);
-        job_size = workers_job_size(status.MPI_SOURCE, comm_size, result_vec->length);
-        if (job_size < 1) 
+    // Set up MPI_Irecv for each worker rank, with the job size as the count
+    // Store the request handlers in the correct array index (0-based index)
+    for (int i = 0; i < WorkersCount; i++) {
+        int rank = i + 1;
+        uint32_t job_count = workers_job_size(rank, comm_size, mtx_info->row_dim);
+        if (job_count <= 0)
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_RX_data, workers_job_size has returned a value <= 0\n");
+                    "ERROR in master_RX_data: workers_job_size has returned a value <=0 \n");
             #endif
+            ret_code = EXIT_FAILURE;
             goto cleanup;
         }
-        #if LOGGING
-		    fprintf(log_ptr, "LOGGING master_RX_data: Recv TAG SENDBACK from %d\n", status.MPI_SOURCE);
-	    #endif
-        ret_code = MPI_Recv(buffer,
-                    job_size,
-                    MPI_DOUBLE,
-                    status.MPI_SOURCE,
-                    TAG_SENDBACK,
-                    MPI_COMM_WORLD, 
-                    MPI_STATUS_IGNORE);
 
+        if (job_count > INT_MAX )
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "ERROR in master_RX_data: job count too big for MPI counter variable (INT)\n");
+            #endif
+            ret_code = EXIT_FAILURE;
+            goto cleanup;
+        }
+        
+        // Allocate the buffer for the rank with the correct size
+        recv_buffers[i] = (double*)malloc(job_count * sizeof(double));
+        
+        ret_code = MPI_Irecv(recv_buffers[i], 
+                    job_count, 
+                    MPI_DOUBLE, 
+                    rank, 
+                    TAG_SENDBACK, 
+                    MPI_COMM_WORLD, 
+                    &requests[i]);
+        
         if (ret_code != MPI_SUCCESS)
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_RX_data, MPI_Recv(buffer.. has returned an error\n");
+                    "ERROR in master_RX_data: MPI_Irecv failed\n");
             #endif
+            ret_code = EXIT_FAILURE;
             goto cleanup;
         }
-
-        #if LOGGING
-            ++recv_count;
-        #endif
-
-        uint32_t global_index = worker_rank;
-
-        for (uint32_t c=0; c < job_size; ++c)
-        {
-            result_vec->val[global_index] = buffer[c];
-            global_index += workers_count;
-        }
     }
-    return EXIT_SUCCESS;
+
+    int completed_count = 0;
+    while (completed_count < WorkersCount) {
+        int req_index;
+        MPI_Status status;
+        
+        // Blocks until one of the request in the array completes, 
+        // one at a time is picked up.
+        ret_code = MPI_Waitany(WorkersCount, requests, &req_index, &status);
+        
+        if (ret_code != MPI_SUCCESS)
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "ERROR in master_RX_data: MPI_Waitany failed\n");
+            #endif
+            ret_code = EXIT_FAILURE;
+            goto cleanup;
+        }
+        
+        int worker_source = status.MPI_SOURCE;
+        uint32_t job_count = workers_job_size(worker_source, comm_size, mtx_info->row_dim);
+        if (job_count <= 0)
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "ERROR in master_RX_data: workers_job_size has returned a value <=0 \n");
+            #endif
+            ret_code = EXIT_FAILURE;
+            goto cleanup;
+        }
+        // set rank index to 0-based
+        --worker_source;
+
+        // apply an offset to the row index equal to 
+        // the worker rank (0-indexed)
+        uint32_t global_index = worker_source; 
+
+        for (uint32_t j = 0; j < job_count; j++) 
+        {
+            global_index += WorkersCount;
+
+            if (global_index < result_vec->length) {
+                result_vec->val[global_index] = recv_buffers[worker_source][j];
+            }
+            else
+            {
+                #if LOGGING
+                    fprintf(log_ptr,
+                        "ERROR in master_RX_data: global_index bigger than result_vec length\n");
+                #endif
+                ret_code = EXIT_FAILURE;
+                goto cleanup;
+            }
+        }
+        free(recv_buffers[worker_source]);
+        ++completed_count;
+    }
 
     cleanup:
-    free(buffer);
-    return EXIT_FAILURE;
-}
+    free(requests);
+    for (int k=0; k<WorkersCount; ++k) free(recv_buffers[k]);
+    free(recv_buffers);
 
-
-
-int worker_compute(MATRIX_INFO* mtx_info, COO_ENTRY** coo, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank){
-    int ret_code = EXIT_SUCCESS;
-    // start spmv on this row and return to check messages
-    #if LOGGING && EXTENDED_LOGGING
-        fprintf(log_ptr, "EXTENDED_LOGGING in worker_mode: call for spmv\n");
-    #endif
-
-    double t;
-    #if OPENMP
-        ret_code = Spmv_OPENMP(mtx_info, 
-            coo, 
-            csr_indptr, 
-            vec_ptr, 
-            result_ptr, 
-            comm_size, 
-            &t);
-    #else
-        ret_code = Spmv_SERIAL(mtx_info, 
-            coo, 
-            csr_indptr, 
-            vec_ptr, 
-            result_ptr, 
-            comm_size, 
-            &t);
-    #endif
-
-    if (ret_code != EXIT_SUCCESS) 
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in worker_mode: Spmv_OPENMP has returned an error\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-
-    return EXIT_SUCCESS;
+    if(ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
+    return ret_code;
 }
 
 

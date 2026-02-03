@@ -13,16 +13,17 @@ int main(int argc, char *argv[]) {
 
 	MATRIX_INFO MTX_info;
 
-	VECTOR vec_b;
-	vec_b.val = NULL;
+	VECTOR VecB;
+	VecB.val = NULL;
 
-	VECTOR result_vec;
-	result_vec.val = NULL;
+	VECTOR ResultVec;
+	ResultVec.val = NULL;
 
 	VECTOR CSR_indptr;
 	CSR_indptr.val = NULL;
 
 	COO_ENTRY **COO_ptr;
+	double t=0;
 
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
@@ -69,7 +70,7 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv, COO_ptr, &vec_b, &result_vec, &MTX_info);
+		ret_code = master_init_mtx_vec(argv, COO_ptr, &VecB, &ResultVec, &MTX_info);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
@@ -79,7 +80,7 @@ int main(int argc, char *argv[]) {
 		fprintf(log_ptr, "LOGGING main: call for collective_Bcast_vector\n");
 	#endif
 	
-	ret_code =  collective_Bcast_vector(&MTX_info, &vec_b, &result_vec, my_rank, comm_size);
+	ret_code =  collective_Bcast_vector(&MTX_info, &VecB, &ResultVec, my_rank, comm_size);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 	#if LOGGING
@@ -90,28 +91,48 @@ int main(int argc, char *argv[]) {
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 
-
-	// rank 0 distributes the rows of the mtx and receives results
 	if (my_rank != 0)
 	{
 		#if LOGGING
 			fprintf(log_ptr, "LOGGING main: call for COO_to_CSR\n");
 		#endif
 
-		VECTOR* CSR_indptr;
-		ret_code = COO_to_CSR(&MTX_info, COO_ptr, CSR_indptr);
+		ret_code = COO_to_CSR(&MTX_info, COO_ptr, &CSR_indptr, my_rank, comm_size);
+		if (ret_code != EXIT_SUCCESS) goto cleanup;
+
+		#if OPENMP
+			ret_code = Spmv_OPENMP(&MTX_info, 
+				COO_ptr, 
+				&CSR_indptr, 
+				&VecB, 
+				&ResultVec, 
+				&t);
+		#else
+			ret_code = Spmv_SERIAL(&MTX_info, 
+				COO_ptr, 
+				&CSR_indptr, 
+				&VecB, 
+				&ResultVec, 
+				&t);
+		#endif
+
+		if (ret_code != EXIT_SUCCESS) goto cleanup;
+
+		ret_code = worker_TX_data(&ResultVec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
 	}
-	
-
-
+	else //master rank
+	{
+		ret_code = master_RX_data(&MTX_info, &ResultVec, comm_size);
+		if (ret_code != EXIT_SUCCESS) goto cleanup;
+	}
 
 	MPI_Barrier(MPI_COMM_WORLD);
 	
 	cleanup:
 	//clean on exit
-	free(&vec_b.val);
-	free(&result_vec.val);
+	free(&VecB.val);
+	free(&ResultVec.val);
 	free(&CSR_indptr.val);
 	free(&COO_ptr);
 

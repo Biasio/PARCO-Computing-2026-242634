@@ -106,12 +106,11 @@ void print_VECTOR(VECTOR* ptr){
 
 
 
-int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t){
+int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
 
 	COO_ENTRY* coo = *coo_ptr;
 	double t0,t1;
 	double temp_acc = 0.0;
-	const int workers_count = comm_size-1;
 
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -134,23 +133,23 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 	#if !LOGGING
 		t0 = omp_get_wtime();
 	#endif
-/////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
+
 	#pragma omp parallel for
+/////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
+	// i is the local index
+    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) { 
+        double temp_acc = 0.0;
+    
+		//k is the global index for nnz entries
+        for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
+            uint32_t global_col = coo[k].col; 
+            
+            temp_acc += coo[k].val * vec_ptr->val[global_col];
+        }
+        
+        result_ptr->val[i] = temp_acc;
+    }
 
-	for(int i=0; i <= mtx_info->row_dim; ++i)
-	{
-		double temp_acc = 0.0;
-		uint32_t local_index = i / workers_count;
-
-		for(uint32_t k = csr_indptr->val[i] ; k < csr_indptr->val[(i+1)]; ++k)
-		{
-			uint32_t col = coo[k].col;
-			double val = coo[k].val;
-
-			temp_acc += ( vec_ptr->val[col]) * val; 
-		}
-		result_ptr->val[local_index] = temp_acc;
-	}
 ///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
 
 
@@ -170,12 +169,11 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 
 
 
-int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, double *t){
+int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
 
 	COO_ENTRY* coo = *coo_ptr;
 	double t0,t1;
 	double temp_acc = 0.0;
-	const int workers_count = comm_size-1;
 
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -199,20 +197,19 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 		t0 = omp_get_wtime();
 	#endif
 
-	for(uint32_t i=0; i <= mtx_info->row_dim; ++i)
-	{
-		double temp_acc = 0.0;
-		uint32_t local_index = i / workers_count;
-
-		for(uint32_t k = csr_indptr->val[i] ; k < csr_indptr->val[(i+1)]; ++k)
-		{
-			uint32_t col = coo[k].col;
-			double val = coo[k].val;
-
-			temp_acc += ( vec_ptr->val[col]) * val; 
-		}
-		result_ptr->val[local_index] = temp_acc;
-	}
+	// i is the local index
+    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) { 
+        double temp_acc = 0.0;
+    
+		//k is the global index for nnz entries
+        for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
+            uint32_t global_col = coo[k].col; 
+            
+            temp_acc += coo[k].val * vec_ptr->val[global_col];
+        }
+        
+        result_ptr->val[i] = temp_acc;
+    }
 
 
 	#if !LOGGING
@@ -227,7 +224,6 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 
 	return EXIT_SUCCESS;
 }
-
 
 
 
@@ -399,7 +395,14 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 
 	MPI_Comm_size(MPI_COMM_WORLD, &NWorkers);
 	--NWorkers; // MAster is not a worker, so -1
-
+	if (NWorkers <= 0)
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: Nworkers variable is <=0.\n");
+		#endif
+		ret_code = EXIT_FAILURE;
+		goto cleanup
+	}
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
 	
@@ -412,49 +415,6 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	if (ret_code == EXIT_FAILURE) return ret_code;
 
 	return EXIT_SUCCESS;
-}
-
-
-
-
-int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr){
-	const uint32_t rows = mtx_info->row_dim+1;
-	COO_ENTRY *coo = *coo_ptr;
-
-	// Init a CSR matrix without indptr set
-	if ( init_rand_VEC(csr_indptr, rows, '2') != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in COO_to_CSR: cannot allocate coo matrix entries\n");
-		#endif
-		goto cleanup;
-	}
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in COO_to_CSR: converting COO into CSR.\n");
-	#endif
-
-	for(uint32_t j=0; j < mtx_info->nnz; ++j){
-		//add a 1 for each nnz value of the coo matrix (scrolling through rows) in the indptr[row index +1] array
-		int i = coo[j].row + 1;
-		++(csr_indptr)->val[i];
-	}
-	
-	// make the cumulative sum of elements in indptr
-	for(uint32_t p=1; p < (csr_indptr)->length; ++p){
-		csr_indptr->val[p] += (csr_indptr)->val[(p-1)];
-	}
-	
-	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, "EXTENDED_LOGGING in COO_to_CSR: parsed CSR matrix:\n");
-		print_VECTOR(csr_indptr);
-	#endif
-	
-	return EXIT_SUCCESS;
-
-	cleanup:
-	free((csr_indptr)->val);
-	return EXIT_FAILURE;
 }
 
 

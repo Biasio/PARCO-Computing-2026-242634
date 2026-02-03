@@ -33,6 +33,8 @@ int create_mpi_coo_type();
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, const int rank, const int comm_size);
+
 int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info);
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
@@ -41,9 +43,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
 int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size);
 
-int master_RX_data(VECTOR* result_vec, const int comm_size);
-
-int worker_compute(MATRIX_INFO* mtx_info, COO_ENTRY** coo, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int comm_size, const int rank);
+int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size);
 
 int worker_TX_data(VECTOR* result_ptr);
 
