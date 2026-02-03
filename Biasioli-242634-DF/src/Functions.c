@@ -370,7 +370,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	}
 
 	if (mm_is_pattern(matcode)){
-		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
 			coo[i]->row = rows_array[i] -1;
 			coo[i]->col = cols_array[i] -1;
 			coo[i]->val = (double) 1;
@@ -378,7 +378,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	}
 	else
 	{
-		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx file is 1 indexed
+		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
 			coo[i]->row = rows_array[i] -1;
 			coo[i]->col = cols_array[i] -1;
 			coo[i]->val = (double) val_array[i];
@@ -394,7 +394,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	#endif
 
 	MPI_Comm_size(MPI_COMM_WORLD, &NWorkers);
-	--NWorkers; // MAster is not a worker, so -1
+	--NWorkers; // Master is not a worker, so -1
 	if (NWorkers <= 0)
 	{
 		#if LOGGING
@@ -413,7 +413,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	free(val_array);
 	
 	if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
-	
+
 	free(coo);
 	return EXIT_FAILURE;
 }

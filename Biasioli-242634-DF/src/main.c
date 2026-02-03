@@ -22,7 +22,8 @@ int main(int argc, char *argv[]) {
 	VECTOR CSR_indptr;
 	CSR_indptr.val = NULL;
 
-	COO_ENTRY **COO_ptr;
+	COO_ENTRY *COO_ptr = NULL;
+
 	double t=0;
 
 ///////////// MPI Setup //////////////////
@@ -70,7 +71,7 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv, COO_ptr, &VecB, &ResultVec, &MTX_info);
+		ret_code = master_init_mtx_vec(argv, &COO_ptr, &VecB, &ResultVec, &MTX_info);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
@@ -87,7 +88,7 @@ int main(int argc, char *argv[]) {
 		fprintf(log_ptr, "LOGGING main: call for collective_scatter_mtx\n");
 	#endif
 
-	ret_code = collective_scatter_mtx(&MTX_info, COO_ptr, my_rank, comm_size);
+	ret_code = collective_scatter_mtx(&MTX_info, &COO_ptr, my_rank, comm_size);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 
@@ -97,19 +98,19 @@ int main(int argc, char *argv[]) {
 			fprintf(log_ptr, "LOGGING main: call for COO_to_CSR\n");
 		#endif
 
-		ret_code = COO_to_CSR(&MTX_info, COO_ptr, &CSR_indptr, my_rank, comm_size);
+		ret_code = COO_to_CSR(&MTX_info, &COO_ptr, &CSR_indptr, my_rank, comm_size);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 		#if OPENMP
 			ret_code = Spmv_OPENMP(&MTX_info, 
-				COO_ptr, 
+				&COO_ptr, 
 				&CSR_indptr, 
 				&VecB, 
 				&ResultVec, 
 				&t);
 		#else
 			ret_code = Spmv_SERIAL(&MTX_info, 
-				COO_ptr, 
+				&COO_ptr, 
 				&CSR_indptr, 
 				&VecB, 
 				&ResultVec, 
@@ -134,7 +135,7 @@ int main(int argc, char *argv[]) {
 	free(&VecB.val);
 	free(&ResultVec.val);
 	free(&CSR_indptr.val);
-	free(&COO_ptr);
+	free(COO_ptr);
 
 	#if LOGGING
         fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", my_rank, sent_count, recv_count);

@@ -269,8 +269,6 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         {
             ++recv_count;
         }
-        fprintf(log_ptr,
-        "LOGGING in collective_Bcast_vector: bcast for result_ptr->length\n");
     #endif
 
     if(rank != 0)
