@@ -354,40 +354,40 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
 
     #if LOGGING
         fprintf(log_ptr,
-            "LOGGING in master_TX_data, started transmission of jobs\n");
+            "LOGGING in collective_scatter_mtx: started transmission of jobs\n");
     #endif
     
 
     if(rank == 0)
     {
         // check for int overflow over the max job size (worker rank 0)
-        if ( INT_MAX < workers_job_size(0, comm_size, mtx_info->row_dim) )
+        if ( INT_MAX < workers_job_size(1, comm_size, mtx_info->row_dim) )
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, array count[] for the Scatterv routine\n" 
+                    "ERROR in in collective_scatter_mtx: array count[] for the Scatterv routine\n" 
                     "cannot hold this work size. Try to increase MPI processes numbers\n");
             #endif
             return EXIT_FAILURE;
         }
 
         // variable count for scatterv
-        vcounts = (int*) malloc((comm_size)*sizeof(int));
+        vcounts = (int*) malloc(comm_size*sizeof(int));
         if (IsPointerNull(vcounts) != EXIT_SUCCESS) 
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, cannot allocate vcounts\n");
+                    "ERROR in in collective_scatter_mtx: cannot allocate vcounts\n");
             #endif
             goto cleanup;
         }
         // displacement for scatterv
-        vdispl = (int*) malloc((comm_size)*sizeof(int));
+        vdispl = (int*) malloc(comm_size*sizeof(int));
         if (IsPointerNull(vdispl) != EXIT_SUCCESS) 
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in master_TX_data, cannot allocate vdispl\n");
+                    "ERROR in in collective_scatter_mtx: cannot allocate vdispl\n");
             #endif
             goto cleanup;
         }
@@ -447,7 +447,7 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
     {
         #if LOGGING
             fprintf(log_ptr,
-                "ERROR in master_TX_data, Scatterv reported an error\n");
+                "ERROR in in collective_scatter_mtx: Scatterv reported an error\n");
         #endif
         ret_code = EXIT_FAILURE;
         goto cleanup;
