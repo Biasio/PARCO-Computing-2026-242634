@@ -401,7 +401,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: Nworkers variable is <=0.\n");
 		#endif
 		ret_code = EXIT_FAILURE;
-		goto cleanup
+		goto cleanup;
 	}
 	//order the coo entries using  qsort(*arr, n, size, *comp);
 	qsort(coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
@@ -411,10 +411,11 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	free(rows_array);
 	free(cols_array);
 	free(val_array);
+	
+	if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
+	
 	free(coo);
-	if (ret_code == EXIT_FAILURE) return ret_code;
-
-	return EXIT_SUCCESS;
+	return EXIT_FAILURE;
 }
 
 
