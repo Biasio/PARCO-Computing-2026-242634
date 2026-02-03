@@ -150,7 +150,7 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
     if(mtx_info->row_dim < (uint32_t) comm_size)
     {
         #if LOGGING
-        fprintf(log_ptr, "Maybe too much processes for row size: mpi_proc = %d, row_size = %" PRIu32 "\n",
+        fprintf(log_ptr, "Too much processes for row size: mpi_proc = %d, row_size = %" PRIu32 "\n",
             comm_size, mtx_info->row_dim);
         #endif
         goto cleanup;
