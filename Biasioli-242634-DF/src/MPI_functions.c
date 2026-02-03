@@ -631,7 +631,6 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
                 goto cleanup;
             }
         }
-        free(recv_buffers[worker_source]);
         ++completed_count;
     }
 
