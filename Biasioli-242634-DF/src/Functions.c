@@ -149,11 +149,13 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 
 
-	#if LOGGING && EXTENDED_LOGGING
+	#if LOGGING
 		fprintf(log_ptr, 
 			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
 			"with the vector.\n");
+	#endif
 
+	#if LOGGING && EXTENDED_LOGGING
 		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
 		print_CSR_ROW(csr_ptr);
 		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
@@ -209,12 +211,13 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	if ( IsPointerNull(vec_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 
+	#if LOGGING
+		fprintf(log_ptr, 
+			"LOGGING in Spmv_SERIAL: multiplying the CSR row "
+			"with the vector.\n");
+	#endif
 
 	#if LOGGING && EXTENDED_LOGGING
-		fprintf(log_ptr, 
-			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
-			"with the vector.\n");
-
 		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: csr_row %" PRIu32 ":\n", csr_ptr->global_row);
 		print_CSR_ROW(csr_ptr);
 		fprintf(log_ptr, "EXTENDED_LOGGING in Spmv_OPENMP: vector:\n");
@@ -238,7 +241,6 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
         
         result_ptr->val[i] = temp_acc;
     }
-
 
 	#if !LOGGING
 		t1 = omp_get_wtime();
