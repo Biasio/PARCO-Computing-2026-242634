@@ -77,6 +77,11 @@ typedef struct {
 	double* val;
 } VECTOR;
 
+typedef struct {
+	uint32_t length;
+	uint32_t* val;
+} VECTOR_UINT;
+
 
 // FUNCTIONs PROTOTYPEs
 
@@ -94,11 +99,13 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 // print a vec struct
 void print_VECTOR(VECTOR* ptr);
 
+int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows);
+
 // parallel imlementation of SpMV 
-int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
+int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
 
 // serial imlementation of SpMV 
-int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
+int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
 
 int cmp_coo_by_rank(const void *a, const void *b);
 

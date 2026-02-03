@@ -28,7 +28,7 @@ int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry);
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
-int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, const int rank, const int comm_size);
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, const int rank, const int comm_size);
 
 int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info);
 

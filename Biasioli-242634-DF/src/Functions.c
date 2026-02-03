@@ -37,6 +37,7 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 	return EXIT_SUCCESS;
 }
 
+
 int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING in Init_rand_Vec: calling init_VEC\n");
@@ -106,14 +107,43 @@ void print_VECTOR(VECTOR* ptr){
 
 
 
-int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
+int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
 
-	COO_ENTRY* coo = *coo_ptr;
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in Init_Vec_UINT: allocating VECTOR struct\n");
+	#endif
+
+	if(IsPointerNull(ptr) != EXIT_SUCCESS)
+	{
+		fprintf(log_ptr, "ERROR in Init_Vec: passed VECTOR struct is NULL\n");
+		return EXIT_FAILURE;
+	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in Init_Vec: allocating val array\n");
+	#endif
+
+	ptr->length=rows;
+	ptr->val=(uint32_t*)malloc(rows*(sizeof(uint32_t)));
+	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
+	{
+		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
+		return EXIT_FAILURE;
+	}
+	for (uint32_t i=0; i<rows; ++i)
+	{
+		ptr->val[i] = 0;
+	}
+	return EXIT_SUCCESS;
+}
+
+
+int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
+
 	double t0,t1;
-	double temp_acc = 0.0;
 
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
-	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(*coo_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(csr_indptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(vec_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -142,9 +172,9 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
     
 		//k is the global index for nnz entries
         for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
-            uint32_t global_col = coo[k].col; 
+            uint32_t global_col = (*coo_ptr)[k].col; 
             
-            temp_acc += coo[k].val * vec_ptr->val[global_col];
+            temp_acc += (*coo_ptr)[k].val * vec_ptr->val[global_col];
         }
         
         result_ptr->val[i] = temp_acc;
@@ -169,14 +199,12 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
 
 
 
-int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
+int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
 
-	COO_ENTRY* coo = *coo_ptr;
 	double t0,t1;
-	double temp_acc = 0.0;
 
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
-	if ( IsPointerNull(coo) != EXIT_SUCCESS) return EXIT_FAILURE;
+	if ( IsPointerNull(*coo_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(csr_indptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(vec_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -203,9 +231,9 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, 
     
 		//k is the global index for nnz entries
         for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
-            uint32_t global_col = coo[k].col; 
+            uint32_t global_col = (*coo_ptr)[k].col; 
             
-            temp_acc += coo[k].val * vec_ptr->val[global_col];
+            temp_acc += (*coo_ptr)[k].val * vec_ptr->val[global_col];
         }
         
         result_ptr->val[i] = temp_acc;
@@ -402,7 +430,8 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	qsort(*coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
 	
 	#if LOGGING
-			fprintf(log_ptr, "LOGGING in read_matrix_MTX: qsort completed.\n");
+			fprintf(log_ptr, "LOGGING in read_matrix_MTX: qsort completed.\n" 
+				"Nworkers had a vale of: %d\n", NWorkers);
 	#endif
 
 	cleanup:

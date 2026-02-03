@@ -21,7 +21,7 @@ int main(int argc, char *argv[]) {
 	VECTOR ResultVec;
 	ResultVec.val = NULL;
 
-	VECTOR CSR_indptr;
+	VECTOR_UINT CSR_indptr;
 	CSR_indptr.val = NULL;
 
 	COO_ENTRY *COO_ptr = NULL;

@@ -87,14 +87,13 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 }
 
 
-int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, const int rank, const int comm_size){
+int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, const int rank, const int comm_size){
 	
 	const uint32_t job_size = workers_job_size(rank, comm_size, mtx_info->row_dim);
 	const uint32_t WorkersCount = comm_size-1;
-	COO_ENTRY *coo = *coo_ptr;
 
 	// Init a vector to all zeroes to use as indptr and reuse col_ind and val (already sorted)
-	if ( init_rand_VEC(csr_indptr, (job_size+1), '2') != EXIT_SUCCESS)
+	if ( init_VEC_UINT(csr_indptr, (job_size+1)) != EXIT_SUCCESS)
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in COO_to_CSR: cannot allocate coo matrix entries\n");
@@ -108,7 +107,7 @@ int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* csr_indptr, c
 
 	for(uint32_t j=0; j < mtx_info->nnz; ++j){
 
-		uint32_t local_index = coo[j].row / WorkersCount;
+		uint32_t local_index = (*coo_ptr)[j].row / WorkersCount;
 		if (local_index >= job_size){
 			#if LOGGING
             	fprintf(stderr, "ERROR in COO_to_CSR: Local row index out of bounds!\n");
@@ -352,8 +351,8 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
 int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
-    COO_ENTRY* coo = *coo_ptr;
-    int *vcounts, *vdispl;
+    int *vcounts = NULL;
+    int *vdispl = NULL;
     int buffer;
 
     #if LOGGING
@@ -413,7 +412,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             while (k < total_nnz)
             {
                 // worker rank owner (+1 because now the rank is 1-indexed)
-                int entry_owner = (coo[k].row % num_workers) + 1;
+                int entry_owner = ((*coo_ptr)[k].row % num_workers) + 1;
 
                 if (entry_owner == r) 
                 {
@@ -429,7 +428,6 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             vdispl[r] = vdispl[r-1] + vcounts[r-1]; // note for worker 0 displ is still 0!
         }
     }
-    else
 
     #if LOGGING
         fprintf(log_ptr,
@@ -458,10 +456,10 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
     #if LOGGING
         fprintf(log_ptr,
-            "LOGGING in collective_scatter_mtx: received number of nz entries: %d\n", buffer);
+            "LOGGING in collective_scatter_mtx: received number of nz entries to expect: %d\n", buffer);
 
-        if(rank ==0){ ++sent_count; }
-        else { ++recv_count; }
+        if(rank ==0) ++sent_count;
+        else ++recv_count;
 
         fprintf(log_ptr,
             "LOGGING in collective_scatter_mtx: starting scatterv for mtx data\n");
@@ -472,8 +470,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     {
         mtx_info->nnz = buffer;
 
-        coo = (COO_ENTRY*) malloc(buffer * sizeof(COO_ENTRY));
-        if( IsPointerNull(coo) != EXIT_SUCCESS ) 
+        (*coo_ptr) = (COO_ENTRY*) malloc(buffer * sizeof(COO_ENTRY));
+        if( IsPointerNull(*coo_ptr) != EXIT_SUCCESS ) 
         {
             #if LOGGING
                 fprintf(log_ptr, "ERROR in collective_scatter_mtx: cannot allocate coo matrix entries\n");
@@ -483,11 +481,11 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     }
     
     //scatterv send
-    ret_code = MPI_Scatterv(coo,
+    ret_code = MPI_Scatterv((*coo_ptr),
                 vcounts,
                 vdispl,
                 *mpi_coo_entry,
-                coo,
+                (*coo_ptr),
                 buffer,
                 *mpi_coo_entry,
                 0,
@@ -515,7 +513,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     free(vdispl);
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
     
-    free(coo);
+    free((*coo_ptr));
     return EXIT_FAILURE;
 }
 
