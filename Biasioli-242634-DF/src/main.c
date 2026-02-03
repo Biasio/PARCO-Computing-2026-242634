@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for master_init_mtx_vec\n");
 		#endif
-		ret_code = master_init_mtx_vec(argv, &COO_ptr, &VecB, &ResultVec, &MTX_info);
+		ret_code = master_init_mtx_vec(argv, &COO_ptr, &VecB, &ResultVec, &MTX_info, comm_size);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 

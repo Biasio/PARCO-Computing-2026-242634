@@ -137,7 +137,7 @@ int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indp
 }
 
 
-int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info){
+int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info, const int comm_size){
     // init of matrix and vector
     int ret_code=EXIT_FAILURE;
 
@@ -146,6 +146,15 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
 	#endif
     ret_code = read_matrix_MTX_COO(argv[1], coo_ptr, mtx_info);
     if (ret_code != EXIT_SUCCESS) goto cleanup;
+
+    if(mtx_info->row_dim < (uint32_t) comm_size)
+    {
+        #if LOGGING
+        fprintf(log_ptr, "Maybe too much processes for row size: mpi_proc = %d, row_size = %" PRIu32 "\n",
+            comm_size, mtx_info->row_dim);
+        #endif
+        goto cleanup;
+    }
 
     #if LOGGING && EXTENDED_LOGGING
         fprintf(log_ptr, "EXTENDED_LOGGING master_init_mtx_vec: printing read COO MTX:\n");
@@ -288,9 +297,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         {
             #if LOGGING
                 fprintf(log_ptr,
-                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n"
-                "Maybe too much processes for row size: mpi_proc = %d, row_size = %" PRIu32 "\n",
-                comm_size, mtx_info->row_dim);
+                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n");
             #endif
             goto cleanup;
         } 

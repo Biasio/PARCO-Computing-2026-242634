@@ -30,7 +30,7 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 
 int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, const int rank, const int comm_size);
 
-int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info);
+int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, MATRIX_INFO* mtx_info, const int comm_size);
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
