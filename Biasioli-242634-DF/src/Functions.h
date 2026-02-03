@@ -20,8 +20,8 @@
 	#define LOGGING 1
 #endif
 
-#ifndef EXTENDEND_LOGGING
-	#define EXTENDEND_LOGGING 0
+#ifndef EXTENDED_LOGGING
+	#define EXTENDED_LOGGING 0
 #endif
 
 #ifndef OPENMP
@@ -55,6 +55,8 @@
 // NOTE! 
 //all relevant functions return an int, which is treated as
 // a fatal ERROR if != SUCCESS.
+
+extern int NWorkers; 
 
 // CUSTOM DATA STRUCTUREs
 

@@ -5,9 +5,7 @@ uint64_t sent_count=0;
 uint64_t recv_count=0;
 #endif
 
-MPI_Datatype mpi_coo_entry;
-
-int create_mpi_coo_type() {
+int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry) {
     // https://docs.open-mpi.org/en/v5.0.x/man-openmpi/man3/MPI_Type_create_struct.3.html
     int ret_code = EXIT_SUCCESS;
     // 3 members + 1 for the upper bound (UB) to handle padding
@@ -24,20 +22,26 @@ int create_mpi_coo_type() {
     };
     
     // displacements relative to the start of the struct
-    MPI_Aint displacements[3];
-    
-    displacements[0] = offsetof(COO_ENTRY, row);
-    displacements[1] = offsetof(COO_ENTRY, col);
-    displacements[2] = offsetof(COO_ENTRY, val);
+    MPI_Aint base, displacements[3];
+    COO_ENTRY dummy;
+
+    MPI_Get_address(&dummy, &base);
+    MPI_Get_address(&dummy.row, &displacements[0]);
+    MPI_Get_address(&dummy.col, &displacements[1]); 
+    MPI_Get_address(&dummy.val, &displacements[2]);
+
+    displacements[0] = MPI_Aint_diff(displacements[0], base);
+    displacements[1] = MPI_Aint_diff(displacements[1], base);
+    displacements[2] = MPI_Aint_diff(displacements[2], base);
 
     MPI_Datatype tmp_type;
 
     ret_code = MPI_Type_create_struct(count, blocklengths, displacements, types, &tmp_type);
-    ret_code = MPI_Type_create_resized(tmp_type, 0, sizeof(COO_ENTRY), &mpi_coo_entry);
+    ret_code = MPI_Type_create_resized(tmp_type, 0, sizeof(COO_ENTRY), mpi_coo_entry);
     MPI_Type_free(&tmp_type);
 
     // submit the datatype so it can be used in communication
-    ret_code = MPI_Type_commit(&mpi_coo_entry);
+    ret_code = MPI_Type_commit(mpi_coo_entry);
 
     if (ret_code == MPI_SUCCESS) return EXIT_SUCCESS;
     return EXIT_FAILURE;
@@ -346,7 +350,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
 
 
-int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size){
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
     COO_ENTRY* coo = *coo_ptr;
     int *vcounts, *vdispl;
@@ -361,12 +365,14 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
     if(rank == 0)
     {
         // check for int overflow over the max job size (worker rank 0)
-        if ( INT_MAX < workers_job_size(1, comm_size, mtx_info->row_dim) )
+        uint32_t size = workers_job_size(1, comm_size, mtx_info->row_dim);
+        if ( INT_MAX < size || size <= 0 )
         {
             #if LOGGING
                 fprintf(log_ptr,
                     "ERROR in in collective_scatter_mtx: array count[] for the Scatterv routine\n" 
-                    "cannot hold this work size. Try to increase MPI processes numbers\n");
+                    "cannot hold this work size. Try to increase MPI processes numbers.\n"
+                    "Work size: %" PRIu32 "\n", size);
             #endif
             return EXIT_FAILURE;
         }
@@ -402,8 +408,6 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
 
         for (int r = 1; r < comm_size; ++r) 
         {
-            uint32_t worker_nnz = 0;
-
             // Poiché l'array è ordinato: Rank 1, poi Rank 2, poi Rank 3...
             // Controlliamo semplicemente se la riga corrente appartiene ancora a 'r'
             while (k < total_nnz)
@@ -413,7 +417,7 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
 
                 if (entry_owner == r) 
                 {
-                    ++worker_nnz;
+                    ++vcounts[r];
                     ++k;
                 }
                 else 
@@ -422,7 +426,6 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
                     break;
                 }
             }
-            vcounts[r] = worker_nnz;
             vdispl[r] = vdispl[r-1] + vcounts[r-1]; // note for worker 0 displ is still 0!
         }
     }
@@ -483,10 +486,10 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
     ret_code = MPI_Scatterv(coo,
                 vcounts,
                 vdispl,
-                mpi_coo_entry,
+                *mpi_coo_entry,
                 coo,
                 buffer,
-                mpi_coo_entry,
+                *mpi_coo_entry,
                 0,
                 MPI_COMM_WORLD);
 
@@ -614,10 +617,11 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
         for (uint32_t j = 0; j < job_count; j++) 
         {
-            global_index += WorkersCount;
+            
 
             if (global_index < result_vec->length) {
                 result_vec->val[global_index] = recv_buffers[worker_source][j];
+                global_index += WorkersCount;
             }
             else
             {

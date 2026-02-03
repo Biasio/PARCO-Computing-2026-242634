@@ -5,6 +5,8 @@
     FILE* log_ptr; 
 #endif
 
+
+
 int main(int argc, char *argv[]) {
 
 /////////////////// VARIABLES SETUP (all processes) ////////////
@@ -30,6 +32,7 @@ int main(int argc, char *argv[]) {
 	MPI_Init(&argc, &argv);
 	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 	MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
+	MPI_Datatype mpi_coo_entry;
 
 	#if LOGGING
 		char filename[22];
@@ -56,7 +59,7 @@ int main(int argc, char *argv[]) {
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 // custom mpi datatype:
-	if ( create_mpi_coo_type() != EXIT_SUCCESS) 
+	if ( create_mpi_coo_type(&mpi_coo_entry) != EXIT_SUCCESS) 
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
@@ -88,7 +91,7 @@ int main(int argc, char *argv[]) {
 		fprintf(log_ptr, "LOGGING main: call for collective_scatter_mtx\n");
 	#endif
 
-	ret_code = collective_scatter_mtx(&MTX_info, &COO_ptr, my_rank, comm_size);
+	ret_code = collective_scatter_mtx(&mpi_coo_entry, &MTX_info, &COO_ptr, my_rank, comm_size);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 
@@ -132,9 +135,10 @@ int main(int argc, char *argv[]) {
 	
 	cleanup:
 	//clean on exit
-	free(&VecB.val);
-	free(&ResultVec.val);
-	free(&CSR_indptr.val);
+	MPI_Type_free(&mpi_coo_entry);
+	free(VecB.val);
+	free(ResultVec.val);
+	free(CSR_indptr.val);
 	free(COO_ptr);
 
 	#if LOGGING

@@ -17,19 +17,14 @@ The communications of data is sent with different tags:
     20 for the end of all communication
 */
 
-#define TAG_DATA_ROW_INFO 2
-#define TAG_DATA_COL_INDEX 4
-#define TAG_DATA_NZ_VALUE 5
-#define TAG_SENDBACK 20
+#define TAG_SENDBACK 1
 
 #if LOGGING
 extern uint64_t sent_count;
 extern uint64_t recv_count;
 #endif
 
-extern MPI_Datatype mpi_coo_entry;
-
-int create_mpi_coo_type();
+int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry);
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
 
@@ -41,7 +36,7 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
 
-int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size);
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size);
 
 int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size);
 

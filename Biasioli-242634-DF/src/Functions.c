@@ -1,6 +1,6 @@
 #include "Functions.h"
 
-extern int NWorkers = 0;
+int NWorkers = 0;
 
 int IsPointerNull (void* ptr) {
 	if(ptr==NULL)		 
