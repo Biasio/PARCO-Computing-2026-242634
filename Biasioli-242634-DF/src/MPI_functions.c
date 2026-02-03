@@ -288,7 +288,9 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         {
             #if LOGGING
                 fprintf(log_ptr,
-                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n");
+                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n"
+                "Maybe too much processes for row size: mpi_proc = %d, row_size = %" PRIu32 "\n",
+                comm_size, mtx_info->row_dim);
             #endif
             goto cleanup;
         } 
