@@ -395,32 +395,37 @@ int collective_scatter_mtx(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int
         }
         
         uint32_t total_nnz = mtx_info->nnz;
-        uint32_t total_row = mtx_info->row_dim;
-        uint32_t row_end = 0;
         uint32_t k=0;
 
         vcounts[0] = 0;
         vdispl[0]  = 0;
 
+        int num_workers = comm_size - 1;
+
         for (int r = 1; r < comm_size; ++r) 
         {
-            row_end += workers_job_size(r, comm_size, total_row);
             uint32_t worker_nnz = 0;
 
-            // loop through rows of coo struct array
+            // Poiché l'array è ordinato: Rank 1, poi Rank 2, poi Rank 3...
+            // Controlliamo semplicemente se la riga corrente appartiene ancora a 'r'
             while (k < total_nnz)
             {
-                if (coo[k].row < row_end) {
-                    // entry is of the current worker rank
+                // worker rank owner (+1 because now the rank is 1-indexed)
+                int entry_owner = (coo[k].row % num_workers) + 1;
+
+                if (entry_owner == r) 
+                {
                     ++worker_nnz;
                     ++k;
-                } else {
-                    // skip to next worker rank
-                    break; 
+                }
+                else 
+                {
+                    // because ordered, if not ==r it's owner comes next
+                    break;
                 }
             }
             vcounts[r] = worker_nnz;
-            vdispl[r] = vdispl[r-1] + vcounts[r-1];
+            vdispl[r] = vdispl[r-1] + vcounts[r-1]; // note for worker 0 displ is still 0!
         }
     }
     else
