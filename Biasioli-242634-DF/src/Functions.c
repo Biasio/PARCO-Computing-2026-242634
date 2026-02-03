@@ -260,9 +260,9 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	uint32_t *cols = &(mtx_info->col_dim);
 	uint32_t *nnz = &(mtx_info->nnz);
 
-	uint32_t *rows_array;
-	uint32_t *cols_array;
-	double *val_array;
+	uint32_t *rows_array = NULL;
+	uint32_t *cols_array = NULL;
+	double *val_array = NULL;
 	MM_typecode matcode;
 	FILE* f=NULL;
 
@@ -331,6 +331,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	}
 
 	if (f != NULL) fclose(f);
+	f = NULL;
 	
 	#if LOGGING
 			fprintf(log_ptr, 
@@ -383,10 +384,6 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 		}
 	}
 
-	free(rows_array);
-	free(cols_array);
-	free(val_array);
-
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING in read_matrix_MTX: ordering COO entries.\n");
 	#endif
@@ -416,7 +413,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	
 	if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
 
-	free(coo);
+	free(*coo);
 	return EXIT_FAILURE;
 }
 
