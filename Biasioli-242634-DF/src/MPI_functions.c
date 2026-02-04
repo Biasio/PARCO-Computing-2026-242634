@@ -309,7 +309,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         if (ret_code != EXIT_SUCCESS)  goto cleanup;
 
         //init also result_ptr, size = to the local rows (job_count)
-        ret_code = init_VEC(result_ptr, job_count); 
+        ret_code = init_VEC(result_ptr, job_count);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
@@ -345,8 +345,11 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 	#endif
 
     #if LOGGING && EXTENDED_LOGGING
+    if(rank != 0)
+    {
         fprintf(log_ptr, "EXTENDED_LOGGING collective_Bcast_vector, received:\n");
         print_VECTOR(vec_ptr);
+    }
     #endif
 
     return EXIT_SUCCESS;

@@ -74,11 +74,6 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 			free(ptr->val);
 			return EXIT_FAILURE;
 		}
-		
-		#if LOGGING && EXTENDED_LOGGING
-			fprintf(log_ptr, "EXTENDED_LOGGING in init_rand_VEC: generated VECTOR:\n");
-			print_VECTOR(ptr);
-		#endif
 	}
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING in init_rand_VEC: Success\n");
@@ -124,15 +119,11 @@ int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
 	#endif
 
 	ptr->length=rows;
-	ptr->val=(uint32_t*)malloc(rows*(sizeof(uint32_t)));
+	ptr->val=(uint32_t*) calloc(rows, sizeof(uint32_t));
 	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
 	{
 		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
 		return EXIT_FAILURE;
-	}
-	for (uint32_t i=0; i<rows; ++i)
-	{
-		ptr->val[i] = 0;
 	}
 	return EXIT_SUCCESS;
 }
