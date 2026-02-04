@@ -245,7 +245,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
             #endif
             return EXIT_FAILURE;
         }
-        
+
         buffer[0] = mtx_info->col_dim;
         buffer[1] = mtx_info->row_dim;
     }
@@ -502,7 +502,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 vcounts,
                 vdispl,
                 *mpi_coo_entry,
-                (*coo_ptr),
+                *coo_ptr,
                 buffer,
                 *mpi_coo_entry,
                 0,

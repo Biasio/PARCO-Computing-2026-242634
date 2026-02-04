@@ -1,40 +1,48 @@
 # PARCO-Computing-2026-242634
 
-# Sparse Matrix-Vector Multiplication (SpMV) Benchmark (MPI+X implementation)
+# Multiprocess Sparse Matrix-Vector Multiplication (SpMV) performance analysis (MPI+X implementation)
 
 ## Project Description
-This project implements and benchmarks Sparse Matrix-Vector Multiplication (SpMV) using Compressed Sparse Row (CSR) format. It supports both serial and parallel (OpenMP) implementations with comprehensive performance analysis.
+This project aims at implementing and benchmarking a Sparse Matrix-Vector Multiplication (SpMV) algorithm that can communicate through Open MPI protocol. It supports both serial and parallel (OpenMP) implementations with comprehensive performance analysis.
 
 NOTE: In order to clone the .mtx files in this repository you MUST install git Large File Storage (https://git-lfs.com/)
 
-## D1 Repository Structure
+## DF Repository Structure
 ```
 Data
-├── .csv		# perf and csv output from tests
-└── .xlsx		# Excel file used for graph and post processing of data
+├── rank_*.log	# if LOGGING preprocessor variable is set to 1 each rank prints verbose output to these files
+└── .csv		# csv file for storing measure data for later processing
 
-Latex
-└── .pdf                # Report paper generated in Latex
+Report
+└── .pdf	# Report paper generated in Latex
 
 MATRICES
 Latex
-└── .mtx		# Here are stored the Matrices to be executed by the program, 
+└── .mtx	# Here are stored the Matrices to be executed by the program, 
 			# Only real, unsymmetric matrices are supported from SuiteSparse
 
 pbs
-└── .pbs		# Here is stored the pbs script for submitting job using qsub.
+└── .pbs	# Pbs script for submitting job using qsub.
 			# It functions also as bash script for program call, data logger 
 			# and environment setup.
 
 src
-├── main.c		# Main program with some benchmarking logic inside
-├── Functions.h		# Header file with data structures and function prototypes used
-├── Functions.c		# Implementation of main.c functions
-├── mmio.h		# Matrix Market I/O library header
-├── mmio.c		# Matrix Market I/O library implementation
-└── Makefile 		# Makefile usage: make clean_obj and make clean, make main for normal measuring usage, 
-			# 	make main_{parallel, serial} for running perf (removed csv part of code, 
-			#	and the serial/parallel is mutual exclusive for the two codes.
+├── main.c			# Main program, responsible for MPI setup, and supervision of program stages' flow.
+├
+├── Functions.h		# Header file for Functions.c
+├── Functions.c		# Declarations for functions that do not directly use MPI routines.
+├
+├── MPI_functions.h	# Header file for MPI_functions.c
+├── MPI_functions.c	# Declarations for functions that directly use MPI routines.
+├
+├── mmio.h			# Matrix Market I/O library header
+├── mmio.c			# Matrix Market I/O library functions declaration
+├
+└── Makefile 		# Makefile usage: 
+						# make clean_obj: to clean .o files
+						# make clean: to clean all .o and executables
+						# make main: to compile
+						# make all: executes make clean and then make main
 ```
 
 ## Prerequisites
@@ -46,62 +54,43 @@ src
 - Matrix Market format sparse matrices (see https://sparse.tamu.edu/)
 
 ### Dependencies
-- OpenMP
-- Standard C libraries: `stdio.h`, `stdlib.h`, `math.h`, `omp.h`, `time.h`
-- `mmio` library (included in src)
+- OpenMP (`omp.h`)
+- OpenMPI (`mpi.h`)
+- Standard C libraries: `stdio.h`, stdint.h`, `stdlib.h`, `math.h`, `time.h`, `inttypes.h`, `inttypes.h`, `stdbool.h`, `stddef.h`
+- `mmio` library (included in src) -> Note: It was modified in order to work with uint32_t indexes instead of int, enhancing mtx size supported by the program 
 
 #### Compilation with Different Modes
 
-**Main build:**
-```bash
-make clean              # removes .o files and executable already built
-make clean_obj		# removes .o files only
-make main_serial        #(uses -DPARALLEL_MODE=0 -DSERIAL_MODE=1 -DCSV_MODE=0)
-```
+3 Main preprocessor directives are available in makefile:
+	1. LOGGING -> enables logging if set to 1 (defaults to 0)
 
-**Serial Mode Only for perf:**
-```bash
-make main_serial 	#(uses -DPARALLEL_MODE=0 -DSERIAL_MODE=1 -DCSV_MODE=0)
-```
+	2. EXTENDED_LOGGING -> enables extended logging if set to 1, which includes printing all strcutures throughout the program
+							NOTE: only works if also LOGGING is set to 1
 
-**Parallel Mode Only for perf:**
-```bash
-make main_parallel 	#(uses -DPARALLEL_MODE=1 -DSERIAL_MODE=0 -DCSV_MODE=0)
-```
+	3. OPENMP -> if set to 1 enables parallel computation for the Spmv function, 
+				 if 0 serial compuation is used instead.
+
+NOTE: The program will always measure performance data, but for valid data, LOGGING must be disabled since it can interfere.
 
 ## Usage of executable
 
 ### Command Line Syntax
 ```bash
-./main <path-to-mtx-file> <rand-vec-pattern> <max-num-of-threads>
+mpiexec -np <MPI-process-count> ./main <path-to-mtx-file> <num-of-threads>
 ```
 
 #### Parameters
+- `<MPI-process-count>`: Number of mpi processes (NOTE: this shouldn't exceed the number of matrix rows)
 - `<path-to-mtx-file>`: Path to Matrix Market format file (.mtx)
-- `<rand-vec-pattern>`: Vector generation pattern
-	  - `0`: Random values (range: RAND_min to RAND_max)
-	  - `1`: All ones
-	  - `2`: All zeros
-- `<max-num-of-threads>`: Maximum number of OpenMP threads to test, the test starts from 1 and doubling for each step test, until this value is reached.
+- `<num-of-threads>`: Number of OpenMP threads to use, the test starts from 1 and doubling for each step test, until this value is reached.
 
-### Example Usage
-```bash
-# Test with random vector and up to 8 threads
-./main ../MATRICES 0 8
-
-# Test with all-ones vector and up to 16 threads  
-./main ../MATRICES 1 16
-
-# Test with all-zeroes vector and up to 64 threads  
-./main ../MATRICES 2 64
-```
 
 ## CSV Output
-When compiled with `CSV_MODE=1` (make main), the program outputs results in CSV format to the file path in Data/data.csv by default (see pbs script variable).
+The program outputs results in CSV format to the file path in Data/data.csv by default.
 
 ## Performance Metrics
 
-The benchmark measures and compute:
+The benchmark measures and computes:
 - **Arithmetic intensity** of the parallel section
 - **Execution Time**: Total wall time and average over all rounds (30 by default)
 - **90th Percentile**: Of the execution average
@@ -126,17 +115,12 @@ The program supports Matrix Market format with:
 # Download a test matrix
 wget https://sparse.tamu.ed/...
 tar xvf *.tar.gz
-mv <matrix> into MATRICES dir
-qsub pbs/D1.pbs --------> REMEMBER: change the variables inside pbs accordingly for project directory and in general for right paths
+mv <.mtx file> MATRICES/
+qsub pbs/DF.pbs
 
 ```
 
-
 ## Troubleshooting
-
-- **Compilation Error**: Ensure OpenMP is supported (`gcc --version`)
-- **Matrix Reading Error**: Verify Matrix Market file format
+- **Matrix Reading Error**: Verify Matrix Market file format to not be complex, or binary; and for pattern not to be symmetric.
 - **Performance Issues**: Check CPU affinity and system load
 - **Memory Errors**: Ensure sufficient RAM for large matrices
-
-This benchmark provides comprehensive performance analysis of SpMV operations with both serial and parallel implementations, suitable for research and optimization studies.
