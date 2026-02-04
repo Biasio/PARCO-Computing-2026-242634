@@ -80,7 +80,7 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 	omp_set_num_threads(thread_count);
     #if LOGGING
             fprintf(log_ptr,
-                "The thread count is set to %ld\n", thread_count);
+                "The OPENMP thread count is set to %ld\n", thread_count);
     #endif
 
 	return EXIT_SUCCESS;
@@ -235,17 +235,17 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
     uint32_t buffer[2];
 
-    if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-                "ERROR in collective_Bcast_vector, array length < 1\n");
-        #endif
-        return EXIT_FAILURE;
-    }
-
     if(rank == 0) 
     {
+        if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "ERROR in collective_Bcast_vector, array length < 1\n");
+            #endif
+            return EXIT_FAILURE;
+        }
+        
         buffer[0] = mtx_info->col_dim;
         buffer[1] = mtx_info->row_dim;
     }
