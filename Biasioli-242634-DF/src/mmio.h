@@ -128,8 +128,9 @@ int mm_is_valid(MM_typecode matcode);		/* too complex for a macro */
 
 int mm_write_mtx_crd(char fname[], uint32_t M, uint32_t N, uint32_t nz, uint32_t I[], uint32_t J[],
 		 double val[], MM_typecode matcode);
-int mm_read_mtx_crd_data(FILE *f, uint32_t M, uint32_t N, uint32_t nz, uint32_t I[], uint32_t J[],
-		double val[], MM_typecode matcode);
+		 
+int mm_read_mtx_crd_data(FILE *f, uint32_t nz, uint32_t I[], uint32_t J[], double val[], MM_typecode matcode);
+
 int mm_read_mtx_crd_entry(FILE *f, uint32_t *I, uint32_t *J, double *real, double *img,
 			MM_typecode matcode);
 

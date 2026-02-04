@@ -524,7 +524,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
     #if LOGGING && EXTENDED_LOGGING
         fprintf(log_ptr, "EXTENDED_LOGGING collective_scatter_mtx: printing received coo entries:\n");
-        print_COO_array(coo_ptr);
+        print_COO_array(coo_ptr,mtx_info->nnz);
     #endif
     
     cleanup:
@@ -663,7 +663,7 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
     #if LOGGING && EXTENDED_LOGGING
         fprintf(log_ptr, "EXTENDED_LOGGING master_RX_data: printing received result:\n");
-        print_VECTOR(result_ptr);
+        print_VECTOR(result_vec);
     #endif
 
     cleanup:

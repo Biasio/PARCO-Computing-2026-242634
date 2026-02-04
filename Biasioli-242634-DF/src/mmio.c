@@ -277,7 +277,7 @@ int mm_write_mtx_array_size(FILE *f, uint32_t M, uint32_t N){
 /* use when I[], J[], and val[]J, and val[] are already allocated */
 /******************************************************************/
 
-int mm_read_mtx_crd_data(FILE *f, uint32_t M, uint32_t N, uint32_t nz, uint32_t I[], uint32_t J[], double val[], MM_typecode matcode){
+int mm_read_mtx_crd_data(FILE *f, uint32_t nz, uint32_t I[], uint32_t J[], double val[], MM_typecode matcode){
     uint32_t i;
     if (mm_is_complex(matcode))
     {
@@ -369,21 +369,21 @@ int mm_read_mtx_crd(char *fname, uint32_t *M, uint32_t *N, uint32_t *nz, uint32_
     if (mm_is_complex(*matcode))
     {
         *val = (double *) malloc(*nz * 2 * sizeof(double));
-        ret_code = mm_read_mtx_crd_data(f, *M, *N, *nz, *I, *J, *val, 
+        ret_code = mm_read_mtx_crd_data(f, *nz, *I, *J, *val, 
                 *matcode);
         if (ret_code != 0) return ret_code;
     }
     else if (mm_is_real(*matcode))
     {
         *val = (double *) malloc(*nz * sizeof(double));
-        ret_code = mm_read_mtx_crd_data(f, *M, *N, *nz, *I, *J, *val, 
+        ret_code = mm_read_mtx_crd_data(f, *nz, *I, *J, *val, 
                 *matcode);
         if (ret_code != 0) return ret_code;
     }
 
     else if (mm_is_pattern(*matcode))
     {
-        ret_code = mm_read_mtx_crd_data(f, *M, *N, *nz, *I, *J, *val, 
+        ret_code = mm_read_mtx_crd_data(f, *nz, *I, *J, *val, 
                 *matcode);
         if (ret_code != 0) return ret_code;
     }
@@ -462,13 +462,10 @@ char  *mm_typecode_to_str(MM_typecode matcode){
     char buffer[MM_MAX_LINE_LENGTH];
     char *types[4];
 	char *mm_strdup(const char *);
-    int error =0;
 
     /* check for MTX type */
     if (mm_is_matrix(matcode)) 
         types[0] = MM_MTX_STR;
-    else
-        error=1;
 
     /* check for CRD or ARR matrix */
     if (mm_is_sparse(matcode))
