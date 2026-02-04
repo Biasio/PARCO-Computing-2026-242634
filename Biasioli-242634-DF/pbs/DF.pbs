@@ -35,13 +35,14 @@ echo -e "MPI processes count: $NPROCESSES\n"
 #cycle through each mtx file and execute a call for each
 for matrix in ../MATRICES/*.mtx; do
 
-	echo -e "\tCurrent matrix: $matrix\n"
+	echo -e "\n\tRunning for matrix: $matrix\n"
 
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
 		#-genvlist "OMP_PROC_BIND,OMP_PLACES" 
 		mpiexec -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
 	#done
+	echo -e "done\n"
 done
 
 echo -e "\nPBS END\n"

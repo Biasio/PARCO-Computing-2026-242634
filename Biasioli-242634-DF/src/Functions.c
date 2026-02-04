@@ -86,8 +86,12 @@ void print_VECTOR(VECTOR* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
 	{
+		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n", 
+			"Index", "Value");
+
 		for (uint32_t i=0; i<ptr->length; ++i)
 		{
+			fprintf(log_ptr, SPACING_U, i);
 			fprintf(log_ptr, SPACING_FLOAT, ptr->val[i]);
 			fprintf(log_ptr, "\n");
 		}
@@ -134,8 +138,11 @@ void print_VECTOR_UINT(VECTOR_UINT* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
 	{
+		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n", 
+			"Index", "Value");
 		for (uint32_t i=0; i<ptr->length; ++i)
 		{
+			fprintf(log_ptr, SPACING_U, i);
 			fprintf(log_ptr, SPACING_U, ptr->val[i]);
 			fprintf(log_ptr, "\n");
 		}
