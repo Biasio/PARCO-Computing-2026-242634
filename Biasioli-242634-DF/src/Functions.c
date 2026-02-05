@@ -194,8 +194,6 @@ int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
 
 int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
 
-	double t0,t1;
-
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(*coo_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(csr_indptr) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -209,9 +207,7 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 			"with the vector.\n");
 	#endif
 
-	#if !LOGGING
-		t0 = omp_get_wtime();
-	#endif
+	if (t!=NULL) *t = omp_get_wtime();
 
 	#pragma omp parallel for
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
@@ -231,11 +227,7 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 
 ///////////////////////////////////////JOIN_THREADs////////////////////////////////////////////////
 
-
-	#if !LOGGING
-		t1 = omp_get_wtime();
-		if (t!=NULL) *t = t1 - t0;
-	#endif
+	if (t!=NULL) *t = omp_get_wtime() - *t;
 	
 	return EXIT_SUCCESS;
 }
@@ -244,8 +236,6 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 
 
 int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
-
-	double t0,t1;
 
 	if ( IsPointerNull(mtx_info) != EXIT_SUCCESS) return EXIT_FAILURE;
 	if ( IsPointerNull(*coo_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -259,9 +249,7 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 			"with the vector.\n");
 	#endif
 
-	#if !LOGGING
-		t0 = omp_get_wtime();
-	#endif
+	if (t!=NULL) *t = omp_get_wtime();
 
 	// i is the local index
     for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) { 
@@ -277,10 +265,7 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
         result_ptr->val[i] = temp_acc;
     }
 
-	#if !LOGGING
-		t1 = omp_get_wtime();
-		if (t!=NULL) *t = t1 - t0;
-	#endif
+	if (t!=NULL) *t = omp_get_wtime() - *t;
 
 	return EXIT_SUCCESS;
 }

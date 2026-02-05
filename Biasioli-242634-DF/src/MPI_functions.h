@@ -8,6 +8,8 @@
 #include <omp.h>
 #include <stddef.h>
 
+#include "Benchmark.h"
+
 
 /*
 The communications of data is sent with different tags:

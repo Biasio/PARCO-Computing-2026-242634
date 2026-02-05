@@ -233,12 +233,13 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
+    double t_start=0;
     uint32_t job_count = 0;
-
     uint32_t buffer[2];
 
     if(rank == 0) 
     {
+        t_start = MPI_Wtime();
         if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
         {
             #if LOGGING
@@ -250,6 +251,8 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
         buffer[0] = mtx_info->col_dim;
         buffer[1] = mtx_info->row_dim;
+
+        Tsetup += (MPI_Wtime() - t_start);
     }
 
     // send vec_b length and result ptr length (=col_dim and =row_dim)
@@ -265,6 +268,8 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
                 MPI_UINT32_T,
                 0,
                 MPI_COMM_WORLD);
+
+    t_start = MPI_Wtime();
 
     if(ret_code != MPI_SUCCESS) 
     {
@@ -320,7 +325,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         fprintf(log_ptr,
         "LOGGING in collective_Bcast_vector: bcast for vec_ptr->val\n");
     #endif
-
+    Tsetup += MPI_Wtime() - t_start;
     // BCAST vector
     ret_code = MPI_Bcast( vec_ptr->val,
                 vec_ptr->length,
@@ -373,6 +378,9 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     int *vcounts = NULL;
     int *vdispl = NULL;
     int buffer;
+    double t_start=0;
+
+    t_start = MPI_Wtime();
 
     #if LOGGING
         fprintf(log_ptr,
@@ -453,6 +461,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             "LOGGING in collective_scatter_mtx: scattering nz count per worker\n");
     #endif
 
+    Tsetup += (MPI_Wtime() - t_start);
     // scatter vcounts for mem allocation
     ret_code = MPI_Scatter(vcounts,
                 1,
@@ -462,6 +471,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 MPI_INT,
                 0,
                 MPI_COMM_WORLD);
+    
+    t_start = MPI_Wtime();
 
     if(ret_code != MPI_SUCCESS)
     {
@@ -499,6 +510,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 	    }
     }
     
+    Tsetup += (MPI_Wtime() - t_start);
+
     //scatterv send
     ret_code = MPI_Scatterv(*coo_ptr,
                 vcounts,
@@ -545,7 +558,9 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
 int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size){
     int ret_code = EXIT_SUCCESS;
-
+    
+    double t_start = MPI_Wtime();
+    
     int WorkersCount = comm_size - 1;
     MPI_Request* requests = (MPI_Request*)malloc(WorkersCount * sizeof(MPI_Request));
 
@@ -555,6 +570,9 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
     // Set up MPI_Irecv for each worker rank, with the job size as the count
     // Store the request handlers in the correct array index (0-based index)
+
+    Tsetup += (MPI_Wtime() - t_start);
+
     for (int i = 0; i < WorkersCount; i++) {
         int rank = i + 1;
         uint32_t job_count = workers_job_size(rank, comm_size, mtx_info->row_dim);
@@ -607,6 +625,7 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
     int completed_count = 0;
     while (completed_count < WorkersCount) {
+        
         int req_index;
         MPI_Status status;
         
@@ -626,7 +645,9 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
         #if LOGGING
             ++recv_count;
         #endif
-        
+
+        t_start = MPI_Wtime();
+
         int worker_source = status.MPI_SOURCE;
         uint32_t job_count = workers_job_size(worker_source, comm_size, mtx_info->row_dim);
         if (job_count <= 0)
@@ -664,6 +685,8 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             }
         }
         ++completed_count;
+
+        Tsetup += (MPI_Wtime() - t_start);
     }
 
     #if LOGGING && EXTENDED_LOGGING

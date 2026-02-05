@@ -1,17 +1,20 @@
 #include "Functions.h"
 #include "MPI_functions.h"
+#include "Benchmark.h"
 
 #if LOGGING
     FILE* log_ptr; 
 #endif
 
-
+double Tcomp = 0, Wtime = 0, Tsetup = 0; 
+double t=0, Tgflops = 0;
 
 int main(int argc, char *argv[]) {
 
 /////////////////// VARIABLES SETUP (all processes) ////////////
-	int my_rank, comm_size;
+	int my_rank=-1, comm_size=0;
 	int ret_code = EXIT_SUCCESS;
+	double t_start=0;
 
 	MATRIX_INFO MTX_info;
 
@@ -26,8 +29,6 @@ int main(int argc, char *argv[]) {
 
 	COO_ENTRY *COO_ptr = NULL;
 
-	double t=0;
-
 ///////////// MPI Setup //////////////////
 	MPI_Init(&argc, &argv);
 	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
@@ -36,7 +37,7 @@ int main(int argc, char *argv[]) {
 
 	#if LOGGING
 		char filename[22];
-		snprintf(filename, sizeof(filename), "../Data/rank_%d.log", my_rank);
+		snprintf(filename, sizeof(filename), "../Data/logs/rank_%d.log", my_rank);
 		log_ptr = fopen(filename, "a");
 		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
 		{
@@ -78,6 +79,13 @@ int main(int argc, char *argv[]) {
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
 
+// This ensures connection between ranks occured at least once before starting benchmark
+// and that they are all in sync
+MPI_Barrier(MPI_COMM_WORLD);
+
+//START WALLTIME (master)
+Wtime = MPI_Wtime();
+
 	// all ranks participate in the bcast for 
 	// the distribution of the vector
 	#if LOGGING
@@ -97,6 +105,7 @@ int main(int argc, char *argv[]) {
 
 	if (my_rank != 0)
 	{
+		t_start = MPI_Wtime();
 		#if LOGGING
 			fprintf(log_ptr, "LOGGING main: call for COO_to_CSR\n");
 		#endif
@@ -104,24 +113,22 @@ int main(int argc, char *argv[]) {
 		ret_code = COO_to_CSR(&MTX_info, &COO_ptr, &CSR_indptr, my_rank, comm_size);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
 
+		Tsetup += (MPI_Wtime() - t_start);
+
 		#if OPENMP
-			ret_code = Spmv_OPENMP(&MTX_info, 
-				&COO_ptr, 
-				&CSR_indptr, 
-				&VecB, 
-				&ResultVec, 
-				&t);
+			ret_code = Spmv_OPENMP
 		#else
-			ret_code = Spmv_SERIAL(&MTX_info, 
-				&COO_ptr, 
-				&CSR_indptr, 
-				&VecB, 
-				&ResultVec, 
-				&t);
+			ret_code = Spmv_SERIAL
 		#endif
+						(&MTX_info, 
+						&COO_ptr, 
+						&CSR_indptr, 
+						&VecB, 
+						&ResultVec, 
+						&Tcomp);
 
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
-
+		
 		ret_code = worker_TX_data(&ResultVec);
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
 	}
@@ -131,8 +138,57 @@ int main(int argc, char *argv[]) {
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
 	}
 
-	MPI_Barrier(MPI_COMM_WORLD);
+// Doesn't need a barrier since the time is computed for the master
+// and the above master_RX_data exits only when master has finished receiving
+Wtime = MPI_Wtime() - Wtime;
+
+MPI_Barrier(MPI_COMM_WORLD);
 	
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING main: Roofline Measurements\n");
+	#endif
+
+//////////////// Roofline model measurements ///////////////////
+if (my_rank !=0){
+	for (int i=0; i< WARMUP_ROUNDS; ++i)
+	{
+		#if OPENMP
+			ret_code = Spmv_OPENMP
+		#else
+			ret_code = Spmv_SERIAL
+		#endif
+						(&MTX_info, 
+						&COO_ptr, 
+						&CSR_indptr, 
+						&VecB, 
+						&ResultVec, 
+						NULL);
+
+		if (ret_code != EXIT_SUCCESS) goto cleanup;
+	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING main:Finished warming up cache\n");
+	#endif
+
+	#if OPENMP
+		ret_code = Spmv_OPENMP
+	#else
+		ret_code = Spmv_SERIAL
+	#endif
+					(&MTX_info, 
+					&COO_ptr, 
+					&CSR_indptr, 
+					&VecB, 
+					&ResultVec, 
+					&t);
+
+	if (ret_code != EXIT_SUCCESS) goto cleanup;
+}
+
+// Ensures no faster rank will terminate the program before all arriving here
+	MPI_Barrier(MPI_COMM_WORLD); 
+
 	cleanup:
 	//clean on exit
 	MPI_Type_free(&mpi_coo_entry);

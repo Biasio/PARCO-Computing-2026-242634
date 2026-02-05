@@ -12,6 +12,7 @@
 #include <inttypes.h>
 #include <limits.h>
 
+#include "Benchmark.h"
 #include "mmio.h"
 
 // PREPROCESSOR COSTANTs

@@ -16,15 +16,24 @@ module load mpich-3.2.1--gcc-9.1.0
 
 echo -e "\nPBS START\n"
 cd ../src
-#compile main with makefile (mpicc)
+
+#compile main program
 make all || exit 1
 
 #prepare data files
 rm -rf ../Data/* && echo -e "cleaned Data dir\n"
+mkdir -p ../Data/logs
+
+# compile synthetic matrix generator program
+make -C ../MATRICES all || exit 1
+
+
+######### WEAK SCALING TEST #############
 
 
 
 
+######### STRONG SCALING TEST ###########
 
 
 
