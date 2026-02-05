@@ -25,7 +25,7 @@ NPROCESSES=10	#Process count for MPI
 
 #Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
 export OMP_PROC_BIND="TRUE"
-export OMP_PLACES="cores"
+export OMP_PLACES="threads"
 
 #prepare data files
 rm -rf ../Data/* && echo -e "cleaned Data dir\n"
@@ -40,7 +40,7 @@ for matrix in ../MATRICES/*.mtx; do
 	#for (( k=1; k <= NTHREADS; k=k*2 ))
 	#do
 		#-genvlist "OMP_PROC_BIND,OMP_PLACES" 
-		mpiexec -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
+		env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
 	#done
 	echo -e "done\n"
 done
