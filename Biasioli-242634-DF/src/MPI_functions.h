@@ -16,6 +16,12 @@ The communications of data is sent with different tags:
     15 for signaling send back of data,
     20 for the end of all communication
 */
+#if OPENMP
+    #define PROG_ARGC 3
+#else
+    #define PROG_ARGC 2
+#endif
+
 
 #define TAG_SENDBACK 1
 

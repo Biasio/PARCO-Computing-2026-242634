@@ -57,30 +57,32 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 	}
 
 	//check for program arguments
-	if (*arg_num != 3)
+	if (*arg_num != PROG_ARGC)
 	{
         if(rank == 0) fprintf(stderr,
 			            "\nUsage: Program <path-to-mtx-file> <openmp-num-of-threads>\n>");
         return EXIT_FAILURE;
 	}
 
-    ///////////// OpenMP Setup //////////////////
-	long int thread_count = strtol(argv[2], NULL, 10);
+    #if OPENMP
+        ///////////// OpenMP Setup //////////////////
+        long int thread_count = strtol(argv[2], NULL, 10);
 
-	if(omp_get_max_threads() < thread_count)
-	{
+        if(omp_get_max_threads() < thread_count)
+        {
+            #if LOGGING
+                fprintf(log_ptr,
+                    "WARNING: thread count is too big, this machine max "
+                    "threads count is: %d.\n", omp_get_max_threads());
+            #endif
+            thread_count = omp_get_max_threads();
+        }
+        //omp_set_schedule(omp_sched_dynamic,1);
+        omp_set_num_threads(thread_count);
         #if LOGGING
-            fprintf(log_ptr,
-                "WARNING: thread count is too big, this machine max "
-                "threads count is: %d.\n", omp_get_max_threads());
+                fprintf(log_ptr,
+                    "The OPENMP thread count is set to %ld\n", thread_count);
         #endif
-        thread_count = omp_get_max_threads();
-	}
-	//omp_set_schedule(omp_sched_dynamic,1);
-	omp_set_num_threads(thread_count);
-    #if LOGGING
-            fprintf(log_ptr,
-                "The OPENMP thread count is set to %ld\n", thread_count);
     #endif
 
 	return EXIT_SUCCESS;

@@ -4,7 +4,7 @@
 #PBS -e ./DF_benchmark.err
 #PBS -q short_cpuQ
 #PBS -l walltime=2:00:00
-#PBS -l select=2:ncpus=20:mpiprocs=5:mem=128gb
+#PBS -l select=2:ncpus=20:mpiprocs=5:mem=12gb
 
 cd $PBS_O_WORKDIR
 
@@ -15,21 +15,22 @@ module load make-4.3
 module load mpich-3.2.1--gcc-9.1.0
 
 echo -e "\nPBS START\n"
-
 cd ../src
 #compile main with makefile (mpicc)
 make all || exit 1
 
-NTHREADS=4 #Parallel thread count for openmp
-NPROCESSES=10	#Process count for MPI
-
-#Env variables for binding threads on same core through the program (cache is binded to thread) and spreads threads across cores, maximizing bandwidth
-export OMP_PROC_BIND="TRUE"
-export OMP_PLACES="threads"
-
 #prepare data files
 rm -rf ../Data/* && echo -e "cleaned Data dir\n"
 
+
+
+
+
+
+
+
+NTHREADS=4 #Parallel thread count for openmp
+NPROCESSES=10	#Process count for MPI
 echo -e "MPI processes count: $NPROCESSES\n"
 
 #cycle through each mtx file and execute a call for each

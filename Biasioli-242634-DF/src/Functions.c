@@ -5,7 +5,9 @@ int NWorkers = 0;
 int IsPointerNull (void* ptr) {
 	if(ptr==NULL)		 
 	{
+		#if LOGGING
 		fprintf(log_ptr, "ERROR in IsPointerNull: pointer is NULL.\n");	
+		#endif
 		return EXIT_FAILURE;
 	}
 	return EXIT_SUCCESS;
@@ -19,7 +21,9 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 
 	if(IsPointerNull(ptr) != EXIT_SUCCESS)
 	{
+		#if LOGGING
 		fprintf(log_ptr, "ERROR in Init_Vec: passed VECTOR struct is NULL\n");
+		#endif
 		return EXIT_FAILURE;
 	}
 
@@ -31,7 +35,9 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 	ptr->val=(double*)malloc(rows*(sizeof(double)));
 	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
 	{
+		#if LOGGING
 		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
+		#endif
 		return EXIT_FAILURE;
 	}
 	return EXIT_SUCCESS;
@@ -81,7 +87,7 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 	return EXIT_SUCCESS;
 }
 
-
+#if LOGGING
 void print_VECTOR(VECTOR* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
@@ -105,35 +111,6 @@ void print_VECTOR(VECTOR* ptr){
 }
 
 
-
-int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in Init_Vec_UINT: allocating VECTOR struct\n");
-	#endif
-
-	if(IsPointerNull(ptr) != EXIT_SUCCESS)
-	{
-		fprintf(log_ptr, "ERROR in Init_Vec: passed VECTOR struct is NULL\n");
-		return EXIT_FAILURE;
-	}
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in Init_Vec: allocating val array\n");
-	#endif
-
-	ptr->length=rows;
-	ptr->val=(uint32_t*) calloc(rows, sizeof(uint32_t));
-	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
-	{
-		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
-		return EXIT_FAILURE;
-	}
-	return EXIT_SUCCESS;
-}
-
-
-
 void print_VECTOR_UINT(VECTOR_UINT* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
@@ -155,6 +132,8 @@ void print_VECTOR_UINT(VECTOR_UINT* ptr){
 	return;
 }
 
+
+
 void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length){
 	if( IsPointerNull(*coo_ptr) == EXIT_SUCCESS )
 	{
@@ -175,6 +154,42 @@ void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length){
 	}
 	return;
 }
+#endif
+
+
+
+
+int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows){
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in Init_Vec_UINT: allocating VECTOR struct\n");
+	#endif
+
+	if(IsPointerNull(ptr) != EXIT_SUCCESS)
+	{
+		#if LOGGING
+		fprintf(log_ptr, "ERROR in Init_Vec: passed VECTOR struct is NULL\n");
+		#endif
+		return EXIT_FAILURE;
+	}
+
+	#if LOGGING
+		fprintf(log_ptr, "LOGGING in Init_Vec: allocating val array\n");
+	#endif
+
+	ptr->length=rows;
+	ptr->val=(uint32_t*) calloc(rows, sizeof(uint32_t));
+	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
+	{
+		#if LOGGING
+		fprintf(log_ptr, "ERROR in Init_Vec: cannot allocate values array\n");
+		#endif
+		return EXIT_FAILURE;
+	}
+	return EXIT_SUCCESS;
+}
+
+
 
 
 int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t){
@@ -289,10 +304,13 @@ int cmp_coo_by_rank(const void *a, const void *b){
 	// same rank and row, so compare columns
 	if (A->col < B->col) return -1;
 	if (A->col > B->col) return  1;
-
+	
+	#if LOGGING
 	fprintf(log_ptr, "ERROR in cmp_coo_entries: duplicate element found for "
 		"[%" PRIu32 "][%" PRIu32 "] and [%" PRIu32 "][%" PRIu32 "]\n", 
 		A->row, A->col, B->row, B->col);
+	#endif
+
 	return 0;
 }
 

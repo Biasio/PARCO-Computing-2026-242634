@@ -151,16 +151,16 @@ int main(int argc, char *argv[]) {
 		#if LOGGING
 			fprintf(log_ptr,
 				"ERROR in main: a function call has returned an error\n");
+			fclose(log_ptr);
 		#endif
-		fclose(log_ptr);
 		MPI_Abort(MPI_COMM_WORLD,ret_code);
 	}
 
 	#if LOGGING
 		fprintf(log_ptr,
 			"LOGGING main: cleanup completed\n");
+		fclose(log_ptr);
 	#endif
-	fclose(log_ptr);
 	MPI_Finalize();
 	return ret_code;
 }

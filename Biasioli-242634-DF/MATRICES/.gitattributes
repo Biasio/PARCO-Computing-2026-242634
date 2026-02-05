@@ -4,3 +4,10 @@ heart1.mtx filter=lfs diff=lfs merge=lfs -text
 lp_fit2d.mtx filter=lfs diff=lfs merge=lfs -text
 rajat31.mtx filter=lfs diff=lfs merge=lfs -text
 TSOPF_RS_b678_c1.mtx filter=lfs diff=lfs merge=lfs -text
+test.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/Baumann.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/cage13.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/heart1.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/lp_fit2d.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/rajat31.mtx filter=lfs diff=lfs merge=lfs -text
+strong_scaling/TSOPF_RS_b678_c1.mtx filter=lfs diff=lfs merge=lfs -text
