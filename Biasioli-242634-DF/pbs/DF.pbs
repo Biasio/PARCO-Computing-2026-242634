@@ -21,16 +21,19 @@ cd ../src
 
 #compile main program
 make all || exit 1
+echo -e "compiled main programs\n"
 
 DATA_DIR="../Data"
 #prepare data files
-rm -rf $DATA_DIR/logs/* && echo -e "cleaned ranks' logs\n"
+rm -rf $DATA_DIR/logs && echo -e "cleaned ranks' logs\n"
 mkdir -p $DATA_DIR/logs
 
 #clean synthetic mtx
 rm -f ../MATRICES/weak_scaling/*.mtx && echo -e "cleaned weak_scaling dir\n"
 # compile synthetic matrix generator program
 make -C ../MATRICES all || exit 1
+
+echo -e "compiled synthetic matrix generator program\n"
 
 NPROCESSES_MAX=128
 NTHREADS_MAX=8 #this will be ignored in main_serial
