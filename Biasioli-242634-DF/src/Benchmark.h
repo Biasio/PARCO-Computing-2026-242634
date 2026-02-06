@@ -1,7 +1,9 @@
 #ifndef BENCHMARK_H
 #define BENCHMARK_H
 
-#define WARMUP_ROUNDS 5
+#include "Functions.h"
+#include "MPI_functions.h"
+
 
 extern double Tcomp, Wtime, Tsetup, t, Tgflops;
 

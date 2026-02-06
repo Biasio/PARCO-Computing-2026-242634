@@ -10,24 +10,24 @@ int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry) {
     int ret_code = EXIT_SUCCESS;
     // 3 members + 1 for the upper bound (UB) to handle padding
     int count = 3;
-    
+
     // block lengths: 1 for each variable, 1 for the UB
     int blocklengths[] = {1, 1, 1};
 
     // MPI Datatypes corresponding to C types:
     MPI_Datatype types[] = {
-        MPI_UINT32_T, 
-        MPI_UINT32_T, 
+        MPI_UINT32_T,
+        MPI_UINT32_T,
         MPI_DOUBLE
     };
-    
+
     // displacements relative to the start of the struct
     MPI_Aint base, displacements[3];
     COO_ENTRY dummy;
 
     MPI_Get_address(&dummy, &base);
     MPI_Get_address(&dummy.row, &displacements[0]);
-    MPI_Get_address(&dummy.col, &displacements[1]); 
+    MPI_Get_address(&dummy.col, &displacements[1]);
     MPI_Get_address(&dummy.val, &displacements[2]);
 
     displacements[0] = MPI_Aint_diff(displacements[0], base);
@@ -57,10 +57,10 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 	}
 
 	//check for program arguments
-	if (*arg_num != PROG_ARGC)
+	if (*arg_num != 4)
 	{
         if(rank == 0) fprintf(stderr,
-			            "\nUsage: Program <path-to-mtx-file> <openmp-num-of-threads>\n>");
+			            "\nUsage: Program <path-to-mtx-file> <openmp-num-of-threads> <csv-file-path>\n>");
         return EXIT_FAILURE;
 	}
 
@@ -116,7 +116,7 @@ int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indp
 			#endif
             goto cleanup;
         }
-		// add a 1 for each nnz value of the coo matrix (scrolling 
+		// add a 1 for each nnz value of the coo matrix (scrolling
 		// through rows) in the indptr[row index +1] array
 		++ (csr_indptr->val[local_index + 1]);
 	}
@@ -166,9 +166,9 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
     #if LOGGING
 		fprintf(log_ptr, "LOGGING master_init_mtx_vec: call for init_rand_VEC\n");
 	#endif
-    
+
     ret_code = init_rand_VEC(vec_ptr,
-                mtx_info->col_dim, 
+                mtx_info->col_dim,
                 '0');
     if (ret_code != EXIT_SUCCESS) goto cleanup;
 
@@ -191,7 +191,7 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
     free(vec_ptr);
     free(result_ptr);
     #if LOGGING
-        fprintf(log_ptr, "ERROR in master_init_mtx_vec, a function call" 
+        fprintf(log_ptr, "ERROR in master_init_mtx_vec, a function call"
             "has returned an error\n");
     #endif
     return EXIT_FAILURE;
@@ -205,9 +205,9 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
     {
         #if LOGGING
         fprintf(log_ptr, "ERROR in workers_job_size, wrong parameters' values:\n"
-            "rank=%" PRIu32 ", comm_size=%d, rows_count=%" PRIu32 "\n", 
-            rank, comm_size, rows_count); 
-        #endif  
+            "rank=%" PRIu32 ", comm_size=%d, rows_count=%" PRIu32 "\n",
+            rank, comm_size, rows_count);
+        #endif
         return 0;
     }
 
@@ -220,8 +220,8 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
     // calculate how many left rows exist
     uint32_t left_jobs = rows_count % workers_count;
 
-    // If this worker's index (-1 because now 0-indexed) is 
-    // less than the number of left jobs, 
+    // If this worker's index (-1 because now 0-indexed) is
+    // less than the number of left jobs,
     // they pick up one extra row.
     if (worker_rank < left_jobs) {
         ++job_size;
@@ -237,7 +237,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     uint32_t job_count = 0;
     uint32_t buffer[2];
 
-    if(rank == 0) 
+    if(rank == 0)
     {
         t_start = MPI_Wtime();
         if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
@@ -256,7 +256,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     }
 
     // send vec_b length and result ptr length (=col_dim and =row_dim)
-    // this allows to allocate necessary space for 
+    // this allows to allocate necessary space for
     // further communications
     #if LOGGING
         fprintf(log_ptr,
@@ -271,7 +271,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
     t_start = MPI_Wtime();
 
-    if(ret_code != MPI_SUCCESS) 
+    if(ret_code != MPI_SUCCESS)
     {
         #if LOGGING
             fprintf(log_ptr,
@@ -291,7 +291,7 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         mtx_info->col_dim = buffer[0];
         mtx_info->row_dim = buffer[1];
     }
-    
+
     #if LOGGING
         if(rank == 0) sent_count+=comm_size-1;
         else ++recv_count;
@@ -307,10 +307,10 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
                 "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n");
             #endif
             goto cleanup;
-        } 
+        }
 
-        // ranks different from 0 
-        // have to allocate the space necessary 
+        // ranks different from 0
+        // have to allocate the space necessary
         // for receiving vector data and for result vec
         ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
         if (ret_code != EXIT_SUCCESS)  goto cleanup;
@@ -386,7 +386,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         fprintf(log_ptr,
             "LOGGING in collective_scatter_mtx: started transmission of jobs\n");
     #endif
-    
+
 
     if(rank == 0)
     {
@@ -396,7 +396,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in in collective_scatter_mtx: array count[] for the Scatterv routine\n" 
+                    "ERROR in in collective_scatter_mtx: array count[] for the Scatterv routine\n"
                     "cannot hold this work size. Try to increase MPI processes numbers.\n"
                     "Work size: %" PRIu32 "\n", size);
             #endif
@@ -405,7 +405,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
         // variable count for scatterv (note: calloc so init to all zeroes)
         vcounts = (int*) calloc(comm_size, sizeof(int));
-        if (IsPointerNull(vcounts) != EXIT_SUCCESS) 
+        if (IsPointerNull(vcounts) != EXIT_SUCCESS)
         {
             #if LOGGING
                 fprintf(log_ptr,
@@ -415,7 +415,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         }
         // displacement for scatterv (note: calloc so init to all zeroes)
         vdispl = (int*) calloc(comm_size, sizeof(int));
-        if (IsPointerNull(vdispl) != EXIT_SUCCESS) 
+        if (IsPointerNull(vdispl) != EXIT_SUCCESS)
         {
             #if LOGGING
                 fprintf(log_ptr,
@@ -423,7 +423,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             #endif
             goto cleanup;
         }
-        
+
         uint32_t total_nnz = mtx_info->nnz;
         uint32_t k=0;
 
@@ -432,7 +432,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
         int num_workers = comm_size - 1;
 
-        for (int r = 1; r < comm_size; ++r) 
+        for (int r = 1; r < comm_size; ++r)
         {
             // Poiché l'array è ordinato: Rank 1, poi Rank 2, poi Rank 3...
             // Controlliamo semplicemente se la riga corrente appartiene ancora a 'r'
@@ -441,12 +441,12 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 // worker rank owner (+1 because now the rank is 1-indexed)
                 int entry_owner = ((*coo_ptr)[k].row % num_workers) + 1;
 
-                if (entry_owner == r) 
+                if (entry_owner == r)
                 {
                     ++vcounts[r];
                     ++k;
                 }
-                else 
+                else
                 {
                     // because ordered, if not ==r it's owner comes next
                     break;
@@ -471,7 +471,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 MPI_INT,
                 0,
                 MPI_COMM_WORLD);
-    
+
     t_start = MPI_Wtime();
 
     if(ret_code != MPI_SUCCESS)
@@ -501,7 +501,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         mtx_info->nnz = buffer;
 
         (*coo_ptr) = (COO_ENTRY*) malloc(buffer * sizeof(COO_ENTRY));
-        if( IsPointerNull(*coo_ptr) != EXIT_SUCCESS ) 
+        if( IsPointerNull(*coo_ptr) != EXIT_SUCCESS )
         {
             #if LOGGING
                 fprintf(log_ptr, "ERROR in collective_scatter_mtx: cannot allocate coo matrix entries\n");
@@ -509,7 +509,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             return EXIT_FAILURE;
 	    }
     }
-    
+
     Tsetup += (MPI_Wtime() - t_start);
 
     //scatterv send
@@ -544,12 +544,12 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
         fprintf(log_ptr, "EXTENDED_LOGGING collective_scatter_mtx: printing received coo entries:\n");
         print_COO_array(coo_ptr,mtx_info->nnz);
     #endif
-    
+
     cleanup:
     free(vcounts);
     free(vdispl);
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
-    
+
     free((*coo_ptr));
     return EXIT_FAILURE;
 }
@@ -558,9 +558,9 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 
 int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size){
     int ret_code = EXIT_SUCCESS;
-    
+
     double t_start = MPI_Wtime();
-    
+
     int WorkersCount = comm_size - 1;
     MPI_Request* requests = (MPI_Request*)malloc(WorkersCount * sizeof(MPI_Request));
 
@@ -595,18 +595,18 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             ret_code = EXIT_FAILURE;
             goto cleanup;
         }
-        
+
         // Allocate the buffer for the rank with the correct size
         recv_buffers[i] = (double*)malloc(job_count * sizeof(double));
-        
-        ret_code = MPI_Irecv(recv_buffers[i], 
-                    job_count, 
-                    MPI_DOUBLE, 
-                    rank, 
-                    TAG_SENDBACK, 
-                    MPI_COMM_WORLD, 
+
+        ret_code = MPI_Irecv(recv_buffers[i],
+                    job_count,
+                    MPI_DOUBLE,
+                    rank,
+                    TAG_SENDBACK,
+                    MPI_COMM_WORLD,
                     &requests[i]);
-        
+
         if (ret_code != MPI_SUCCESS)
         {
             #if LOGGING
@@ -616,7 +616,7 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             ret_code = EXIT_FAILURE;
             goto cleanup;
         }
-        
+
         #if LOGGING
             fprintf(log_ptr, "LOGGING master_RX_data: worker %d has "
                 "%" PRIu32 " jobs\n", i, job_count);
@@ -625,11 +625,11 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
     int completed_count = 0;
     while (completed_count < WorkersCount) {
-        
+
         int req_index;
         MPI_Status status;
-        
-        // Blocks until one of the request in the array completes, 
+
+        // Blocks until one of the request in the array completes,
         // one at a time is picked up.
         ret_code = MPI_Waitany(WorkersCount, requests, &req_index, &status);
 
@@ -662,13 +662,13 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
         // set rank index to 0-based
         --worker_source;
 
-        // apply an offset to the row index equal to 
+        // apply an offset to the row index equal to
         // the worker rank (0-indexed)
-        uint32_t global_index = worker_source; 
+        uint32_t global_index = worker_source;
 
-        for (uint32_t j = 0; j < job_count; j++) 
+        for (uint32_t j = 0; j < job_count; j++)
         {
-            
+
 
             if (global_index < result_vec->length) {
                 result_vec->val[global_index] = recv_buffers[worker_source][j];
@@ -720,7 +720,7 @@ int worker_TX_data(VECTOR* result_ptr){
         TAG_SENDBACK,
         MPI_COMM_WORLD);
 
-    if(ret_code != MPI_SUCCESS) 
+    if(ret_code != MPI_SUCCESS)
     {
         #if LOGGING
             fprintf(log_ptr,

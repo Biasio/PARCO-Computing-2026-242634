@@ -1,12 +1,13 @@
 #!/bin/bash
 #PBS -N DF_benchmark
-#PBS -o ./DF_benchmark.log
-#PBS -e ./DF_benchmark.err
+#PBS -o ./pbs.log
+#PBS -e ./pbs.err
 #PBS -q short_cpuQ
-#PBS -l walltime=2:00:00
-#PBS -l select=2:ncpus=20:mpiprocs=5:mem=12gb
+#PBS -l walltime=3:00:00
+#PBS -l select=16:ncpus=64:mpiprocs=8:mem=8gb
 
 cd $PBS_O_WORKDIR
+
 
 #Module loading
 module load gcc91
@@ -15,44 +16,101 @@ module load make-4.3
 module load mpich-3.2.1--gcc-9.1.0
 
 echo -e "\nPBS START\n"
+echo -e "\nRunning on: $PBS_O_HOST\n"
 cd ../src
 
 #compile main program
 make all || exit 1
 
+DATA_DIR="../Data"
 #prepare data files
-rm -rf ../Data/* && echo -e "cleaned Data dir\n"
-mkdir -p ../Data/logs
+rm -rf $DATA_DIR/* && echo -e "cleaned Data dir\n"
+mkdir -p $DATA_DIR/logs
 
+#clean synthetic mtx
+rm -f ../MATRICES/weak_scaling/*.mtx && echo -e "cleaned weak_scaling dir\n"
 # compile synthetic matrix generator program
 make -C ../MATRICES all || exit 1
 
+NPROCESSES_MAX=128
+NTHREADS_MAX=8 #this will be ignored in main_serial
+
 
 ######### WEAK SCALING TEST #############
+echo -e "\n\nStart of weak scaling tests\n"
 
+JOB_SIZE=100 # job size for process or thread if using also OpenMP
+
+# MPI only rounds
+CSV_PATH="$DATA_DIR/weak_MPI.csv"
+
+for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
+	rows=$((k * $JOB_SIZE)) #scale proportionally to resources (each process has ~ rows/k jobs)
+	matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
+
+	echo -e "\n\tRunning MPI for matrix: $matrix\n"
+
+	../MATRICES/matrix_gen "$rows" 10000 0.08 "$matrix"
+	mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH"
+
+	echo -e "\t\tDone test for: MPI processes $k\n"
+done
+
+# MPI+openmp rounds
+CSV_PATH="$DATA_DIR/weak_MPI_OMP.csv"
+
+for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
+	for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
+		rows=$((k * t * $JOB_SIZE)) #scale proportionally to resources (each process has ~ rows/k jobs and each thread ~ rows/(k*t))
+		matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
+
+		echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
+		
+		../MATRICES/matrix_gen "$rows" 10000 0.08 "$matrix"
+
+		env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
+			mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+			-np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH"
+
+		echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
+	done
+done
 
 
 
 ######### STRONG SCALING TEST ###########
+echo -e "\n\nStart of strong scaling tests\n"
 
+# MPI only rounds
+CSV_PATH="$DATA_DIR/strong_MPI.csv"
 
-
-
-NTHREADS=4 #Parallel thread count for openmp
-NPROCESSES=10	#Process count for MPI
-echo -e "MPI processes count: $NPROCESSES\n"
-
-#cycle through each mtx file and execute a call for each
 for matrix in ../MATRICES/*.mtx; do
 
-	echo -e "\n\tRunning for matrix: $matrix\n"
+	echo -e "\n\tRunning MPI for matrix: $matrix\n"
 
-	#for (( k=1; k <= NTHREADS; k=k*2 ))
-	#do
-		#-genvlist "OMP_PROC_BIND,OMP_PLACES" 
-		env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" -np "$NPROCESSES" ./main "$matrix" "$NTHREADS"
-	#done
-	echo -e "done\n"
+	for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
+		mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH"
+
+		echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
+	done
+done
+
+# MPI+openmp rounds
+CSV_PATH="$DATA_DIR/strong_MPI_OMP.csv"
+
+for matrix in ../MATRICES/*.mtx; do
+
+	echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
+
+	for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
+		for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
+			env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
+				mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+				-np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH"
+				
+			echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
+		done
+	done
 done
 
 echo -e "\nPBS END\n"

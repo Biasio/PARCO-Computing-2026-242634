@@ -12,7 +12,6 @@
 #include <inttypes.h>
 #include <limits.h>
 
-#include "Benchmark.h"
 #include "mmio.h"
 
 // PREPROCESSOR COSTANTs
@@ -29,9 +28,9 @@
 	#define OPENMP 1
 #endif
 
-#define SPACING_U "%-10" PRIu32 " "  //Define the spacing of printf for uin32_t elements 
+#define SPACING_U "%-10" PRIu32 " "  //Define the spacing of printf for uin32_t elements
 #define SPACING_STRINGS "%-10s "  //Define the spacing of printf for string elements
-#define SPACING_FLOAT "%-10.4f " //Define the spacing of printf for floats elements 
+#define SPACING_FLOAT "%-10.4f " //Define the spacing of printf for floats elements
 
 #define RAND_min 0  //min random range value (vector generator)
 #define RAND_max 100  //max random range value (vector generator)
@@ -53,15 +52,15 @@
 	extern FILE* log_ptr;
 #endif
 
-// NOTE! 
+// NOTE!
 //all relevant functions return an int, which is treated as
 // a fatal ERROR if != SUCCESS.
 
-extern int NWorkers; 
+extern int NWorkers;
 
 // CUSTOM DATA STRUCTUREs
 
-typedef struct { 
+typedef struct {
 		uint32_t row_dim;
 		uint32_t col_dim;
 		uint32_t nnz;
@@ -93,8 +92,8 @@ int IsPointerNull(void* ptr);
 int init_VEC (VECTOR* ptr, const uint32_t rows);
 
 // Initialize a vector with a pattern of data
-// 0=random, 1=all ones, 2= all zeroes. 
-// NOTE: the function will allocate the space for the vector 
+// 0=random, 1=all ones, 2= all zeroes.
+// NOTE: the function will allocate the space for the vector
 int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern);
 
 // print a vec struct
@@ -106,10 +105,10 @@ void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length);
 
 int init_VEC_UINT (VECTOR_UINT* ptr, const uint32_t rows);
 
-// parallel imlementation of SpMV 
+// parallel imlementation of SpMV
 int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
 
-// serial imlementation of SpMV 
+// serial imlementation of SpMV
 int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, VECTOR* vec_ptr, VECTOR* result_ptr, double *t);
 
 int cmp_coo_by_rank(const void *a, const void *b);

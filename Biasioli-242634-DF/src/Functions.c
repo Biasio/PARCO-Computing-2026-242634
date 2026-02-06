@@ -2,8 +2,13 @@
 
 int NWorkers = 0;
 
+#if LOGGING
+    FILE* log_ptr;
+#endif
+
+
 int IsPointerNull (void* ptr) {
-	if(ptr==NULL)		 
+	if(ptr==NULL)		
 	{
 		#if LOGGING
 		fprintf(log_ptr, "ERROR in IsPointerNull: pointer is NULL.\n");	
@@ -67,12 +72,12 @@ int init_rand_VEC(VECTOR* ptr, const uint32_t rows, const char vec_pattern){
 		else if(vec_pattern=='1')
 		{
 			ptr->val[i] = (double) 1;
-		} 
+		}
 		else if(vec_pattern=='2')
 		{
 			ptr->val[i] = (double) 0;
-		} 
-		else 
+		}
+		else
 		{
 			#if LOGGING
 				fprintf(log_ptr, "ERROR in init_rand_VEC: unrecognized parameter for vec_pattern\n");	
@@ -92,7 +97,7 @@ void print_VECTOR(VECTOR* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
 	{
-		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n", 
+		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n",
 			"Index", "Value");
 
 		for (uint32_t i=0; i<ptr->length; ++i)
@@ -115,7 +120,7 @@ void print_VECTOR_UINT(VECTOR_UINT* ptr){
 
 	if( IsPointerNull(ptr) == EXIT_SUCCESS )
 	{
-		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n", 
+		fprintf(log_ptr, SPACING_STRINGS SPACING_STRINGS "\n",
 			"Index", "Value");
 		for (uint32_t i=0; i<ptr->length; ++i)
 		{
@@ -137,14 +142,14 @@ void print_VECTOR_UINT(VECTOR_UINT* ptr){
 void print_COO_array(COO_ENTRY** coo_ptr, const uint32_t length){
 	if( IsPointerNull(*coo_ptr) == EXIT_SUCCESS )
 	{
-		fprintf(log_ptr, 
-			SPACING_STRINGS SPACING_STRINGS SPACING_STRINGS, 
+		fprintf(log_ptr,
+			SPACING_STRINGS SPACING_STRINGS SPACING_STRINGS,
 			"row index", "column index", "value\n" );
 
 		for (uint32_t i=0; i< length; ++i)
 		{
-			fprintf(log_ptr, 
-				SPACING_U SPACING_U SPACING_FLOAT "\n", 
+			fprintf(log_ptr,
+				SPACING_U SPACING_U SPACING_FLOAT "\n",
 				(*coo_ptr)[i].row, (*coo_ptr)[i].col, (*coo_ptr)[i].val);
 		}
 	}
@@ -202,7 +207,7 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 
 
 	#if LOGGING
-		fprintf(log_ptr, 
+		fprintf(log_ptr,
 			"LOGGING in Spmv_OPENMP: multiplying the CSR row "
 			"with the vector.\n");
 	#endif
@@ -212,16 +217,16 @@ int Spmv_OPENMP(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	#pragma omp parallel for
 /////////////////////////////////////FORK_THREADs///////////////////////////////////////////////////
 	// i is the local index
-    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) { 
+    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) {
         double temp_acc = 0.0;
-    
+   
 		//k is the global index for nnz entries
         for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
-            uint32_t global_col = (*coo_ptr)[k].col; 
-            
+            uint32_t global_col = (*coo_ptr)[k].col;
+           
             temp_acc += (*coo_ptr)[k].val * vec_ptr->val[global_col];
         }
-        
+       
         result_ptr->val[i] = temp_acc;
     }
 
@@ -244,7 +249,7 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	if ( IsPointerNull(result_ptr) != EXIT_SUCCESS) return EXIT_FAILURE;
 
 	#if LOGGING
-		fprintf(log_ptr, 
+		fprintf(log_ptr,
 			"LOGGING in Spmv_SERIAL: multiplying the CSR row "
 			"with the vector.\n");
 	#endif
@@ -252,16 +257,16 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 	if (t!=NULL) *t = omp_get_wtime();
 
 	// i is the local index
-    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) { 
+    for (uint32_t i = 0; i < (csr_indptr->length - 1); ++i) {
         double temp_acc = 0.0;
-    
+   
 		//k is the global index for nnz entries
         for (uint32_t k = csr_indptr->val[i]; k < csr_indptr->val[i+1]; ++k) {	
-            uint32_t global_col = (*coo_ptr)[k].col; 
-            
+            uint32_t global_col = (*coo_ptr)[k].col;
+           
             temp_acc += (*coo_ptr)[k].val * vec_ptr->val[global_col];
         }
-        
+       
         result_ptr->val[i] = temp_acc;
     }
 
@@ -292,7 +297,7 @@ int cmp_coo_by_rank(const void *a, const void *b){
 	
 	#if LOGGING
 	fprintf(log_ptr, "ERROR in cmp_coo_entries: duplicate element found for "
-		"[%" PRIu32 "][%" PRIu32 "] and [%" PRIu32 "][%" PRIu32 "]\n", 
+		"[%" PRIu32 "][%" PRIu32 "] and [%" PRIu32 "][%" PRIu32 "]\n",
 		A->row, A->col, B->row, B->col);
 	#endif
 
@@ -315,7 +320,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	FILE* f=NULL;
 
 	#if LOGGING
-		fprintf(log_ptr, 
+		fprintf(log_ptr,
 			"LOGGING in read_matrix_MTX: parsing %s\n", file_path);
 	#endif
 
@@ -328,7 +333,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 				"ERROR in read_matrix_MTX: could not open %s\n", file_path);
 		#endif
 		return EXIT_FAILURE;
-	} 
+	}
 
 	if( mm_read_banner(f, &matcode) != 0 )
 	{
@@ -339,12 +344,12 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 		#endif
 		ret_code = EXIT_FAILURE;
 		goto cleanup;
-	} 
+	}
 
 	rewind(f);
 
 	// CHECKS for complex elements (not supported)
-	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) && 
+	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) &&
 			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
 	{
 		#if LOGGING
@@ -360,18 +365,18 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	if( mm_read_mtx_crd_size_uint64(f, &N, &M, &v) != 0 )
 	{
 		#if LOGGING
-			fprintf(log_ptr, 
+			fprintf(log_ptr,
 				"ERROR in read_matrix_MTX: could not read the "
 				"matrix file sizes %s\n", file_path);
 		#endif
 		ret_code = EXIT_FAILURE;
 		goto cleanup;
-	} 
+	}
 	
 	if(N >= UINT32_MAX || M >= UINT32_MAX)
 	{
 		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n", 
+			fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n",
 				file_path);
 		#endif
 		ret_code = EXIT_FAILURE;
@@ -382,7 +387,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	f = NULL;
 	
 	#if LOGGING
-			fprintf(log_ptr, 
+			fprintf(log_ptr,
 				"LOGGING in read_matrix_MTX: found compatible sizes for the matrix\n");
 	#endif
 
@@ -407,7 +412,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	#endif
 		
 	*coo = (COO_ENTRY*) malloc(*nnz * sizeof(COO_ENTRY));
-	if( IsPointerNull(coo) != EXIT_SUCCESS ) 
+	if( IsPointerNull(coo) != EXIT_SUCCESS )
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");

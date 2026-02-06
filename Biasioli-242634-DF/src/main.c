@@ -2,12 +2,6 @@
 #include "MPI_functions.h"
 #include "Benchmark.h"
 
-#if LOGGING
-    FILE* log_ptr; 
-#endif
-
-double Tcomp = 0, Wtime = 0, Tsetup = 0; 
-double t=0, Tgflops = 0;
 
 int main(int argc, char *argv[]) {
 
@@ -36,7 +30,7 @@ int main(int argc, char *argv[]) {
 	MPI_Datatype mpi_coo_entry;
 
 	#if LOGGING
-		char filename[22];
+		char filename[30];
 		snprintf(filename, sizeof(filename), "../Data/logs/rank_%d.log", my_rank);
 		log_ptr = fopen(filename, "a");
 		if (IsPointerNull(log_ptr) != EXIT_SUCCESS)
@@ -60,7 +54,7 @@ int main(int argc, char *argv[]) {
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 // custom mpi datatype:
-	if ( create_mpi_coo_type(&mpi_coo_entry) != EXIT_SUCCESS) 
+	if ( create_mpi_coo_type(&mpi_coo_entry) != EXIT_SUCCESS)
 	{
 		#if LOGGING
 			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
@@ -86,7 +80,7 @@ MPI_Barrier(MPI_COMM_WORLD);
 //START WALLTIME (master)
 Wtime = MPI_Wtime();
 
-	// all ranks participate in the bcast for 
+	// all ranks participate in the bcast for
 	// the distribution of the vector
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for collective_Bcast_vector\n");
@@ -120,11 +114,11 @@ Wtime = MPI_Wtime();
 		#else
 			ret_code = Spmv_SERIAL
 		#endif
-						(&MTX_info, 
-						&COO_ptr, 
-						&CSR_indptr, 
-						&VecB, 
-						&ResultVec, 
+						(&MTX_info,
+						&COO_ptr,
+						&CSR_indptr,
+						&VecB,
+						&ResultVec,
 						&Tcomp);
 
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
@@ -150,18 +144,18 @@ MPI_Barrier(MPI_COMM_WORLD);
 
 //////////////// Roofline model measurements ///////////////////
 if (my_rank !=0){
-	for (int i=0; i< WARMUP_ROUNDS; ++i)
+	for (int i=0; i< 5; ++i)
 	{
 		#if OPENMP
 			ret_code = Spmv_OPENMP
 		#else
 			ret_code = Spmv_SERIAL
 		#endif
-						(&MTX_info, 
-						&COO_ptr, 
-						&CSR_indptr, 
-						&VecB, 
-						&ResultVec, 
+						(&MTX_info,
+						&COO_ptr,
+						&CSR_indptr,
+						&VecB,
+						&ResultVec,
 						NULL);
 
 		if (ret_code != EXIT_SUCCESS) goto cleanup;
@@ -176,18 +170,18 @@ if (my_rank !=0){
 	#else
 		ret_code = Spmv_SERIAL
 	#endif
-					(&MTX_info, 
-					&COO_ptr, 
-					&CSR_indptr, 
-					&VecB, 
-					&ResultVec, 
+					(&MTX_info,
+					&COO_ptr,
+					&CSR_indptr,
+					&VecB,
+					&ResultVec,
 					&t);
 
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 }
 
 // Ensures no faster rank will terminate the program before all arriving here
-	MPI_Barrier(MPI_COMM_WORLD); 
+	MPI_Barrier(MPI_COMM_WORLD);
 
 	cleanup:
 	//clean on exit
@@ -202,7 +196,7 @@ if (my_rank !=0){
     #endif
 
 	// if ret_code not SUCCESS Abort
-	if(ret_code != EXIT_SUCCESS) 
+	if(ret_code != EXIT_SUCCESS)
 	{
 		#if LOGGING
 			fprintf(log_ptr,
