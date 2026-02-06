@@ -1,143 +1,171 @@
 #include "Benchmark.h"
 
-double Tcomp, Wtime, Tsetup;
-double t, Tgflops;
-/*
-void main_benchmark(){
-    Tcomp = 0;
-    Wtime = 0;
-    Tsetup = 0;
-    Tgflops = 0;
-    t = 0;
 
-//START WALLTIME (master)
-Wtime = MPI_Wtime();
+FILE* csv_ptr=NULL;
 
-	// all ranks participate in the bcast for
-	// the distribution of the vector
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING main_benchmark: call for collective_Bcast_vector\n");
-	#endif
-	
-	ret_code =  collective_Bcast_vector(&MTX_info, &VecB, &ResultVec, my_rank, comm_size);
-	if (ret_code != EXIT_SUCCESS) goto cleanup;
+struct sample SAMPLE;
+int run;
 
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING main_benchmark: call for collective_scatter_mtx\n");
-	#endif
+int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VECTOR_UINT* csr_indptr, MATRIX_INFO* mtx_info, const int rank, const int comm_size, MPI_Datatype* mpi_coo_entry){
 
-	ret_code = collective_scatter_mtx(&mpi_coo_entry, &MTX_info, &COO_ptr, my_rank, comm_size);
-	if (ret_code != EXIT_SUCCESS) goto cleanup;
+    int ret_code = EXIT_FAILURE;
+    double t_start = 0.0;
 
+    for (run=0; run < ROUNDS; ++run)
+    {
+        SAMPLE[run].Tcomp = 0.0;
+        SAMPLE[run].Wtime = 0.0;
+        SAMPLE[run].Tcomm = 0.0;
 
-	if (my_rank != 0)
-	{
-		t_start = MPI_Wtime();
-		#if LOGGING
-			fprintf(log_ptr, "LOGGING main_benchmark: call for COO_to_CSR\n");
-		#endif
-
-		ret_code = COO_to_CSR(&MTX_info, &COO_ptr, &CSR_indptr, my_rank, comm_size);
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-
-		Tsetup += (MPI_Wtime() - t_start);
-
-		#if OPENMP
-			ret_code = Spmv_OPENMP
-		#else
-			ret_code = Spmv_SERIAL
-		#endif
-						(&MTX_info,						
-                        &COO_ptr,
-						&CSR_indptr,
-						&VecB,
-						&ResultVec,
-						&Tcomp);
-
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-		
-		ret_code = worker_TX_data(&ResultVec);
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-	}
-	else //master rank
-	{
-		ret_code = master_RX_data(&MTX_info, &ResultVec, comm_size);
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-	}
-
-// Doesn't need a barrier since the time is computed for the master
-// and the above master_RX_data exits only when master has finished receiving
-Wtime = MPI_Wtime() - Wtime;
-
-MPI_Barrier(MPI_COMM_WORLD);
-	
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING main_benchmark: Roofline Measurements\n");
-	#endif
-
-//////////////// Roofline model measurements ///////////////////
-if (my_rank !=0){
-	for (int i=0; i< WARMUP_ROUNDS; ++i)
-	{
-		#if OPENMP
-			ret_code = Spmv_OPENMP
-		#else
-			ret_code = Spmv_SERIAL
-		#endif
-						(&MTX_info,
-						&COO_ptr,
-						&CSR_indptr,
-						&VecB,
-						&ResultVec,
-						NULL);
-
-		if (ret_code != EXIT_SUCCESS) goto cleanup;
-	}
-
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING main_benchmark:Finished warming up cache\n");
-	#endif
-
-	#if OPENMP
-		ret_code = Spmv_OPENMP
-	#else
-		ret_code = Spmv_SERIAL
-	#endif
-					(&MTX_info,
-					&COO_ptr,
-					&CSR_indptr,
-					&VecB,
-					&ResultVec,
-					&t);
-
-	if (ret_code != EXIT_SUCCESS) goto cleanup;
-}
-
-// Ensures no faster rank will terminate the program before all arriving here
-	MPI_Barrier(MPI_COMM_WORLD);
-
-	cleanup:
-	//clean on exit
-	MPI_Type_free(&mpi_coo_entry);
-	free(VecB.val);
-	free(ResultVec.val);
-	free(CSR_indptr.val);
-	free(COO_ptr);
-
-	#if LOGGING
-        fprintf(log_ptr, "\nRank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", my_rank, sent_count, recv_count);
+    #if LOGGING
+        fprintf(log_ptr, "\nLOGGING main_benchmark: Start of round %d\n", run);
     #endif
 
-	// if ret_code not SUCCESS Abort
-	if(ret_code != EXIT_SUCCESS)
-	{
-		#if LOGGING
-			fprintf(log_ptr,
-				"ERROR in main_benchmark: a function call has returned an error\n");
-			fclose(log_ptr);
-		#endif
-		return EXIT_FAILURE;
-	}
-	return EXIT_SUCCESS;
+    //START WALLTIME (master)
+    if(rank == 0) SAMPLE[run].Wtime = MPI_Wtime();
+
+        // all ranks participate in the bcast for
+        // the distribution of the vector
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING main_benchmark: call for collective_Bcast_vector\n");
+        #endif
+        
+        ret_code =  collective_Bcast_vector(mtx_info, vec_ptr, result_ptr, rank, comm_size);
+        if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING main_benchmark: call for collective_scatter_mtx\n");
+        #endif
+
+        ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, rank, comm_size);
+        if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+
+        if (rank != 0)
+        {
+            #if LOGGING
+                fprintf(log_ptr, "LOGGING main_benchmark: call for COO_to_CSR\n");
+            #endif
+
+            ret_code = COO_to_CSR(mtx_info, coo_ptr, csr_indptr, rank, comm_size);
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+            for (int i=0; i< WARMUP_ROUNDS; ++i)
+            {
+                #if OPENMP
+                    ret_code = Spmv_OPENMP
+                #else
+                    ret_code = Spmv_SERIAL
+                #endif
+                                (mtx_info,
+                                coo_ptr,
+                                csr_indptr,
+                                vec_ptr,
+                                result_ptr,
+                                NULL);
+
+                if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+            }
+
+            #if LOGGING
+                fprintf(log_ptr, "LOGGING main_benchmark:Finished warming up cache\n");
+            #endif
+
+        #if PROFILING
+            for (int i=0; i<= WARMUP_ROUNDS; ++i)
+            {
+        #endif
+
+            #if OPENMP
+                ret_code = Spmv_OPENMP
+            #else
+                ret_code = Spmv_SERIAL
+            #endif
+                            (mtx_info,					
+                            coo_ptr,
+                            csr_indptr,
+                            vec_ptr,
+                            result_ptr,
+                            &(SAMPLE[run].Tcomp));
+
+        #if PROFILING
+            }
+        #endif
+
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+            
+            #if PROFILING
+                MPI_Barrier(MPI_COMM_WORLD);
+            #endif
+
+            ret_code = worker_TX_data(result_ptr);
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+        }
+        else //master rank
+        {
+            #if PROFILING
+                MPI_Barrier(MPI_COMM_WORLD);
+                if(rank==0) t_start = MPI_Wtime();
+            #endif
+            ret_code = master_RX_data(mtx_info, result_ptr, comm_size);
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+            
+            #if PROFILING
+                if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+                // Doesn't need a barrier since the time is computed for the master
+                // and the above master_RX_data exits only when master
+                // has finished receiving
+            #endif
+        }
+    
+    if(rank == 0) SAMPLE[run].Wtime = MPI_Wtime() - SAMPLE[run].Wtime;
+    
+    // save the max_compute time across all workers
+    ret_code = MPI_Reduce(
+                &(SAMPLE[run].Tcomp), 
+                &(SAMPLE[run].Tcomp),
+                1, 
+                MPI_DOUBLE, 
+                MPI_MAX, 
+                0, 
+                MPI_COMM_WORLD);
+
+    if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+    //free memory across rounds, otherwise program will consume a lot of ram
+
+    if(rank != 0) 
+    {
+        free(vec_ptr->val);
+        free(result_ptr->val);
+        free(csr_indptr->val);
+        free(*coo_ptr);
+    }
+    #if LOGGING
+        fprintf(log_ptr, "Rank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", rank, sent_count, recv_count);
+    #endif
+    
+    MPI_Barrier(MPI_COMM_WORLD);
+    }
+
+    return EXIT_SUCCESS;
 }
-*/
+
+
+void compute_metrics(MTX_INFO* mtx_info){
+
+    struct sample Average = {0.0, 0.0, 0.0};
+    double Flops = (mtx_info->nnz) * 2.0;
+
+    // make averages
+    for(int k=0; k< ROUNDS; ++k)
+    {
+        Average.Tcomp += SAMPLE[k].Tcomp;
+        Average.Wtime += SAMPLE[k].Wtime;
+        Average.Tcomm += SAMPLE[k].Tcomm;
+    }
+
+    Average.Tcomp = Average.Tcomp / ROUNDS;
+    Average.Wtime = Average.Wtime / ROUNDS;
+    Average.Tcomm = Average.Tcomm / ROUNDS;
+}

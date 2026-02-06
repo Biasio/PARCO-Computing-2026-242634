@@ -30,17 +30,25 @@ all:
 	@echo "Building main_parallel..."
 	@$(MAKE) clean_obj
 	@$(MAKE) main_parallel
+	@echo "Building main_serial_profiling..."
 	@$(MAKE) clean_obj
+	@$(MAKE) main_serial_profiling
+	@echo "Building main_parallel_profiling..."
+	@$(MAKE) clean_obj
+	@$(MAKE) main_parallel_profiling
 	@echo "All builds completed!"
+	@$(MAKE) clean_obj
 
 # Individual targets with their specific flags
 main_debug: CFLAGS=$(BASE_CFLAGS) $(DEBUG_FLAGS)
 main_debug_verbose: CFLAGS=$(BASE_CFLAGS) $(DEBUG_VERBOSE_FLAGS)
 main_serial: CFLAGS=$(BASE_CFLAGS) $(SERIAL_FLAGS)
 main_parallel: CFLAGS=$(BASE_CFLAGS) $(PARALLEL_FLAGS)
+main_serial_profiling: CFLAGS=$(BASE_CFLAGS) $(SERIAL_FLAGS) -DPROFILING=1
+main_parallel_profiling: CFLAGS=$(BASE_CFLAGS) $(PARALLEL_FLAGS) -DPROFILING=1
 
 # Generic build rule for each program
-main_debug main_debug_verbose main_serial main_parallel: %: $(SRCS:.c=.o)
+main_debug main_debug_verbose main_serial main_parallel main_serial_profiling main_parallel_profiling: %: $(SRCS:.c=.o)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 # Pattern rule for object files
@@ -49,7 +57,7 @@ main_debug main_debug_verbose main_serial main_parallel: %: $(SRCS:.c=.o)
 
 # Clean everything
 clean:
-	rm -f *.o main_debug main_debug_verbose main_serial main_parallel
+	rm -f *.o main_debug main_debug_verbose main_serial main_parallel main_serial_profiling main_parallel_profiling
 
 # Clean only object files
 .PHONY: clean_obj

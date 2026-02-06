@@ -239,7 +239,6 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
     if(rank == 0)
     {
-        t_start = MPI_Wtime();
         if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
         {
             #if LOGGING
@@ -251,8 +250,6 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
 
         buffer[0] = mtx_info->col_dim;
         buffer[1] = mtx_info->row_dim;
-
-        Tsetup += (MPI_Wtime() - t_start);
     }
 
     // send vec_b length and result ptr length (=col_dim and =row_dim)
@@ -262,14 +259,21 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         fprintf(log_ptr,
         "LOGGING in collective_Bcast_vector: bcast for matrix dimensions\n");
     #endif
-
+    
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) t_start = MPI_Wtime();
+    #endif
     ret_code = MPI_Bcast( buffer,
                 2,
                 MPI_UINT32_T,
                 0,
                 MPI_COMM_WORLD);
-
-    t_start = MPI_Wtime();
+    
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+    #endif
 
     if(ret_code != MPI_SUCCESS)
     {
@@ -325,13 +329,21 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         fprintf(log_ptr,
         "LOGGING in collective_Bcast_vector: bcast for vec_ptr->val\n");
     #endif
-    Tsetup += MPI_Wtime() - t_start;
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) t_start = MPI_Wtime();
+    #endif
     // BCAST vector
     ret_code = MPI_Bcast( vec_ptr->val,
                 vec_ptr->length,
                 MPI_DOUBLE,
                 0,
                 MPI_COMM_WORLD);
+    
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+    #endif
 
     if(ret_code != MPI_SUCCESS)
     {
@@ -379,8 +391,6 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     int *vdispl = NULL;
     int buffer;
     double t_start=0;
-
-    t_start = MPI_Wtime();
 
     #if LOGGING
         fprintf(log_ptr,
@@ -461,7 +471,10 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             "LOGGING in collective_scatter_mtx: scattering nz count per worker\n");
     #endif
 
-    Tsetup += (MPI_Wtime() - t_start);
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) t_start = MPI_Wtime();
+    #endif
     // scatter vcounts for mem allocation
     ret_code = MPI_Scatter(vcounts,
                 1,
@@ -472,7 +485,10 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 0,
                 MPI_COMM_WORLD);
 
-    t_start = MPI_Wtime();
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+    #endif
 
     if(ret_code != MPI_SUCCESS)
     {
@@ -495,6 +511,10 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             "LOGGING in collective_scatter_mtx: starting scatterv for mtx data\n");
     #endif
 
+    // for rank 0 to store coo_ptr securely
+    COO_ENTRY* tmp_ptr;
+    COO_ENTRY dummy_coo;
+
     // worker rank should allocate mtx space
     if (rank !=0 )
     {
@@ -509,11 +529,19 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             return EXIT_FAILURE;
 	    }
     }
+    else
+    {
+        tmp_ptr = *coo_ptr;
+        *coo_ptr = &dummy_coo;
+    }
 
-    Tsetup += (MPI_Wtime() - t_start);
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) t_start = MPI_Wtime();
+    #endif
 
-    //scatterv send
-    ret_code = MPI_Scatterv(*coo_ptr,
+    //scatterv send coo entries
+    ret_code = MPI_Scatterv(tmp_ptr,
                 vcounts,
                 vdispl,
                 *mpi_coo_entry,
@@ -522,6 +550,13 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
                 *mpi_coo_entry,
                 0,
                 MPI_COMM_WORLD);
+
+    #if PROFILING
+        MPI_Barrier(MPI_COMM_WORLD);
+        if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+    #endif
+
+    if(rank ==0) *coo_ptr = tmp_ptr;
 
     if(ret_code != MPI_SUCCESS)
     {
@@ -559,7 +594,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
 int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size){
     int ret_code = EXIT_SUCCESS;
 
-    double t_start = MPI_Wtime();
+    double t_start = 0;
 
     int WorkersCount = comm_size - 1;
     MPI_Request* requests = (MPI_Request*)malloc(WorkersCount * sizeof(MPI_Request));
@@ -570,8 +605,6 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
 
     // Set up MPI_Irecv for each worker rank, with the job size as the count
     // Store the request handlers in the correct array index (0-based index)
-
-    Tsetup += (MPI_Wtime() - t_start);
 
     for (int i = 0; i < WorkersCount; i++) {
         int rank = i + 1;
@@ -646,8 +679,6 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             ++recv_count;
         #endif
 
-        t_start = MPI_Wtime();
-
         int worker_source = status.MPI_SOURCE;
         uint32_t job_count = workers_job_size(worker_source, comm_size, mtx_info->row_dim);
         if (job_count <= 0)
@@ -685,8 +716,6 @@ int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_siz
             }
         }
         ++completed_count;
-
-        Tsetup += (MPI_Wtime() - t_start);
     }
 
     #if LOGGING && EXTENDED_LOGGING

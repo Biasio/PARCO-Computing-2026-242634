@@ -479,18 +479,18 @@ int cmp_double(const void* a, const void* b) {
 }
 
 
-double percentile(const double* exec_time_array, int rounds, double percentile_val) {
-	double sorted_array[rounds];
-	for (int i = 0; i < rounds; i++){
+double percentile(const double* exec_time_array, int count, double percentile_val) {
+	double sorted_array[count];
+	for (int i = 0; i < count; i++){
 		sorted_array[i] = exec_time_array[i];
 	}
-	qsort(sorted_array, rounds, sizeof(double), cmp_double);
+	qsort(sorted_array, count, sizeof(double), cmp_double);
 
-	double k = percentile_val * ((double) (rounds - 1));
+	double k = percentile_val * ((double) (count - 1));
 	int int_index = floor(k);
 	double dec_index = k - int_index;
 
-	if (int_index+1 < rounds){  //verify if the found percentile is the last element (as a precaution)
+	if (int_index+1 < count){  //verify if the found percentile is the last element (as a precaution)
 		// calculate the percentile as an interpolaion between the two elements in which the percentile has fallen
 		return (sorted_array[int_index] + dec_index * (sorted_array[int_index + 1] - sorted_array[int_index]) );
 		

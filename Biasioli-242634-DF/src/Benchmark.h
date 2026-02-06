@@ -4,8 +4,28 @@
 #include "Functions.h"
 #include "MPI_functions.h"
 
+#define ROUNDS 10 // MUST BE 2 OR GREATHER!
 
-extern double Tcomp, Wtime, Tsetup, t, Tgflops;
+#define WARMUP_ROUNDS 3
 
+#ifndef PROFILING
+    #define PROFILING 0
+#endif
+
+extern struct sample SAMPLE;
+extern int run_count;
+
+extern FILE* csv_ptr;
+
+struct sample{
+    double Tcomp;
+    double Wtime;
+    double Tcomm;
+};
+
+int main_benchmark
+    (COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, 
+    VECTOR_UINT* csr_indptr, MATRIX_INFO* mtx_info, 
+    const int rank, const int comm_size, MPI_Datatype* mpi_coo_entry);
 
 #endif
