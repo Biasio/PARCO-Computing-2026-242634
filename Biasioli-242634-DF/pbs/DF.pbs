@@ -24,7 +24,7 @@ make all || exit 1
 
 DATA_DIR="../Data"
 #prepare data files
-rm -rf $DATA_DIR/* && echo -e "cleaned Data dir\n"
+rm -rf $DATA_DIR/logs/* && echo -e "cleaned ranks' logs\n"
 mkdir -p $DATA_DIR/logs
 
 #clean synthetic mtx

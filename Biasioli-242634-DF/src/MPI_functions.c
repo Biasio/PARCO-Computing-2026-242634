@@ -75,9 +75,9 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
                     "ERROR in Init_checks: thread count is too big, this machine max "
                     "threads count is: %d.\n", omp_get_max_threads());
             #endif
-            thread_count = omp_get_max_threads();
+            return EXIT_FAILURE;
         }
-        //omp_set_schedule(omp_sched_dynamic,1);
+        omp_set_schedule(omp_sched_dynamic,2);
         omp_set_num_threads(thread_count);
         #if LOGGING
                 fprintf(log_ptr,
