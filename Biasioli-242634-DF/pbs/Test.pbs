@@ -1,4 +1,4 @@
-!/bin/bash
+#!/bin/bash
 #PBS -N DF_test
 #PBS -o ./pbs.log
 #PBS -e ./pbs.err
