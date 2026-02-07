@@ -7,8 +7,8 @@
 *.out
 *.synctex.gz
 images/
-main
-main_parallel
-main_serial
+main_*
+matrix_gen
 .~lock.*#
-*/*.csv
+*.csv
+weak_scaling/*.mtx
