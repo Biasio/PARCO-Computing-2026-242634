@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N DF_benchmark
+#PBS -N DF_DEBUG
 #PBS -o ./pbs.log
 #PBS -e ./pbs.err
 #PBS -q short_cpuQ
@@ -13,6 +13,8 @@ module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
 module load make-4.3
 module load mpich-3.2.1--gcc-9.1.0
+
+rm ./pbs.err ./pbs.log
 
 echo -e "\nPBS START\n"
 echo -e "\nRunning on: $PBS_O_HOST\n"

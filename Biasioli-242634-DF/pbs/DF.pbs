@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q short_cpuQ
 #PBS -l walltime=5:00:00
-#PBS -l select=8:ncpus=48:mpiprocs=16:mem=32gb
+#PBS -l select=16:ncpus=64:mpiprocs=8:mem=15gb
 
 cd $PBS_O_WORKDIR
 
@@ -13,6 +13,8 @@ module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
 module load make-4.3
 module load mpich-3.2.1--gcc-9.1.0
+
+rm ./pbs.err ./pbs.log
 
 echo -e "\nPBS START\n"
 echo -e "\nRunning on: $PBS_O_HOST\n"
@@ -35,8 +37,9 @@ mkdir -p ../MATRICES/weak_scaling
 # compile synthetic matrix generator program
 make -C ../MATRICES all || exit 1
 
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
-NTHREADS_MAX=8 
+NTHREADS_MAX=8
 JOB_SIZE=1000
 SYNTH_SPARSITY=0.01
 code=$((0))
