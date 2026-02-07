@@ -28,7 +28,7 @@ mkdir -p $DATA_DIR/logs
 
 
 #clean synthetic mtx
-rm -f ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
+rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
 mkdir -p ../MATRICES/weak_scaling
 
 # compile synthetic matrix generator program

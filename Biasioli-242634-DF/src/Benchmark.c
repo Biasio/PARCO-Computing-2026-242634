@@ -121,17 +121,21 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
     if(rank == 0) SAMPLE[run].Wtime = MPI_Wtime() - SAMPLE[run].Wtime;
     
     #if !PROFILING
-    // save the MAX compute time across all workers in the rank (round indexed)
-    ret_code = MPI_Reduce(
-                &(SAMPLE[run].Tcomp), 
-                &(SAMPLE[run].Tcomp),
-                1, 
-                MPI_DOUBLE, 
-                MPI_MAX, 
-                0, 
-                MPI_COMM_WORLD);
+        // save the MAX compute time across all workers in the rank (round indexed)
+        double temp_buffer = 0.0;
 
-    if (ret_code != MPI_SUCCESS) return EXIT_FAILURE;
+        ret_code = MPI_Reduce(
+                    &(SAMPLE[run].Tcomp), 
+                    &temp_buffer,
+                    1, 
+                    MPI_DOUBLE, 
+                    MPI_MAX, 
+                    0, 
+                    MPI_COMM_WORLD);
+
+        if (ret_code != MPI_SUCCESS) return EXIT_FAILURE;
+        
+        SAMPLE[run].Tcomp = temp_buffer;
     #endif
 
     //free memory across rounds, otherwise program will consume a lot of ram
