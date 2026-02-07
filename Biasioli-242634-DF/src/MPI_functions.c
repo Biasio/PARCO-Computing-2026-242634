@@ -135,6 +135,8 @@ int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indp
 
 	cleanup:
 	free((csr_indptr)->val);
+    csr_indptr->val = NULL;
+
 	return EXIT_FAILURE;
 }
 
@@ -188,8 +190,12 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
 
     cleanup:
     free(*coo_ptr);
-    free(vec_ptr);
-    free(result_ptr);
+    free(vec_ptr->val);
+    free(result_ptr->val);
+
+    vec_ptr->val = NULL;
+    result_ptr->val = NULL;
+    *coo_ptr = NULL;
     #if LOGGING
         fprintf(log_ptr, "ERROR in master_init_mtx_vec, a function call"
             "has returned an error\n");
@@ -378,8 +384,12 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         fprintf(log_ptr,
             "ERROR in collective_Bcast_vector, a function call has returned an error\n");
     #endif
-    free(vec_ptr);
-    free(result_ptr);
+    free(vec_ptr->val);
+    free(result_ptr->val);
+
+    vec_ptr->val = NULL;
+    result_ptr->val = NULL;
+
     return EXIT_FAILURE;
 }
 
@@ -586,6 +596,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
 
     free((*coo_ptr));
+    *coo_ptr = NULL;
     return EXIT_FAILURE;
 }
 

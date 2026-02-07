@@ -463,6 +463,7 @@ int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info)
 	if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
 
 	free(*coo);
+	*coo = NULL;
 	return EXIT_FAILURE;
 }
 

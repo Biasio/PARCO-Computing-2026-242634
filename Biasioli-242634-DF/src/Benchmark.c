@@ -123,12 +123,13 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
     #if !PROFILING
         // save the MAX compute time across all workers in the rank (round indexed)
         double temp_buffer = 0.0;
+        if (rank ==0 ) SAMPLE[run].Tcomp = 0.0; // This root value shouldn't interfere with the reduction
 
         ret_code = MPI_Reduce(
                     &(SAMPLE[run].Tcomp), 
                     &temp_buffer,
                     1, 
-                    MPI_DOUBLE, 
+                    MPI_DOUBLE,
                     MPI_MAX, 
                     0, 
                     MPI_COMM_WORLD);
@@ -146,6 +147,11 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
         free(result_ptr->val);
         free(csr_indptr->val);
         free(*coo_ptr);
+
+        vec_ptr->val = NULL;
+        result_ptr->val = NULL;
+        csr_indptr->val = NULL;
+        *coo_ptr = NULL;
     }
     #if LOGGING
         fprintf(log_ptr, "Rank %d: tot sent: %" PRIu64 ", tot recv: %" PRIu64 "\n", rank, sent_count, recv_count);
