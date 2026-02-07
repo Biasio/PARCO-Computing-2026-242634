@@ -263,8 +263,10 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
                                 (vec_ptr->length) * sizeof(double) +        // vector array
                                 (result_ptr->length) * sizeof(double);      // result vec array
 
-	    double ArithmIntensity = (double) (FP_count / MemoryAccess); // in FLOP per Byte
-        double GFlops = (double) (FP_count / Average.Tcomp) / ((double) 1e9); // GFlop/seconds
+        //NOTE cast can theoretically truncate some bits from Memory Access, but for the current max matrix size it's safe! 
+	    double ArithmIntensity =  ((double) FP_count) / ((double) MemoryAccess); // in FLOP per Byte
+        
+        double GFlops =  ( ((double) FP_count) / Average.Tcomp) / ((double) 1e9); // GFlop/seconds
         GFlops = GFlops / ((double) (thread_count * comm_size)); //Normalize to degree of parallelism
 
         double Sparsity = 1.0 - ( (double) (mtx_info->nnz) / ((double) (mtx_info->col_dim) * (mtx_info->row_dim)));
