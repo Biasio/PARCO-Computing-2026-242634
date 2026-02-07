@@ -54,9 +54,8 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
-    ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" || code= $((-1))
-    
-    mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code= $((-1))
+    ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" && \
+    mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
 
@@ -66,11 +65,10 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
-        ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" || code= $((-1))
-
+        ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-            -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code= $((-1))
+            -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
 
         echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
     done
@@ -87,7 +85,7 @@ for matrix in ../MATRICES/*.mtx; do
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code= $((-1))
+        mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
         echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
     done
 done
@@ -99,7 +97,7 @@ for matrix in ../MATRICES/*.mtx; do
         for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
                 mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-                -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code= $((-1))
+                -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
             echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
         done
     done
