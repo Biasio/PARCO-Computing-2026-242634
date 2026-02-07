@@ -1,0 +1,35 @@
+!/bin/bash
+#PBS -N DF_benchmark
+#PBS -o ./pbs.log
+#PBS -e ./pbs.err
+#PBS -q short_cpuQ
+#PBS -l walltime=5:00:00
+#PBS -l select=8:ncpus=48:mpiprocs=16:mem=32gb
+
+cd $PBS_O_WORKDIR
+
+#Module loading
+module load gcc91
+gcc() { gcc-9.1.0 "$@"; }
+module load make-4.3
+module load mpich-3.2.1--gcc-9.1.0
+
+echo -e "\nPBS START\n"
+echo -e "\nRunning on: $PBS_O_HOST\n"
+cd ../src
+
+#compile main program
+make all || exit 1
+echo -e "compiled main programs\n"
+
+DATA_DIR="../Data"
+rm -rf $DATA_DIR/logs && echo -e "cleaned ranks' logs\n"
+mkdir -p $DATA_DIR/logs
+
+
+#clean synthetic mtx
+#rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
+#mkdir -p ../MATRICES/weak_scaling
+
+
+mpiexec -np 6 ./main_debug ../MATRICES/weak_scaling/synthetic_400.mtx 2 ../Data/weak_scaling.csv
