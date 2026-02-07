@@ -49,7 +49,7 @@ CSV_PATH="$DATA_DIR/weak_MPI.csv"
 rm -f "$CSV_PATH"
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-    rows=$((k * $JOB_SIZE)) 
+    rows=$(( (k-1) * $JOB_SIZE )) 
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
@@ -64,7 +64,7 @@ rm -f "$CSV_PATH"
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
-        rows=$((k * t * $JOB_SIZE)) 
+        rows=$(( (k-1) * t * $JOB_SIZE)) 
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"

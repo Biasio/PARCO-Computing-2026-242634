@@ -512,7 +512,7 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     #endif
 
     // for rank 0 to store coo_ptr securely
-    COO_ENTRY* tmp_ptr;
+    COO_ENTRY* tmp_ptr =NULL;
     COO_ENTRY dummy_coo;
 
     // worker rank should allocate mtx space

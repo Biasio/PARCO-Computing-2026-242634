@@ -12,16 +12,19 @@
     #define PROFILING 0
 #endif
 
-extern struct sample SAMPLE;
-extern int run_count;
-
-extern FILE* csv_ptr;
-
 struct sample{
     double Tcomp;
     double Wtime;
     double Tcomm;
 };
+
+
+
+extern struct sample SAMPLE[ROUNDS];
+extern int run;
+
+extern FILE* csv_ptr;
+
 
 int main_benchmark
     (COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, 

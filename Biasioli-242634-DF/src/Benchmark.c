@@ -3,7 +3,7 @@
 
 FILE* csv_ptr=NULL;
 
-struct sample SAMPLE;
+struct sample SAMPLE[ROUNDS];
 int run;
 
 int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VECTOR_UINT* csr_indptr, MATRIX_INFO* mtx_info, const int rank, const int comm_size, MPI_Datatype* mpi_coo_entry){
@@ -120,7 +120,8 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
     
     if(rank == 0) SAMPLE[run].Wtime = MPI_Wtime() - SAMPLE[run].Wtime;
     
-    // save the max_compute time across all workers
+
+    // save the MAX compute time across all workers in the rank (round indexed)
     ret_code = MPI_Reduce(
                 &(SAMPLE[run].Tcomp), 
                 &(SAMPLE[run].Tcomp),
@@ -130,7 +131,8 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
                 0, 
                 MPI_COMM_WORLD);
 
-    if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+    if (ret_code != MPI_SUCCESS) return EXIT_FAILURE;
+
 
     //free memory across rounds, otherwise program will consume a lot of ram
 
@@ -152,20 +154,99 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 }
 
 
-void compute_metrics(MTX_INFO* mtx_info){
 
+int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
+    int ret_code = EXIT_FAILURE;
+
+    double* Tcomp_averages = NULL;
     struct sample Average = {0.0, 0.0, 0.0};
-    double Flops = (mtx_info->nnz) * 2.0;
 
-    // make averages
-    for(int k=0; k< ROUNDS; ++k)
+    if (rank == 0)
     {
-        Average.Tcomp += SAMPLE[k].Tcomp;
-        Average.Wtime += SAMPLE[k].Wtime;
-        Average.Tcomm += SAMPLE[k].Tcomm;
+        // make averages of the max Tcomp time across rounds
+        for(int k=0; k< ROUNDS; ++k)
+        {
+            Average.Tcomp += SAMPLE[k].Tcomp;
+            Average.Wtime += SAMPLE[k].Wtime;
+            #if PROFILING
+                Average.Tcomm += SAMPLE[k].Tcomm;
+            #endif
+        }
+
+        Average.Tcomp = Average.Tcomp / ROUNDS;
+        Average.Wtime = Average.Wtime / ROUNDS;
+        #if PROFILING
+            Average.Tcomm = Average.Tcomm / ROUNDS;
+        #endif
+
+        #if PROFILING
+            Tcomp_averages = (double*)malloc(comm_size * sizeof(double));
+            if( IsPointerNull(Tcomp_averages) != EXIT_SUCCESS )
+            {
+                #if LOGGING
+                    fprintf(log_ptr, "ERROR in compute_and_save_metrics: cannot allocate Tcomp_averages array\n");
+                #endif
+                return EXIT_FAILURE;
+            }
+        #endif
+
+    }
+    else
+    {
+        #if PROFILING
+            // for each worker rank makes the average of Tcomp across runs
+            // I need this for load balancing analysis
+            for (int j=1; j < ROUNDS; ++j)
+            {
+                SAMPLE[0].Tcomp += SAMPLE[j].Tcomp;
+            }
+            SAMPLE[0].Tcomp = SAMPLE[0].Tcomp / ROUNDS;
+        #endif
     }
 
-    Average.Tcomp = Average.Tcomp / ROUNDS;
-    Average.Wtime = Average.Wtime / ROUNDS;
-    Average.Tcomm = Average.Tcomm / ROUNDS;
+    #if PROFILING
+        ret_code = MPI_Gather(
+                    &(SAMPLE[0].Tcomp),
+                    1,
+                    MPI_DOUBLE,
+                    Tcomp_averages,
+                    1,
+                    MPI_DOUBLE,
+                    0,
+                    MPI_COMM_WORLD);
+
+        if (ret_code != MPI_SUCCESS) {ret_code = EXIT_FAILURE; goto cleanup;}
+    #endif
+    
+    // Compute AI and FLOPS
+    if(rank ==0)
+    {
+        uint64_t FP_count = (mtx_info->nnz) * 2.0; // one multiplication and one sum per nz element
+
+        uint64_t MemoryAccess = (mtx_info->nnz) * sizeof(double) +          // coo mtx val array
+                                (mtx_info->nnz) * sizeof(uint32_t) +        // coo mtx col_indx array
+                                (mtx_info->row_dim +1) * sizeof(uint32_t) + // indptr array (global)
+                                (vec_ptr->length) * sizeof(double) +        // vector array
+                                (result_ptr->length) * sizeof(double);      // result vec array
+
+	    double ArithmIntensity = (double) (FP_count / MemoryAccess); // in FLOP per Byte
+        double GFlops = (double) (FP_count / Average.Tcomp) / ((double) 1e9); // GFlop/seconds
+
+        double Sparsity = 1.0 - ( (double) (mtx_info->nnz) / ((double) (mtx_info->col_dim) * (mtx_info->row_dim)));
+        Sparsity = Sparsity * 100.0;
+
+        int thread_count = omp_get_num_threads();
+
+        #if PROFILING
+            double CommVSComp = Average.Tcomm / Average.Tcomp;
+        #endif
+    }
+
+
+    cleanup:
+    #if PROFILING
+        if(rank==0) free(Tcomp_averages);
+    #endif
+    if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
+    return EXIT_FAILURE;
 }
