@@ -144,7 +144,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
             #endif
             return EXIT_FAILURE;
         }
-        
+
         SAMPLE[run].Tcomp = temp_buffer;
     #endif
 
@@ -249,7 +249,12 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
     // Compute AI and FLOPS
     if(rank ==0)
     {
-        int thread_count = omp_get_max_threads();
+        #if OPENMP
+            int thread_count = omp_get_max_threads();
+        #else
+            int thread_count = 1;
+        #endif
+
         uint64_t FP_count = (mtx_info->nnz) * 2.0; // one multiplication and one sum per nz element
 
         uint64_t MemoryAccess = (mtx_info->nnz) * sizeof(double) +          // coo mtx val array
