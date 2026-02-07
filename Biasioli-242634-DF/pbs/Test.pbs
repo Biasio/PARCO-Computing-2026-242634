@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q short_cpuQ
 #PBS -l walltime=5:00:00
-#PBS -l select=8:ncpus=48:mpiprocs=16:mem=32gb
+#PBS -l select=1:ncpus=20:mpiprocs=5:mem=32gb
 
 cd $PBS_O_WORKDIR
 
@@ -22,14 +22,19 @@ cd ../src
 make all || exit 1
 echo -e "compiled main programs\n"
 
+# compile synthetic matrix generator program
+make -C ../MATRICES all || exit 1
+
 DATA_DIR="../Data"
 rm -rf $DATA_DIR/logs && echo -e "cleaned ranks' logs\n"
 mkdir -p $DATA_DIR/logs
 
 
 #clean synthetic mtx
-#rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
-#mkdir -p ../MATRICES/weak_scaling
+rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
+mkdir -p ../MATRICES/weak_scaling
 
+matrix="../MATRICES/weak_scaling/synthetic_test.mtx" 
 
-mpiexec -np 6 ./main_debug ../MATRICES/weak_scaling/synthetic_400.mtx 2 ../Data/weak_scaling.csv
+../MATRICES/matrix_gen 1000 1000 0.02 "$matrix" && \
+mpiexec -np 5 ./main_debug ../MATRICES/weak_scaling/synthetic_test.mtx 4 ../Data/test.csv

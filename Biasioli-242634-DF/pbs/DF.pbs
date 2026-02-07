@@ -50,7 +50,7 @@ rm -f "$CSV_PATH"
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-    rows=$(( (k-1) * $JOB_SIZE )) 
+    rows=$(( (k-1) * $JOB_SIZE ))
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
