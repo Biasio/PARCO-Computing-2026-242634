@@ -41,66 +41,28 @@ JOB_SIZE=1000
 SYNTH_SPARSITY=0.01
 code=$((0))
 
-######### WEAK SCALING TEST #############
-echo -e "\n\nStart of weak scaling tests\n"
+echo -e "\n\nStart of DEBUG test\n"
 
-CSV_PATH="$DATA_DIR/TEST_weak_scaling.csv"
+CSV_PATH="$DATA_DIR/TEST_scaling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
-for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-    rows=$(( (k-1) * $JOB_SIZE ))
-    matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
-
-    echo -e "\n\tRunning MPI for matrix: $matrix\n"
-    ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" && \
-    mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
-    echo -e "\t\tDone test for: MPI processes $k\n"
-done
-
+echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
+
         ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
-
-        echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
+        echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
     done
 done
 
-######### STRONG SCALING TEST ###########
-echo -e "\n\nStart of strong scaling tests\n"
-
-CSV_PATH="$DATA_DIR/TEST_strong_scaling.csv"
-
-echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
-
-for matrix in ../MATRICES/weak_scaling/*.mtx; do
-
-    echo -e "\n\tRunning MPI for matrix: $matrix\n"
-    for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
-        echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
-    done
-done
-
-for matrix in ../MATRICES/weak_scaling/*.mtx; do
-
-    echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
-    for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
-            env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-                mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-                -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
-            echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
-        done
-    done
-done
 
 #clean synthetic mtx
 rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
@@ -112,7 +74,7 @@ CSV_PATH="$DATA_DIR/TEST_profiling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,Rank_ID,T_Comp_Rank,T_Comm_Master,Ratio_Comm_Comp" | tee "$CSV_PATH"
 
-echo -e "\n\nStart of profiling tests\n"
+echo -e "\n\nStart of DEBUG profiling tests\n"
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
@@ -121,10 +83,6 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
         ../MATRICES/matrix_gen "$rows" 10000 "$SYNTH_SPARSITY" "$matrix"
-
-        echo -e "\n\tRunning Serial Profiling\n"
-        mpiexec -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
-        echo -e "\t\tDone profiling test for: MPI processes $k\n"
 
         echo -e "\n\tRunning Parallel Profiling\n"
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
