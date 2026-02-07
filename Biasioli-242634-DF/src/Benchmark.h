@@ -31,4 +31,8 @@ int main_benchmark
     VECTOR_UINT* csr_indptr, MATRIX_INFO* mtx_info, 
     const int rank, const int comm_size, MPI_Datatype* mpi_coo_entry);
 
+int compute_and_save_metrics
+    (MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, 
+    const int rank, const int comm_size, char** argv);
+
 #endif

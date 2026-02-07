@@ -100,6 +100,10 @@ MPI_Barrier(MPI_COMM_WORLD);
 
 	/////////////////////// END OF BENCHMARK //////////////////////////
 
+	ret_code = compute_and_save_metrics(
+				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
+	if (ret_code != EXIT_SUCCESS) goto cleanup;
+
 
 	cleanup:
 	//clean on exit
@@ -130,5 +134,5 @@ MPI_Barrier(MPI_COMM_WORLD);
 		fclose(log_ptr);
 	#endif
 	MPI_Finalize();
-	return ret_code;
+	return EXIT_FAILURE;
 }

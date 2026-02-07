@@ -120,7 +120,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
     
     if(rank == 0) SAMPLE[run].Wtime = MPI_Wtime() - SAMPLE[run].Wtime;
     
-
+    #if !PROFILING
     // save the MAX compute time across all workers in the rank (round indexed)
     ret_code = MPI_Reduce(
                 &(SAMPLE[run].Tcomp), 
@@ -132,7 +132,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
                 MPI_COMM_WORLD);
 
     if (ret_code != MPI_SUCCESS) return EXIT_FAILURE;
-
+    #endif
 
     //free memory across rounds, otherwise program will consume a lot of ram
 
@@ -155,7 +155,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 
 
 
-int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
+int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, char** argv){
     int ret_code = EXIT_FAILURE;
 
     double* Tcomp_averages = NULL;
@@ -163,23 +163,22 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
 
     if (rank == 0)
     {
-        // make averages of the max Tcomp time across rounds
-        for(int k=0; k< ROUNDS; ++k)
-        {
-            Average.Tcomp += SAMPLE[k].Tcomp;
-            Average.Wtime += SAMPLE[k].Wtime;
-            #if PROFILING
-                Average.Tcomm += SAMPLE[k].Tcomm;
-            #endif
-        }
+        #if !PROFILING
+            // make averages of the max Tcomp time across rounds
+            for(int k=0; k< ROUNDS; ++k)
+            {
+                Average.Tcomp += SAMPLE[k].Tcomp;
+                Average.Wtime += SAMPLE[k].Wtime;
+                #if PROFILING
+                    Average.Tcomm += SAMPLE[k].Tcomm;
+                #endif
+            }
 
-        Average.Tcomp = Average.Tcomp / ROUNDS;
-        Average.Wtime = Average.Wtime / ROUNDS;
-        #if PROFILING
+            Average.Tcomp = Average.Tcomp / ROUNDS;
+            Average.Wtime = Average.Wtime / ROUNDS;
+        #else
             Average.Tcomm = Average.Tcomm / ROUNDS;
-        #endif
 
-        #if PROFILING
             Tcomp_averages = (double*)malloc(comm_size * sizeof(double));
             if( IsPointerNull(Tcomp_averages) != EXIT_SUCCESS )
             {
@@ -221,6 +220,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
     // Compute AI and FLOPS
     if(rank ==0)
     {
+        int thread_count = omp_get_max_threads();
         uint64_t FP_count = (mtx_info->nnz) * 2.0; // one multiplication and one sum per nz element
 
         uint64_t MemoryAccess = (mtx_info->nnz) * sizeof(double) +          // coo mtx val array
@@ -231,14 +231,46 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
 
 	    double ArithmIntensity = (double) (FP_count / MemoryAccess); // in FLOP per Byte
         double GFlops = (double) (FP_count / Average.Tcomp) / ((double) 1e9); // GFlop/seconds
+        GFlops = GFlops / ((double) (thread_count * comm_size)); //Normalize to degree of parallelism
 
         double Sparsity = 1.0 - ( (double) (mtx_info->nnz) / ((double) (mtx_info->col_dim) * (mtx_info->row_dim)));
         Sparsity = Sparsity * 100.0;
-
-        int thread_count = omp_get_num_threads();
+       
+        // write to csv
 
         #if PROFILING
-            double CommVSComp = Average.Tcomm / Average.Tcomp;
+
+            for(int w=1; w < comm_size; ++w) // data for rank 0 is garbage so start from 1
+            {
+                double CommVSComp = Average.Tcomm / Tcomp_averages[w];
+
+                fprintf(csv_ptr, "%s,%" PRIu32 ",%" PRIu32 ",%.6f,%d,%d,%d,%.6f,%.6f,%.6f\n",
+                    argv[1],
+                    mtx_info->row_dim, // Global Rows
+                    mtx_info->nnz,     // Global NNZ
+                    Sparsity,           // number of zeroes
+                    comm_size,          // MPI Ranks
+                    thread_count,       //Threads
+                    (w+1),              // Rank ID
+                    Tcomp_averages[w],
+                    Average.Tcomm,
+                    CommVSComp
+                );
+            }
+
+        #else
+            fprintf(csv_ptr, "%s,%" PRIu32 ",%" PRIu32 ",%.6f,%d,%d,%.6f,%.6f,%.6f,%.6f\n", 
+                argv[1],            // matrix name
+                mtx_info->row_dim, // Global Rows
+                mtx_info->nnz,     // Global NNZ
+                Sparsity,           // number of zeroes
+                comm_size,         // MPI Ranks
+                thread_count,       // Threads
+                Average.Tcomp,      // The reduced max comp time on average
+                Average.Wtime,      // The average Wtime across runs
+                ArithmIntensity,    // Arithmetic intensity
+                GFlops               // Calculated GFLOPS normalized
+            );
         #endif
     }
 
