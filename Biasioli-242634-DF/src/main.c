@@ -93,13 +93,24 @@ int main(int argc, char *argv[]) {
 MPI_Barrier(MPI_COMM_WORLD);
 
 	ret_code = main_benchmark(&COO_ptr, &VecB, &ResultVec, &CSR_indptr, &MTX_info, my_rank, comm_size, &mpi_coo_entry);
-	if (ret_code != EXIT_SUCCESS) goto cleanup;
-
+	if (ret_code != EXIT_SUCCESS) 
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in main: main_benchmark has returned an error\n");
+		#endif
+		goto cleanup;
+	}
 	/////////////////////// END OF BENCHMARK //////////////////////////
 
 	ret_code = compute_and_save_metrics(
 				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
-	if (ret_code != EXIT_SUCCESS) goto cleanup;
+	if (ret_code != EXIT_SUCCESS) 
+	{
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
+		#endif
+		goto cleanup;
+	}
 
 	MPI_Barrier(MPI_COMM_WORLD);
 // Ensures no faster rank will terminate the program before all arriving here

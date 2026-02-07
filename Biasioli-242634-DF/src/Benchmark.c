@@ -125,6 +125,9 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
         double temp_buffer = 0.0;
         if (rank ==0 ) SAMPLE[run].Tcomp = 0.0; // This root value shouldn't interfere with the reduction
 
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING in main_benchmark: MPI_Reduce started\n");
+        #endif
         ret_code = MPI_Reduce(
                     &(SAMPLE[run].Tcomp), 
                     &temp_buffer,
@@ -134,7 +137,13 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
                     0, 
                     MPI_COMM_WORLD);
 
-        if (ret_code != MPI_SUCCESS) return EXIT_FAILURE;
+        if (ret_code != MPI_SUCCESS) 
+        {
+            #if LOGGING
+                fprintf(log_ptr, "ERROR in main_benchmark: MPI_Reduce failed\n");
+            #endif
+            return EXIT_FAILURE;
+        }
         
         SAMPLE[run].Tcomp = temp_buffer;
     #endif
@@ -166,7 +175,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 
 
 int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size, char** argv){
-    int ret_code = EXIT_FAILURE;
+    int ret_code = EXIT_SUCCESS;
 
     double* Tcomp_averages = NULL;
     struct sample Average = {0.0, 0.0, 0.0};
@@ -214,6 +223,9 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
     }
 
     #if PROFILING
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING in compute_and_save_metrics: MPI_Gather started\n");
+        #endif
         ret_code = MPI_Gather(
                     &(SAMPLE[0].Tcomp),
                     1,
@@ -224,7 +236,14 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
                     0,
                     MPI_COMM_WORLD);
 
-        if (ret_code != MPI_SUCCESS) {ret_code = EXIT_FAILURE; goto cleanup;}
+        if (ret_code != MPI_SUCCESS) 
+        {
+            ret_code = EXIT_FAILURE; 
+            #if LOGGING
+                fprintf(log_ptr, "ERROR in compute_and_save_metrics: MPI_Gather failed\n");
+            #endif
+            goto cleanup;
+        }
     #endif
     
     // Compute AI and FLOPS
@@ -247,6 +266,9 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
         Sparsity = Sparsity * 100.0;
        
         // write to csv
+        #if LOGGING
+            fprintf(log_ptr, "LOGGING in compute_and_save_metrics: writing to csv file\n");
+        #endif
 
         #if PROFILING
 
@@ -255,7 +277,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
                 double CommVSComp = Average.Tcomm / Tcomp_averages[w];
 
                 fprintf(csv_ptr, "%s,%" PRIu32 ",%" PRIu32 ",%.6f,%d,%d,%d,%.6f,%.6f,%.6f\n",
-                    argv[1],
+                    argv[1],            // matrix path
                     mtx_info->row_dim, // Global Rows
                     mtx_info->nnz,     // Global NNZ
                     Sparsity,           // number of zeroes

@@ -38,3 +38,5 @@ matrix="../MATRICES/weak_scaling/synthetic_test.mtx"
 
 ../MATRICES/matrix_gen 1000 1000 0.02 "$matrix" && \
 mpiexec -np 5 ./main_debug ../MATRICES/weak_scaling/synthetic_test.mtx 4 ../Data/test.csv
+
+exit 0
