@@ -26,6 +26,7 @@ DATA_DIR="../Data"
 rm -rf $DATA_DIR/logs && echo -e "cleaned ranks' logs\n"
 mkdir -p $DATA_DIR/logs
 
+rm -f $DATA_DIR/*.csv
 
 #clean synthetic mtx
 rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
@@ -44,8 +45,6 @@ code=$((0))
 echo -e "\n\nStart of weak scaling tests\n"
 
 CSV_PATH="$DATA_DIR/weak_scaling.csv"
-# Clear CSV to ensure headers are written freshly
-rm -f "$CSV_PATH"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
@@ -78,7 +77,7 @@ done
 echo -e "\n\nStart of strong scaling tests\n"
 
 CSV_PATH="$DATA_DIR/strong_scaling.csv"
-rm -f "$CSV_PATH"
+
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
 for matrix in ../MATRICES/*.mtx; do
@@ -106,7 +105,7 @@ done
 
 ######### PROFILING TEST ###########
 CSV_PATH="$DATA_DIR/profiling.csv"
-rm -f "$CSV_PATH"
+
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,Rank_ID,T_Comp_Rank,T_Comm_Master,Ratio_Comm_Comp" | tee "$CSV_PATH"
 
 echo -e "\n\nStart of profiling tests\n"

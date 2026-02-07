@@ -40,10 +40,10 @@ all:
 	@$(MAKE) clean_obj
 
 # Individual targets with their specific flags
-main_debug: CFLAGS=$(BASE_CFLAGS) $(DEBUG_FLAGS)
-main_debug_verbose: CFLAGS=$(BASE_CFLAGS) $(DEBUG_VERBOSE_FLAGS)
-main_serial: CFLAGS=$(BASE_CFLAGS) $(SERIAL_FLAGS)
-main_parallel: CFLAGS=$(BASE_CFLAGS) $(PARALLEL_FLAGS)
+main_debug: CFLAGS=$(BASE_CFLAGS) $(DEBUG_FLAGS) -DPROFILING=0
+main_debug_verbose: CFLAGS=$(BASE_CFLAGS) $(DEBUG_VERBOSE_FLAGS) -DPROFILING=0
+main_serial: CFLAGS=$(BASE_CFLAGS) $(SERIAL_FLAGS) -DPROFILING=0
+main_parallel: CFLAGS=$(BASE_CFLAGS) $(PARALLEL_FLAGS) -DPROFILING=0
 main_serial_profiling: CFLAGS=$(BASE_CFLAGS) $(SERIAL_FLAGS) -DPROFILING=1
 main_parallel_profiling: CFLAGS=$(BASE_CFLAGS) $(PARALLEL_FLAGS) -DPROFILING=1
 

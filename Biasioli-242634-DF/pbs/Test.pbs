@@ -34,9 +34,13 @@ mkdir -p $DATA_DIR/logs
 rm -rf ../MATRICES/weak_scaling && echo -e "cleaned weak_scaling dir\n"
 mkdir -p ../MATRICES/weak_scaling
 
+CSV_PATH="../Data/test.csv"
+
+echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
+
 matrix="../MATRICES/weak_scaling/synthetic_test.mtx" 
 
 ../MATRICES/matrix_gen 1000 1000 0.02 "$matrix" && \
-mpiexec -np 5 ./main_debug ../MATRICES/weak_scaling/synthetic_test.mtx 4 ../Data/test.csv
+mpiexec -np 5 ./main_debug ../MATRICES/weak_scaling/synthetic_test.mtx 4 "$CSV_PATH"
 
 exit 0
