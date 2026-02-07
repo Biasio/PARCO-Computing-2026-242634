@@ -95,15 +95,14 @@ MPI_Barrier(MPI_COMM_WORLD);
 	ret_code = main_benchmark(&COO_ptr, &VecB, &ResultVec, &CSR_indptr, &MTX_info, my_rank, comm_size, &mpi_coo_entry);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
-// Ensures no faster rank will terminate the program before all arriving here
-MPI_Barrier(MPI_COMM_WORLD);
-
 	/////////////////////// END OF BENCHMARK //////////////////////////
 
 	ret_code = compute_and_save_metrics(
 				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
+	MPI_Barrier(MPI_COMM_WORLD);
+// Ensures no faster rank will terminate the program before all arriving here
 
 	cleanup:
 	//clean on exit
