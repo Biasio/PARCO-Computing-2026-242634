@@ -12,6 +12,7 @@
     #define PROFILING 0
 #endif
 
+
 struct sample{
     double Tcomp;
     double Wtime;

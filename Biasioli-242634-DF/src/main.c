@@ -105,17 +105,15 @@ MPI_Barrier(MPI_COMM_WORLD);
 	}
 	/////////////////////// END OF BENCHMARK //////////////////////////
 
-	if(my_rank == 0)
+
+	ret_code = compute_and_save_metrics(
+			&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
+	if (ret_code != EXIT_SUCCESS) 
 	{
-		ret_code = compute_and_save_metrics(
-				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
-		if (ret_code != EXIT_SUCCESS) 
-		{
-			#if LOGGING
-				fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
-			#endif
-			goto cleanup;
-		}
+		#if LOGGING
+			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
+		#endif
+		goto cleanup;
 	}
 	
 
