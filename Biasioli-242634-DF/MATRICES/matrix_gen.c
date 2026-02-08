@@ -30,12 +30,6 @@ int main(int argc, char *argv[]) {
     // Calculate statistics
     uint64_t total_nnz = (uint64_t)M * K;
     double density = (double)K / N;  // Actual density (0.0 to 1.0)
-    
-    printf("Generating %ux%u matrix:\n", M, N);
-    printf("  - Non-zeros per row: %u\n", K);
-    printf("  - Total non-zeros: %llu\n", total_nnz);
-    printf("  - Density: %.6f%%\n", 100.0 * density);
-    printf("  - Output file: %s\n", filename);
 
     FILE *f = fopen(filename, "w");
     if (!f) {
