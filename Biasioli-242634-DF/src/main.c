@@ -92,8 +92,7 @@ int main(int argc, char *argv[]) {
 
 	/////////////////////// BENCHMARK //////////////////////////
 
-// This ensures connection between ranks occured at least once before starting benchmark
-// and that they are all in sync
+// This ensures ranks are all in sync
 MPI_Barrier(MPI_COMM_WORLD);
 
 	ret_code = main_benchmark(&COO_ptr, &VecB, &ResultVec, &CSR_indptr, &MTX_info, my_rank, comm_size, &mpi_coo_entry);
