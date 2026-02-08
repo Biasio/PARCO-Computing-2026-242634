@@ -1,10 +1,5 @@
 #include "MPI_functions.h"
 
-#if LOGGING
-uint64_t sent_count=0;
-uint64_t recv_count=0;
-#endif
-
 int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry) {
     // https://docs.open-mpi.org/en/v5.0.x/man-openmpi/man3/MPI_Type_create_struct.3.html
     int ret_code = EXIT_SUCCESS;

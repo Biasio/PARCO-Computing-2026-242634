@@ -6,6 +6,13 @@ FILE* csv_ptr=NULL;
 struct sample SAMPLE[ROUNDS];
 int run;
 
+
+#if LOGGING
+uint64_t sent_count=0;
+uint64_t recv_count=0;
+#endif
+
+
 int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VECTOR_UINT* csr_indptr, MATRIX_INFO* mtx_info, const int rank, const int comm_size, MPI_Datatype* mpi_coo_entry){
 
     int ret_code = EXIT_FAILURE;
@@ -13,6 +20,11 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 
     for (run=0; run < ROUNDS; ++run)
     {
+        #if LOGGING
+        sent_count=0;
+        recv_count=0;
+        #endif
+
         SAMPLE[run].Tcomp = 0.0;
         SAMPLE[run].Wtime = 0.0;
         SAMPLE[run].Tcomm = 0.0;
@@ -265,7 +277,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
 
         //NOTE cast can theoretically truncate some bits from Memory Access, but for the current max matrix size it's safe! 
 	    double ArithmIntensity =  ((double) FP_count) / ((double) MemoryAccess); // in FLOP per Byte
-        
+
         double GFlops =  ( ((double) FP_count) / Average.Tcomp) / ((double) 1e9); // GFlop/seconds
         GFlops = GFlops / ((double) (thread_count * comm_size)); //Normalize to degree of parallelism
 

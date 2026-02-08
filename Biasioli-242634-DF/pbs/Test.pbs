@@ -69,7 +69,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+            mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_debug "$matrix" "$t" "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
     done
@@ -98,7 +98,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         echo -e "\n\tRunning Parallel Profiling\n"
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+            mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_debug_profiling "$matrix" "$t" "$CSV_PATH"
         echo -e "\t\tDone profiling test for: MPI processes $k, OMP threads $t\n"
     done

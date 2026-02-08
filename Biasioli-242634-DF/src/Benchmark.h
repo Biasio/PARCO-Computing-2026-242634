@@ -19,6 +19,11 @@ struct sample{
 };
 
 
+#if LOGGING
+extern uint64_t sent_count;
+extern uint64_t recv_count;
+#endif
+
 
 extern struct sample SAMPLE[ROUNDS];
 extern int run;

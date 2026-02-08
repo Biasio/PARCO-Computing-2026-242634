@@ -22,11 +22,6 @@ The communications of data is sent with different tags:
 
 #define TAG_SENDBACK 1
 
-#if LOGGING
-extern uint64_t sent_count;
-extern uint64_t recv_count;
-#endif
-
 int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry);
 
 int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);

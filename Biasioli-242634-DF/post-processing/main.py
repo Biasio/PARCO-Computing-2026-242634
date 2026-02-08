@@ -3,102 +3,107 @@ import matplotlib.pyplot as plt
 import sys
 import os
 
-def generate_distinct_graphs(csv_file):
+def generate_crisp_pngs(csv_file):
     try:
         print(f"Reading data from: {csv_file}")
         # Load Data
         df = pd.read_csv(csv_file)
         
         # --- PREPROCESSING ---
-        # Calculate Total Workers (MPI * OMP)
         df['Total_Workers'] = df['MPI_Ranks'] * df['OMP_Threads']
-        
-        # Sort values to ensure lines connect correctly in plots
         df = df.sort_values(by=['Total_Workers', 'MPI_Ranks'])
 
-        # --- BASELINE IDENTIFICATION ---
-        # Find the configuration with the minimum number of total workers to act as baseline
-        # usually 1 rank, but in your data it might start at 2.
+        # --- BASELINE ---
         baseline_idx = df['Total_Workers'].idxmin()
         baseline_row = df.loc[baseline_idx]
-        
-        base_time = baseline_row['Wtime_Avg'] # <--- USING WALL TIME
+        base_time = baseline_row['Wtime_Avg'] 
         base_workers = baseline_row['Total_Workers']
         
-        print(f"Baseline found: {int(base_workers)} Workers, Time: {base_time:.6f}s")
+        print(f"Baseline: {int(base_workers)} Workers, Time: {base_time:.6f}s")
 
-        # --- METRIC CALCULATIONS (Weak Scaling) ---
-        # Scaling Factor: How many times bigger is the problem/resource count?
+        # --- METRICS ---
         df['Scaling_Factor'] = df['Total_Workers'] / base_workers
-
-        # Scaled Speedup (Weak): N * (T_base / T_N)
-        # If perfect scaling, T_base == T_N, so Speedup == N (Scaling Factor)
         df['Speedup_Weak'] = df['Scaling_Factor'] * (base_time / df['Wtime_Avg'])
-
-        # Efficiency: Speedup / Scaling_Factor
-        # Simplifies to T_base / T_N
         df['Efficiency'] = df['Speedup_Weak'] / df['Scaling_Factor']
 
-        # --- GENERATING 4 DISTINCT GRAPHS ---
+        # --- HIGH QUALITY STYLE SETTINGS ---
+        # 600 DPI is "Print Quality" (Crisp)
+        plt.rcParams.update({
+            'figure.dpi': 600,           # High resolution
+            'font.family': 'serif',      # Serif looks better in LaTeX papers
+            'font.size': 12,
+            'axes.labelsize': 13,
+            'axes.titlesize': 15,
+            'legend.fontsize': 11,
+            'lines.linewidth': 2,
+            'lines.markersize': 8,
+            'grid.alpha': 0.5
+        })
+
+        # --- GENERATE 4 GRAPHS ---
 
         # 1. MPI Only Speedup
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(8, 6))
         mpi_only = df[df['OMP_Threads'] == 1]
         plt.plot(mpi_only['MPI_Ranks'], mpi_only['Speedup_Weak'], marker='o', label='Measured (Wtime)')
         plt.plot(mpi_only['MPI_Ranks'], mpi_only['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear')
-        plt.title('1) Weak Scaling Speedup - MPI Only')
+        plt.title('Weak Scaling Speedup - MPI Only')
         plt.xlabel('MPI Ranks')
         plt.ylabel('Scaled Speedup')
-        plt.grid(True)
+        plt.grid(True, linestyle='--')
         plt.legend()
-        plt.savefig('1_speedup_mpi_only.png')
+        plt.tight_layout()
+        plt.savefig('1_speedup_mpi_only.png', dpi=600)
         plt.close()
         print("Generated: 1_speedup_mpi_only.png")
 
         # 2. MPI+X Speedup
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(8, 6))
         for omp_threads in sorted(df['OMP_Threads'].unique()):
             subset = df[df['OMP_Threads'] == omp_threads]
             plt.plot(subset['Total_Workers'], subset['Speedup_Weak'], marker='o', label=f'{omp_threads} Threads/Rank')
         
         plt.plot(df['Total_Workers'], df['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear')
-        plt.title('2) Weak Scaling Speedup - MPI+OpenMP')
+        plt.title('Weak Scaling Speedup - MPI+OpenMP')
         plt.xlabel('Total Workers (MPI * Threads)')
         plt.ylabel('Scaled Speedup')
-        plt.grid(True)
+        plt.grid(True, linestyle='--')
         plt.legend()
-        plt.savefig('2_speedup_mpi_omp.png')
+        plt.tight_layout()
+        plt.savefig('2_speedup_mpi_omp.png', dpi=600)
         plt.close()
         print("Generated: 2_speedup_mpi_omp.png")
 
         # 3. MPI Only Efficiency
-        plt.figure(figsize=(10, 6))
-        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Efficiency'], marker='o', color='green', label='Measured (Wtime)')
+        plt.figure(figsize=(8, 6))
+        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Efficiency'], marker='s', color='#2ca02c', label='Measured (Wtime)')
         plt.axhline(1.0, linestyle='--', color='gray', label='Ideal (1.0)')
-        plt.title('3) Weak Scaling Efficiency - MPI Only')
+        plt.title('Weak Scaling Efficiency - MPI Only')
         plt.xlabel('MPI Ranks')
         plt.ylabel('Efficiency')
         plt.ylim(0, 1.2)
-        plt.grid(True)
+        plt.grid(True, linestyle='--')
         plt.legend()
-        plt.savefig('3_efficiency_mpi_only.png')
+        plt.tight_layout()
+        plt.savefig('3_efficiency_mpi_only.png', dpi=600)
         plt.close()
         print("Generated: 3_efficiency_mpi_only.png")
 
         # 4. MPI+X Efficiency
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(8, 6))
         for omp_threads in sorted(df['OMP_Threads'].unique()):
             subset = df[df['OMP_Threads'] == omp_threads]
             plt.plot(subset['Total_Workers'], subset['Efficiency'], marker='o', label=f'{omp_threads} Threads/Rank')
 
         plt.axhline(1.0, linestyle='--', color='gray', label='Ideal (1.0)')
-        plt.title('4) Weak Scaling Efficiency - MPI+OpenMP')
+        plt.title('Weak Scaling Efficiency - MPI+OpenMP')
         plt.xlabel('Total Workers (MPI * Threads)')
         plt.ylabel('Efficiency')
         plt.ylim(0, 1.2)
-        plt.grid(True)
+        plt.grid(True, linestyle='--')
         plt.legend()
-        plt.savefig('4_efficiency_mpi_omp.png')
+        plt.tight_layout()
+        plt.savefig('4_efficiency_mpi_omp.png', dpi=600)
         plt.close()
         print("Generated: 4_efficiency_mpi_omp.png")
 
@@ -106,10 +111,9 @@ def generate_distinct_graphs(csv_file):
         print(f"Error processing CSV: {e}")
 
 if __name__ == "__main__":
-    # Use argument if provided, else default
-    file_path = sys.argv[1] if len(sys.argv) > 1 else 'weak_scaling.csv'
+    file_path = sys.argv[1] if len(sys.argv) > 1 else '../Data/weak_scaling.csv'
     
     if not os.path.exists(file_path):
         print(f"Error: File '{file_path}' not found.")
     else:
-        generate_distinct_graphs(file_path)
+        generate_crisp_pngs(file_path)
