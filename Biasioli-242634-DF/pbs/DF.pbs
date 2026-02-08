@@ -39,7 +39,7 @@ mkdir -p ../MATRICES/weak_scaling
 make -C ../MATRICES all || exit 1
 
 
-JOB_SIZE=20000 # Number of rows per mpi process, or per omp thread if MPI+X
+JOB_SIZE=5000 # Number of rows per mpi process, or per omp thread if MPI+X
 NNZ_PER_ROW=20  # This is the fixed nnz per row, must be <= JOB_SIZE!
 
 if (( NNZ_PER_ROW > JOB_SIZE )); then
