@@ -40,8 +40,8 @@ make -C ../MATRICES all || exit 1
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
 NTHREADS_MAX=8
-JOB_SIZE=500 # Number of rows per mpi process, or per omp thread if MPI+X
-NNZ_PER_ROW=500  # This is the fixed nnz per row, must be <= JOB_SIZE!
+JOB_SIZE=50000 # Number of rows per mpi process, or per omp thread if MPI+X
+NNZ_PER_ROW=50  # This is the fixed nnz per row, must be <= JOB_SIZE!
 
 if (( NNZ_PER_ROW > JOB_SIZE )); then
     echo -e "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE).\n"
