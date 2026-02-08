@@ -29,7 +29,6 @@ int main(int argc, char *argv[]) {
     
     // Calculate statistics
     uint64_t total_nnz = (uint64_t)M * K;
-    double density = (double)K / N;  // Actual density (0.0 to 1.0)
 
     FILE *f = fopen(filename, "w");
     if (!f) {

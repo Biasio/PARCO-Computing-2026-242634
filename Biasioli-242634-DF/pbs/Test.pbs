@@ -3,7 +3,7 @@
 #PBS -o ./pbs.log
 #PBS -e ./pbs.err
 #PBS -q short_cpuQ
-#PBS -l walltime=5:00:00
+#PBS -l walltime=2:00:00
 #PBS -l select=16:ncpus=64:mpiprocs=8:mem=32gb
 
 cd $PBS_O_WORKDIR
@@ -48,8 +48,8 @@ NNZ_PER_ROW=300 # This is the fixed nnz per row, must be <= JOB_SIZE!
                 # Job size determines how many rows x each worker (or thread if OMP+X)
 
 if (( NNZ_PER_ROW > JOB_SIZE )); then
-    echo "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE)."
-    echo "The matrix generator will fail because you cannot have more non-zeros than columns."
+    echo -e "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE)."
+    echo -e "The matrix generator will fail because you cannot have more non-zeros than columns.\n"
     exit 1
 fi
 
@@ -60,14 +60,13 @@ CSV_PATH="$DATA_DIR/TEST_scaling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
-echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
     
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-        echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
+        echo -e "\n\tRunning MPI+OMP for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
