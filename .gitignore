@@ -8,12 +8,7 @@
 *.out
 *.synctex.gz
 images/
-main_debug
-main_debug_verbose
-main_parallel
-main_parallel_profiling
-main_serial
-main_serial_profiling
+main_*
 matrix_gen
 .~lock.*#
 *.csv
