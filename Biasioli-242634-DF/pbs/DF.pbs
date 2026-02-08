@@ -57,14 +57,14 @@ CSV_PATH="$DATA_DIR/weak_scaling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
 
-for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
+for (( k=1; k <= NPROCESSES_MAX; k=k+1 )) do
     rows=$(( (k-1) * $JOB_SIZE ))
     
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
     echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
     ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
-    mpiexec -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
+    mpiexec -machinefile "$PBS_NODEFILE" -np "$k" --map-by NODE ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
 
@@ -82,7 +82,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         echo -e "\n\tRunning MPI+X for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+            mpiexec -machinefile "$PBS_NODEFILE" --map-by NODE -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
 
         echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
@@ -118,7 +118,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-                mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+                mpiexec --ppn 8 --cpu-bind=core -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
                 -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
             echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
         done
