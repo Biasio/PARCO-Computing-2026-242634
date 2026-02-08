@@ -37,9 +37,7 @@ mkdir -p ../MATRICES/weak_scaling
 # compile synthetic matrix generator program
 make -C ../MATRICES all || exit 1
 
-#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=128
-NTHREADS_MAX=8
+
 JOB_SIZE=50000 # Number of rows per mpi process, or per omp thread if MPI+X
 NNZ_PER_ROW=10  # This is the fixed nnz per row, must be <= JOB_SIZE!
 
@@ -51,6 +49,9 @@ fi
 
 ######### WEAK SCALING TEST #############
 echo -e "\n\nStart of weak scaling tests\n"
+
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
+NPROCESSES_MAX=128
 
 CSV_PATH="$DATA_DIR/weak_scaling.csv"
 
@@ -66,6 +67,11 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     mpiexec -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
+
+
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
+NPROCESSES_MAX=64
+NTHREADS_MAX=8
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
@@ -86,6 +92,9 @@ done
 ######### STRONG SCALING TEST ###########
 echo -e "\n\nStart of strong scaling tests\n"
 
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
+NPROCESSES_MAX=128
+
 CSV_PATH="$DATA_DIR/strong_scaling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,T_Comp_Avg,Wtime_Avg,AI,GFLOPS_Normalized" | tee "$CSV_PATH"
@@ -98,6 +107,10 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
         echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
     done
 done
+
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
+NPROCESSES_MAX=64
+NTHREADS_MAX=8
 
 for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
@@ -114,6 +127,11 @@ done
 
 
 ######### PROFILING TEST ###########
+
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
+NPROCESSES_MAX=64
+NTHREADS_MAX=8
+
 CSV_PATH="$DATA_DIR/profiling.csv"
 
 echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,Rank_ID,T_Comp_Rank,T_Comm_Master,Ratio_Comm_Comp" | tee "$CSV_PATH"

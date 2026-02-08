@@ -10,7 +10,8 @@ def generate_crisp_pngs(csv_file):
         df = pd.read_csv(csv_file)
         
         # --- PREPROCESSING ---
-        df['Total_Workers'] = df['MPI_Ranks'] * df['OMP_Threads']
+        # Master (1) + Workers * Threads
+        df['Total_Workers'] = 1 + ((df['MPI_Ranks'] - 1) * df['OMP_Threads'])
         df = df.sort_values(by=['Total_Workers', 'MPI_Ranks'])
 
         # --- BASELINE ---
@@ -46,7 +47,7 @@ def generate_crisp_pngs(csv_file):
         plt.figure(figsize=(8, 6))
         mpi_only = df[df['OMP_Threads'] == 1]
         plt.plot(mpi_only['MPI_Ranks'], mpi_only['Speedup_Weak'], marker='o', label='Measured (Wtime)')
-        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear')
+        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear (NOTE: baseline 2 processes, so slope is 0.5)')
         plt.title('Weak Scaling Speedup - MPI Only')
         plt.xlabel('MPI Ranks')
         plt.ylabel('Scaled Speedup')
@@ -63,7 +64,7 @@ def generate_crisp_pngs(csv_file):
             subset = df[df['OMP_Threads'] == omp_threads]
             plt.plot(subset['Total_Workers'], subset['Speedup_Weak'], marker='o', label=f'{omp_threads} Threads/Rank')
         
-        plt.plot(df['Total_Workers'], df['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear')
+        plt.plot(df['Total_Workers'], df['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear (NOTE: baseline 2 processes, so slope is 0.5)')
         plt.title('Weak Scaling Speedup - MPI+OpenMP')
         plt.xlabel('Total Workers (MPI * Threads)')
         plt.ylabel('Scaled Speedup')
