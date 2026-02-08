@@ -18,6 +18,10 @@ rm ./pbs.err ./pbs.log
 
 echo -e "\nPBS START\n"
 echo -e "\nRunning on: $PBS_O_HOST\n"
+echo "=== PBS_NODEFILE contents ==="
+cat "$PBS_NODEFILE"
+echo "=== End PBS_NODEFILE ==="
+
 cd ../src
 
 #compile main program
