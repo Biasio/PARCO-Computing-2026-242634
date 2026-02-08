@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
 	MPI_Init(&argc, &argv);
 	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 	MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
-	MPI_Datatype mpi_coo_entry;
+	MPI_Datatype mpi_coo_entry = MPI_DATATYPE_NULL;
 
 	#if LOGGING
 		char filename[30];
@@ -54,13 +54,17 @@ int main(int argc, char *argv[]) {
 
 
 // open csv file stream	
-	csv_ptr = fopen(argv[3], "a");
+	if(my_rank==0)
+	{
+		csv_ptr = fopen(argv[3], "a");
 		if (IsPointerNull(csv_ptr) != EXIT_SUCCESS)
 		{
 			if(my_rank == 0) fprintf(stderr, "ERROR: cannot open csv file");
 			fflush(stderr);
 			goto cleanup;
 		}
+	}
+	
 
 
 
@@ -102,15 +106,19 @@ MPI_Barrier(MPI_COMM_WORLD);
 	}
 	/////////////////////// END OF BENCHMARK //////////////////////////
 
-	ret_code = compute_and_save_metrics(
-				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
-	if (ret_code != EXIT_SUCCESS) 
+	if(my_rank == 0)
 	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
-		#endif
-		goto cleanup;
+		ret_code = compute_and_save_metrics(
+				&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
+		if (ret_code != EXIT_SUCCESS) 
+		{
+			#if LOGGING
+				fprintf(log_ptr, "ERROR in main: cannot create MPI_coo_entry\n");
+			#endif
+			goto cleanup;
+		}
 	}
+	
 
 	MPI_Barrier(MPI_COMM_WORLD);
 // Ensures no faster rank will terminate the program before all arriving here
