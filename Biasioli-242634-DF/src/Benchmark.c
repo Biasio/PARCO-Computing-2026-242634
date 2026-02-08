@@ -231,6 +231,12 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
                 ret_code = EXIT_FAILURE;
                 goto cleanup;
             }
+
+            mem_load = (mtx_info->nnz) * sizeof(double) +          // coo mtx val array
+                        (mtx_info->nnz) * sizeof(double) +          // coo mtx roe_indx array
+                        (mtx_info->nnz) * sizeof(uint32_t) +        // coo mtx col_indx array
+                        (vec_ptr->length) * sizeof(double) +        // vector array
+                        (result_ptr->length) * sizeof(double);      // result vec array
         #endif
 
     }
@@ -272,7 +278,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
         {
             ret_code = EXIT_FAILURE; 
             #if LOGGING
-                fprintf(log_ptr, "ERROR in compute_and_save_metrics: MPI_Gather failed\n");
+                fprintf(log_ptr, "ERROR in compute_and_save_metrics: MPI_Gather Tcomp failed\n");
             #endif
             goto cleanup;
         }
@@ -291,7 +297,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
         {
             ret_code = EXIT_FAILURE; 
             #if LOGGING
-                fprintf(log_ptr, "ERROR in compute_and_save_metrics: MPI_Gather failed\n");
+                fprintf(log_ptr, "ERROR in compute_and_save_metrics: MPI_Gather failed mem_load\n");
             #endif
             goto cleanup;
         }
@@ -314,7 +320,7 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
 
             uint64_t MemoryAccess = (mtx_info->nnz) * sizeof(double) +          // coo mtx val array
                                     (mtx_info->nnz) * sizeof(uint32_t) +        // coo mtx col_indx array
-                                    (mtx_info->row_dim +1) * sizeof(uint32_t) + // indptr array (global)
+                                    (mtx_info->row_dim +1) * sizeof(uint32_t) + // indptr array (sum for all the rank, so as if it's global)
                                     (vec_ptr->length) * sizeof(double) +        // vector array
                                     (result_ptr->length) * sizeof(double);      // result vec array
 
@@ -343,7 +349,9 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
             {
                 double CommVSComp = Average.Tcomm / Tcomp_averages[w];
 
-                fprintf(csv_ptr, "%s,%" PRIu32 ",%" PRIu32 ",%.6f,%d,%d,%d,%.6f,%.6f,%.6f,%.6f\n",
+                mem_load = 100.0 *(ranks_mem_load[w] / ranks_mem_load[0]);
+
+                fprintf(csv_ptr, "%s,%" PRIu32 ",%" PRIu32 ",%.6f,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f\n",
                     argv[1],            // matrix path
                     mtx_info->row_dim, // Global Rows
                     mtx_info->nnz,     // Global NNZ
@@ -354,7 +362,8 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
                     Tcomp_averages[w],
                     Average.Tcomm,
                     CommVSComp,
-                    ranks_mem_load[w]
+                    ranks_mem_load[w],
+                    mem_load
                 );
             }
 
