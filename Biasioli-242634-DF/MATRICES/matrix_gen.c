@@ -3,11 +3,18 @@
 #include <stdint.h>
 #include <string.h>
 #include <inttypes.h>
+#include <time.h>
+
+
+#define VAL_MIN 1.0
+#define VAL_MAX 30000.0
+
 
 int main(int argc, char *argv[]) {
     if (argc != 5) {
         fprintf(stderr, "Usage: %s <Rows> <Cols> <row_nnz> <Output_File>\n", argv[0]);
         fprintf(stderr, "  row_nnz: Number of non-zeros per row (1 to Cols)\n");
+        fprintf(stderr, "  Value range: [%.2f, %.2f]\n", VAL_MIN, VAL_MAX);
         return 1;
     }
 
@@ -16,7 +23,6 @@ int main(int argc, char *argv[]) {
     uint32_t K = (uint32_t)atoi(argv[3]);  // Non-zeros per row
     char *filename = argv[4];
 
-    // Validate K
     if (K == 0) {
         fprintf(stderr, "Error: row_nnz must be at least 1\n");
         return 1;
@@ -26,8 +32,9 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Error: row_nnz (%" PRIu32 ") cannot exceed number of columns (%" PRIu32 ")\n", K, N);
         return 1;
     }
+ 
+    srand((unsigned int)time(NULL));
     
-    // Calculate statistics
     uint64_t total_nnz = (uint64_t)M * K;
 
     FILE *f = fopen(filename, "w");
@@ -40,7 +47,6 @@ int main(int argc, char *argv[]) {
     fprintf(f, "%%%%MatrixMarket matrix coordinate real general\n");
     fprintf(f, "%" PRIu32 " %" PRIu32 " %" PRIu64 "\n", M, N, total_nnz);
 
-    // Deterministic pattern: equally spaced columns
     uint32_t stride = N / K;
     if (stride == 0) stride = 1;
     
@@ -51,12 +57,8 @@ int main(int argc, char *argv[]) {
         for (uint32_t k = 0; k < K; k++) {
             uint32_t col = (start + k * stride) % N;
             
-            // Simple deterministic value (range: 0.0 to 1.0)
-            // This ensures reproducibility
-            double val = (double)((i * 1000 + col) % 1000) / 1000.0;
-            
-            // Convert to -1.0 to 1.0 range for better numerical properties
-            val = 2.0 * val - 1.0;
+            // Random double in [VAL_MIN, VAL_MAX]
+            double val = VAL_MIN + ((double)rand() / RAND_MAX) * (VAL_MAX - VAL_MIN);
             
             fprintf(f, "%" PRIu32 " %" PRIu32 " %.15g\n", i + 1, col + 1, val);
         }
@@ -64,8 +66,9 @@ int main(int argc, char *argv[]) {
 
     fclose(f);
 
-    double sparsity = (double) (1.0 - ( (long double) total_nnz / (( long double) M*N)));
+    double density = (double)total_nnz / (M * N);
+    double sparsity = 1.0 - density;
 
-    printf("Matrix generation complete: Size %" PRIu32 "x%" PRIu32  ", Sparsity: %.2f\n", M,N,sparsity);
+    printf("Matrix generation complete: Size %" PRIu32 "x%" PRIu32  ", Sparsity: %.2f%%\n", M, N, sparsity);
     return 0;
 }
