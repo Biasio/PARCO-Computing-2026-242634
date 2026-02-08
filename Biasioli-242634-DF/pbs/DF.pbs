@@ -40,10 +40,14 @@ make -C ../MATRICES all || exit 1
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
 NTHREADS_MAX=8
-JOB_SIZE=500 // Number of rows per mpi process, or per omp thread if MPI+X
-NNZ_PER_ROW=2000
+JOB_SIZE=500 # Number of rows per mpi process, or per omp thread if MPI+X
+NNZ_PER_ROW=300  # This is the fixed nnz per row, must be <= JOB_SIZE!
 
-code=$((0))
+if (( NNZ_PER_ROW > JOB_SIZE )); then
+    echo "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE)."
+    echo "The matrix generator will fail because you cannot have more non-zeros than columns."
+    exit 1
+fi
 
 ######### WEAK SCALING TEST #############
 echo -e "\n\nStart of weak scaling tests\n"
@@ -57,9 +61,9 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-    echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $NNZ_PER_ROW)\n"
+    echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
     ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
-    mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
+    mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
 
@@ -67,13 +71,13 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
     
-       matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
+        matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-       echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $NNZ_PER_ROW)\n"
-       ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
+        echo -e "\n\tRunning MPI+X for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
+        ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-            -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
+            -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
 
         echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
     done
@@ -90,7 +94,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
+        mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
     done
 done
@@ -102,7 +106,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
         for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
                 mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-                -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))
+                -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
             echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
         done
     done
@@ -133,4 +137,4 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 done
 
 echo -e "\nPBS END\n"
-exit $((code))
+exit 0

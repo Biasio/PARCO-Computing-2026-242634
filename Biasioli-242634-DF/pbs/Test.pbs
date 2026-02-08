@@ -37,10 +37,18 @@ mkdir -p ../MATRICES/weak_scaling
 # compile synthetic matrix generator program
 make -C ../MATRICES all || exit 1
 
+#ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
-NTHREADS_MAX=8 
-JOB_SIZE=500
-code=$((0))
+NTHREADS_MAX=8
+JOB_SIZE=500 # Number of rows per mpi process, or per omp thread if MPI+X
+NNZ_PER_ROW=300  # This is the fixed nnz per row, must be <= JOB_SIZE!
+
+if (( NNZ_PER_ROW > JOB_SIZE )); then
+    echo "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE)."
+    echo "The matrix generator will fail because you cannot have more non-zeros than columns."
+    exit 1
+fi
+
 
 echo -e "\n\nStart of DEBUG test\n"
 
@@ -52,15 +60,14 @@ echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
-         CURRENT_DENSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $ CURRENT_DENSITY)\n"
-        ../MATRICES/matrix_gen "$rows" "$rows" "$ CURRENT_DENSITY" "$matrix" && \
+        echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
+        ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-            -np "$k" ./main_debug "$matrix" "$t" "$CSV_PATH" || code=$((-1))
+            -np "$k" ./main_debug "$matrix" "$t" "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
     done
 done
@@ -81,12 +88,11 @@ echo -e "\n\nStart of DEBUG profiling tests\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
-         CURRENT_DENSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $ CURRENT_DENSITY)\n"
-        ../MATRICES/matrix_gen "$rows" "$rows" "$ CURRENT_DENSITY" "$matrix" && \
+        echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
+        ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         echo -e "\n\tRunning Parallel Profiling\n"
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
@@ -96,4 +102,4 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 done
 
 echo -e "\nPBS END\n"
-exit $((code))
+exit 0
