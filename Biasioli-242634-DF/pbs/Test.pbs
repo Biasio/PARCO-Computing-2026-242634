@@ -41,9 +41,9 @@ make -C ../MATRICES all || exit 1
 NPROCESSES_MAX=32
 NTHREADS_MAX=4
 
-JOB_SIZE=10 # Number of rows per mpi process, or per omp thread if MPI+X
+JOB_SIZE=5 # Number of rows per mpi process, or per omp thread if MPI+X
 
-NNZ_PER_ROW=5 # This is the fixed nnz per row, must be <= JOB_SIZE!
+NNZ_PER_ROW=1 # This is the fixed nnz per row, must be <= JOB_SIZE!
                 # It's actually how many entries x row will reach each worker. 
                 # Job size determines how many rows x each worker (or thread if OMP+X)
 
