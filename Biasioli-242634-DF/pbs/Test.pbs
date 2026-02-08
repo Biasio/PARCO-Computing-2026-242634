@@ -13,6 +13,7 @@ module load gcc91
 gcc() { gcc-9.1.0 "$@"; }
 module load make-4.3
 module load openmpi-3.0.0--gcc-9.1.0
+module load cuda-11.3 
 
 rm ./pbs.err ./pbs.log
 
