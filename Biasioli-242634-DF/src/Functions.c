@@ -304,167 +304,227 @@ int cmp_coo_by_rank(const void *a, const void *b){
 	return 0;
 }
 
+int custom_mm_read_mtx_COO(char *fname, uint32_t *M, uint32_t *N, uint32_t *nz, COO_ENTRY **coo, MM_typecode *matcode){
+    int ret_code;
+    FILE *f;
 
+    if (strcmp(fname, "stdin") == 0) f=stdin;
+    else
+    if ((f = fopen(fname, "r")) == NULL)
+        return MM_COULD_NOT_READ_FILE;
+
+    if ((ret_code = mm_read_banner(f, matcode)) != 0)
+    {
+        if (f != stdin) fclose(f);
+        return ret_code;
+    }
+
+    if (!(mm_is_valid(*matcode) && mm_is_sparse(*matcode) && 
+            mm_is_matrix(*matcode)))
+    {
+        if (f != stdin) fclose(f);
+        return MM_UNSUPPORTED_TYPE;
+    }
+
+    if ((ret_code = mm_read_mtx_crd_size(f, M, N, nz)) != 0)
+    {
+        if (f != stdin) fclose(f);
+        return ret_code;
+    }
+
+    if (mm_is_real(*matcode) || mm_is_pattern(*matcode))
+    {
+        ret_code = custom_mm_read_mtx_COO_data(f, *nz, coo, *matcode);
+        if (ret_code != 0) 
+        {
+            if (f != stdin) fclose(f);
+            return ret_code;
+        }
+    }
+    else
+    {
+        if (f != stdin) fclose(f);
+        return MM_UNSUPPORTED_TYPE;
+    }
+
+    if (f != stdin) fclose(f);
+    return 0;
+}
+
+int custom_mm_read_mtx_COO_data(FILE *f, uint32_t nz, COO_ENTRY** coo, MM_typecode matcode){
+    uint32_t i;
+    uint32_t r_temp, c_temp;
+    double v_temp;
+    
+    if (mm_is_real(matcode))
+    {
+        for (i=0; i<nz; i++)
+        {
+            if (fscanf(f, "%" SCNu32 " %" SCNu32 " %lg\n", 
+                &r_temp, &c_temp, &v_temp) != 3) return MM_PREMATURE_EOF;
+            
+            
+            (*coo)[i].row = r_temp - 1;
+            (*coo)[i].col = c_temp - 1;
+            (*coo)[i].val = v_temp;
+        }
+    }
+    else if (mm_is_pattern(matcode))
+    {
+        for (i=0; i<nz; i++)
+        {
+            if (fscanf(f, "%" SCNu32 " %" SCNu32,
+                 &r_temp, &c_temp) != 2) return MM_PREMATURE_EOF;
+
+            
+            (*coo)[i].row = r_temp - 1;
+            (*coo)[i].col = c_temp - 1;
+            (*coo)[i].val = 1.0; 
+        }
+    }
+    else
+        return MM_UNSUPPORTED_TYPE;
+
+    return 0;
+}
 
 int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info){
 
-	int ret_code = EXIT_SUCCESS;
-	uint32_t *rows = &(mtx_info->row_dim);
-	uint32_t *cols = &(mtx_info->col_dim);
-	uint32_t *nnz = &(mtx_info->nnz);
+    int ret_code = EXIT_SUCCESS;
+    uint32_t *rows = &(mtx_info->row_dim);
+    uint32_t *cols = &(mtx_info->col_dim);
+    uint32_t *nnz = &(mtx_info->nnz);
 
-	uint32_t *rows_array = NULL;
-	uint32_t *cols_array = NULL;
-	double *val_array = NULL;
-	MM_typecode matcode;
-	FILE* f=NULL;
+    // Removed: uint32_t *rows_array, *cols_array; double *val_array;
+    
+    MM_typecode matcode;
+    FILE* f=NULL;
 
-	#if LOGGING
-		fprintf(log_ptr,
-			"LOGGING in read_matrix_MTX: parsing %s\n", file_path);
-	#endif
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in read_matrix_MTX: parsing %s\n", file_path);
+    #endif
 
-	f = fopen(file_path, "r");
+    f = fopen(file_path, "r");
 
-	if (f == NULL)
-	{
-		#if LOGGING
-			fprintf(log_ptr,
-				"ERROR in read_matrix_MTX: could not open %s\n", file_path);
-		#endif
-		return EXIT_FAILURE;
-	}
+    if (f == NULL)
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in read_matrix_MTX: could not open %s\n", file_path);
+        #endif
+        return EXIT_FAILURE;
+    }
 
-	if( mm_read_banner(f, &matcode) != 0 )
-	{
-		#if LOGGING
-			fprintf(log_ptr,
-				"ERROR in read_matrix_MTX: could not read the "
-				"matrix banner\n");
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
+    if( mm_read_banner(f, &matcode) != 0 )
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in read_matrix_MTX: could not read the "
+                "matrix banner\n");
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
 
-	rewind(f);
+    rewind(f);
 
-	// CHECKS for complex elements (not supported)
-	if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) &&
-			mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
-				"Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
-	
-	uint64_t N,M,v;
-	// check for mtx size
-	if( mm_read_mtx_crd_size_uint64(f, &N, &M, &v) != 0 )
-	{
-		#if LOGGING
-			fprintf(log_ptr,
-				"ERROR in read_matrix_MTX: could not read the "
-				"matrix file sizes %s\n", file_path);
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
-	
-	if(N >= UINT32_MAX || M >= UINT32_MAX)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n",
-				file_path);
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
+    // CHECKS for complex elements (not supported)
+    if ( (mm_is_complex(matcode) && mm_is_matrix(matcode) &&
+            mm_is_sparse(matcode)) || mm_is_symmetric(matcode))
+    {
+        #if LOGGING
+            fprintf(log_ptr, "ERROR in read_matrix_MTX: this application does not support the following "
+                "Matrix Market type: [%s]\n", mm_typecode_to_str(matcode));
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
+    
+    uint64_t N,M,v;
+    // check for mtx size
+    if( mm_read_mtx_crd_size_uint64(f, &N, &M, &v) != 0 )
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in read_matrix_MTX: could not read the "
+                "matrix file sizes %s\n", file_path);
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
+    
+    if(N >= UINT32_MAX || M >= UINT32_MAX)
+    {
+        #if LOGGING
+            fprintf(log_ptr, "ERROR in read_matrix_MTX: matrix %s is too large.\n",
+                file_path);
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
 
-	if (f != NULL) fclose(f);
-	f = NULL;
-	
-	#if LOGGING
-			fprintf(log_ptr,
-				"LOGGING in read_matrix_MTX: found compatible sizes for the matrix\n");
-	#endif
+    if (f != NULL) fclose(f);
+    f = NULL;
+    
+    #if LOGGING
+            fprintf(log_ptr,
+                "LOGGING in read_matrix_MTX: found compatible sizes for the matrix\n");
+            fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating COO matrix.\n");
+    #endif
 
-	if ( mm_read_mtx_crd(file_path, rows, cols, nnz, &rows_array, &cols_array, &val_array, &matcode) != 0 ){
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: could not parse the file %s\n", file_path);
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
+    // ALLOCATE COO based on the size we just read
+    *coo = (COO_ENTRY*) malloc(v * sizeof(COO_ENTRY));
+    if( IsPointerNull(*coo) != EXIT_SUCCESS )
+    {
+        #if LOGGING
+            fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
 
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in read_matrix_MTX: parsed the following matrix infos, "
-			"size:%" PRIu32 "x%" PRIu32 " and  nnz:%" PRIu32 "\n", *rows, *cols, *nnz);
+    // Call reader passing the allocated buffer
+    if ( custom_mm_read_mtx_COO(file_path, rows, cols, nnz, coo, &matcode) != 0 ){
+        #if LOGGING
+            fprintf(log_ptr, "ERROR in read_matrix_MTX: could not parse the file %s\n", file_path);
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
 
-		fprintf(log_ptr, "BANNER for %s:\n[%s]\n", file_path, mm_typecode_to_str(matcode));
-	#endif
+    #if LOGGING
+        fprintf(log_ptr, "LOGGING in read_matrix_MTX: parsed the following matrix infos, "
+            "size:%" PRIu32 "x%" PRIu32 " and  nnz:%" PRIu32 "\n", *rows, *cols, *nnz);
 
+        fprintf(log_ptr, "BANNER for %s:\n[%s]\n", file_path, mm_typecode_to_str(matcode));
+        fprintf(log_ptr, "LOGGING in read_matrix_MTX: ordering COO entries.\n");
+    #endif
 
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in read_matrix_MTX: allocating COO matrix.\n");
-	#endif
-		
-	*coo = (COO_ENTRY*) malloc(*nnz * sizeof(COO_ENTRY));
-	if( IsPointerNull(coo) != EXIT_SUCCESS )
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: cannot allocate coo matrix entries\n");
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
+    // Loops for filling COO removed here, as it is now done inside mm_read_mtx_crd_data
 
-	if (mm_is_pattern(matcode)){
-		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
-			(*coo)[i].row = rows_array[i] -1;
-			(*coo)[i].col = cols_array[i] -1;
-			(*coo)[i].val = (double) 1;
-		}
-	}
-	else
-	{
-		for(uint32_t i=0; i < *nnz; ++i){ //-1 because mtx coord in file is 1 indexed
-			(*coo)[i].row = rows_array[i] -1;
-			(*coo)[i].col = cols_array[i] -1;
-			(*coo)[i].val = (double) val_array[i];
-		}
-	}
+    MPI_Comm_size(MPI_COMM_WORLD, &NWorkers);
+    --NWorkers; // Master is not a worker, so -1
+    if (NWorkers <= 0)
+    {
+        #if LOGGING
+            fprintf(log_ptr, "ERROR in read_matrix_MTX: Nworkers variable is <=0.\n");
+        #endif
+        ret_code = EXIT_FAILURE;
+        goto cleanup;
+    }
+    //order the coo entries using  qsort(*arr, n, size, *comp);
+    qsort(*coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);  
 
-	#if LOGGING
-		fprintf(log_ptr, "LOGGING in read_matrix_MTX: ordering COO entries.\n");
-	#endif
+    cleanup:
+    if (f != NULL) fclose(f);
+    // Removed free calls for intermediate arrays
+    
+    if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
 
-	MPI_Comm_size(MPI_COMM_WORLD, &NWorkers);
-	--NWorkers; // Master is not a worker, so -1
-	if (NWorkers <= 0)
-	{
-		#if LOGGING
-			fprintf(log_ptr, "ERROR in read_matrix_MTX: Nworkers variable is <=0.\n");
-		#endif
-		ret_code = EXIT_FAILURE;
-		goto cleanup;
-	}
-	//order the coo entries using  qsort(*arr, n, size, *comp);
-	qsort(*coo, *nnz, sizeof(COO_ENTRY), cmp_coo_by_rank);	
-
-	cleanup:
-	if (f != NULL) fclose(f);
-	free(rows_array);
-	free(cols_array);
-	free(val_array);
-	
-	if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
-
-	free(*coo);
-	*coo = NULL;
-	return EXIT_FAILURE;
+    free(*coo);
+    *coo = NULL;
+    return EXIT_FAILURE;
 }
 
 

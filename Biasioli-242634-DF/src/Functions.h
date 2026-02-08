@@ -113,6 +113,10 @@ int Spmv_SERIAL(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_ind
 
 int cmp_coo_by_rank(const void *a, const void *b);
 
+int custom_mm_read_mtx_COO(char *fname, uint32_t *M, uint32_t *N, uint32_t *nz, COO_ENTRY **coo, MM_typecode *matcode);
+
+int custom_mm_read_mtx_COO_data(FILE *f, uint32_t nz, COO_ENTRY** coo, MM_typecode matcode);
+
 int read_matrix_MTX_COO(char* file_path, COO_ENTRY **coo, MATRIX_INFO* mtx_info);
 
 // compare function for qsort in percentile function

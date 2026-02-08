@@ -277,6 +277,7 @@ int mm_write_mtx_array_size(FILE *f, uint32_t M, uint32_t N){
 /* use when I[], J[], and val[]J, and val[] are already allocated */
 /******************************************************************/
 
+
 int mm_read_mtx_crd_data(FILE *f, uint32_t nz, uint32_t I[], uint32_t J[], double val[], MM_typecode matcode){
     uint32_t i;
     if (mm_is_complex(matcode))
