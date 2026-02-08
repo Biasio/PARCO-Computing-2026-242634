@@ -72,7 +72,7 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
             #endif
             return EXIT_FAILURE;
         }
-        omp_set_schedule(omp_sched_dynamic,2);
+        omp_set_schedule(omp_sched_dynamic,48);
         omp_set_num_threads(thread_count);
         #if LOGGING
                 fprintf(log_ptr,

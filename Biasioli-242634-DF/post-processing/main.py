@@ -62,11 +62,11 @@ def generate_crisp_pngs(csv_file):
         plt.figure(figsize=(8, 6))
         for omp_threads in sorted(df['OMP_Threads'].unique()):
             subset = df[df['OMP_Threads'] == omp_threads]
-            plt.plot(subset['Total_Workers'], subset['Speedup_Weak'], marker='o', label=f'{omp_threads} Threads/Rank')
+            plt.plot(subset['Total_Workers'], subset['Speedup_Weak'], marker='o', label=f'{omp_threads} Threads per Worker')
         
         plt.plot(df['Total_Workers'], df['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear (NOTE: baseline 2 processes, so slope is 0.5)')
         plt.title('Weak Scaling Speedup - MPI+OpenMP')
-        plt.xlabel('Total Workers (MPI * Threads)')
+        plt.xlabel('Number of cpus = 1+((MPI_count-1) * OMP_count)')
         plt.ylabel('Scaled Speedup')
         plt.grid(True, linestyle='--')
         plt.legend()
@@ -78,7 +78,7 @@ def generate_crisp_pngs(csv_file):
         # 3. MPI Only Efficiency
         plt.figure(figsize=(8, 6))
         plt.plot(mpi_only['MPI_Ranks'], mpi_only['Efficiency'], marker='s', color='#2ca02c', label='Measured (Wtime)')
-        plt.axhline(1.0, linestyle='--', color='gray', label='Ideal (1.0)')
+        plt.axhline(1.0, linestyle='--', color='gray')
         plt.title('Weak Scaling Efficiency - MPI Only')
         plt.xlabel('MPI Ranks')
         plt.ylabel('Efficiency')
@@ -94,11 +94,11 @@ def generate_crisp_pngs(csv_file):
         plt.figure(figsize=(8, 6))
         for omp_threads in sorted(df['OMP_Threads'].unique()):
             subset = df[df['OMP_Threads'] == omp_threads]
-            plt.plot(subset['Total_Workers'], subset['Efficiency'], marker='o', label=f'{omp_threads} Threads/Rank')
+            plt.plot(subset['Total_Workers'], subset['Efficiency'], marker='o', label=f'{omp_threads} Threads per Worker')
 
-        plt.axhline(1.0, linestyle='--', color='gray', label='Ideal (1.0)')
+        plt.axhline(1.0, linestyle='--', color='gray')
         plt.title('Weak Scaling Efficiency - MPI+OpenMP')
-        plt.xlabel('Total Workers (MPI * Threads)')
+        plt.xlabel('Number of cpus = 1+((MPI_count-1) * OMP_count)')
         plt.ylabel('Efficiency')
         plt.ylim(0, 1.2)
         plt.grid(True, linestyle='--')
