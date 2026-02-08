@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
     }
     
     if (K > N) {
-        fprintf(stderr, "Error: row_nnz (%u) cannot exceed number of columns (%u)\n", K, N);
+        fprintf(stderr, "Error: row_nnz (%" PRIu32 ") cannot exceed number of columns (%" PRIu32 ")\n", K, N);
         return 1;
     }
     
@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
 
     // Write Matrix Market header
     fprintf(f, "%%%%MatrixMarket matrix coordinate real general\n");
-    fprintf(f, "%u %u %llu\n", M, N, total_nnz);
+    fprintf(f, "%" PRIu32 " %" PRIu32 " %" PRIu64 "\n", M, N, total_nnz);
 
     // Deterministic pattern: equally spaced columns
     uint32_t stride = N / K;
@@ -59,7 +59,7 @@ int main(int argc, char *argv[]) {
             // Convert to -1.0 to 1.0 range for better numerical properties
             val = 2.0 * val - 1.0;
             
-            fprintf(f, "%u %u %.15g\n", i + 1, col + 1, val);
+            fprintf(f, "%" PRIu32 " %" PRIu32 " %.15g\n", i + 1, col + 1, val);
         }
     }
 
