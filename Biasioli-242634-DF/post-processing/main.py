@@ -10,28 +10,41 @@ def generate_crisp_pngs(csv_file):
         df = pd.read_csv(csv_file)
         
         # --- PREPROCESSING ---
-        # Master (1) + Workers * Threads
+        # Formula: 1 Master + (Workers * Threads)
         df['Total_Workers'] = 1 + ((df['MPI_Ranks'] - 1) * df['OMP_Threads'])
         df = df.sort_values(by=['Total_Workers', 'MPI_Ranks'])
 
-        # --- BASELINE ---
-        baseline_idx = df['Total_Workers'].idxmin()
-        baseline_row = df.loc[baseline_idx]
+        # --- BASELINE SELECTION ---
+        # Strictly look for MPI=2 (1 Master, 1 Worker) and OMP=1
+        baseline_df = df[(df['MPI_Ranks'] == 2) & (df['OMP_Threads'] == 1)]
+        
+        if baseline_df.empty:
+            print("Error: Could not find baseline entry (MPI_Ranks=2, OMP_Threads=1).")
+            # Fallback
+            baseline_idx = df['Total_Workers'].idxmin()
+            baseline_row = df.loc[baseline_idx]
+        else:
+            baseline_row = baseline_df.iloc[0]
+
         base_time = baseline_row['Wtime_Avg'] 
-        base_workers = baseline_row['Total_Workers']
+        base_workers = baseline_row['Total_Workers'] # Should be 2
         
         print(f"Baseline: {int(base_workers)} Workers, Time: {base_time:.6f}s")
 
-        # --- METRICS ---
-        df['Scaling_Factor'] = df['Total_Workers'] / base_workers
-        df['Speedup_Weak'] = df['Scaling_Factor'] * (base_time / df['Wtime_Avg'])
-        df['Efficiency'] = df['Speedup_Weak'] / df['Scaling_Factor']
+        # --- METRICS CALCULATIONS (PERCENTAGE) ---
+        
+        # 1. Simple Speedup % = (Base Time / Current Time) * 100
+        # If time is constant (perfect weak scaling), this stays at 100%.
+        df['Speedup_Percent'] = (base_time / df['Wtime_Avg']) * 100
+
+        # 2. Efficiency = Speedup % / Total_Workers
+        # As requested: Speedup divided by the worker count formula
+        df['Efficiency'] = df['Speedup_Percent'] / df['Total_Workers']
 
         # --- HIGH QUALITY STYLE SETTINGS ---
-        # 600 DPI is "Print Quality" (Crisp)
         plt.rcParams.update({
-            'figure.dpi': 600,           # High resolution
-            'font.family': 'serif',      # Serif looks better in LaTeX papers
+            'figure.dpi': 600,
+            'font.family': 'serif',
             'font.size': 12,
             'axes.labelsize': 13,
             'axes.titlesize': 15,
@@ -46,11 +59,15 @@ def generate_crisp_pngs(csv_file):
         # 1. MPI Only Speedup
         plt.figure(figsize=(8, 6))
         mpi_only = df[df['OMP_Threads'] == 1]
-        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Speedup_Weak'], marker='o', label='Measured (Wtime)')
-        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear (NOTE: baseline 2 processes, so slope is 0.5)')
-        plt.title('Weak Scaling Speedup - MPI Only')
+        
+        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Speedup_Percent'], marker='o', label='Measured Speedup %')
+        
+        # Reference line at 100% (Ideal for simple weak scaling)
+        plt.axhline(100, linestyle='--', color='gray', label='Ideal (100%)')
+        
+        plt.title('Weak Scaling Speedup (%) - MPI Only')
         plt.xlabel('MPI Ranks')
-        plt.ylabel('Scaled Speedup')
+        plt.ylabel('Speedup (%)')
         plt.grid(True, linestyle='--')
         plt.legend()
         plt.tight_layout()
@@ -62,12 +79,14 @@ def generate_crisp_pngs(csv_file):
         plt.figure(figsize=(8, 6))
         for omp_threads in sorted(df['OMP_Threads'].unique()):
             subset = df[df['OMP_Threads'] == omp_threads]
-            plt.plot(subset['Total_Workers'], subset['Speedup_Weak'], marker='o', label=f'{omp_threads} Threads per Worker')
+            plt.plot(subset['Total_Workers'], subset['Speedup_Percent'], marker='o', label=f'{omp_threads} Threads per Worker')
         
-        plt.plot(df['Total_Workers'], df['Scaling_Factor'], linestyle='--', color='gray', label='Ideal Linear (NOTE: baseline 2 processes, so slope is 0.5)')
-        plt.title('Weak Scaling Speedup - MPI+OpenMP')
+        # Reference line at 100%
+        plt.axhline(100, linestyle='--', color='gray', label='Ideal (100%)')
+        
+        plt.title('Weak Scaling Speedup (%) - MPI+OpenMP')
         plt.xlabel('Number of cpus = 1+((MPI_count-1) * OMP_count)')
-        plt.ylabel('Scaled Speedup')
+        plt.ylabel('Speedup (%)')
         plt.grid(True, linestyle='--')
         plt.legend()
         plt.tight_layout()
@@ -77,12 +96,11 @@ def generate_crisp_pngs(csv_file):
 
         # 3. MPI Only Efficiency
         plt.figure(figsize=(8, 6))
-        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Efficiency'], marker='s', color='#2ca02c', label='Measured (Wtime)')
-        plt.axhline(1.0, linestyle='--', color='gray')
+        plt.plot(mpi_only['MPI_Ranks'], mpi_only['Efficiency'], marker='s', color='#2ca02c', label='Efficiency')
+        
         plt.title('Weak Scaling Efficiency - MPI Only')
         plt.xlabel('MPI Ranks')
-        plt.ylabel('Efficiency')
-        plt.ylim(0, 1.2)
+        plt.ylabel('Efficiency (Speedup% / Workers)')
         plt.grid(True, linestyle='--')
         plt.legend()
         plt.tight_layout()
@@ -96,11 +114,9 @@ def generate_crisp_pngs(csv_file):
             subset = df[df['OMP_Threads'] == omp_threads]
             plt.plot(subset['Total_Workers'], subset['Efficiency'], marker='o', label=f'{omp_threads} Threads per Worker')
 
-        plt.axhline(1.0, linestyle='--', color='gray')
         plt.title('Weak Scaling Efficiency - MPI+OpenMP')
         plt.xlabel('Number of cpus = 1+((MPI_count-1) * OMP_count)')
-        plt.ylabel('Efficiency')
-        plt.ylim(0, 1.2)
+        plt.ylabel('Efficiency (Speedup% / Workers)')
         plt.grid(True, linestyle='--')
         plt.legend()
         plt.tight_layout()
