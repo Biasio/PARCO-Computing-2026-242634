@@ -40,7 +40,7 @@ make -C ../MATRICES all || exit 1
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
 NTHREADS_MAX=8
-JOB_SIZE=2000
+JOB_SIZE=500
 code=$((0))
 
 ######### WEAK SCALING TEST #############

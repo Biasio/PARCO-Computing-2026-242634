@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
 
     FILE *f = fopen(filename, "w");
     if (!f) {
-        fprintf(stderr, "Error opening file\n");
+        fprintf(stderr, "Error in matrix_gen: cannot open file\n");
         return 1;
     }
 
