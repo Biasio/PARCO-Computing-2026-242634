@@ -136,6 +136,7 @@ MPI_Barrier(MPI_COMM_WORLD);
 			fclose(log_ptr);
 		#endif
 		MPI_Abort(MPI_COMM_WORLD,ret_code);
+		return 1;
 	}
 
 	#if LOGGING
@@ -144,5 +145,5 @@ MPI_Barrier(MPI_COMM_WORLD);
 		fclose(log_ptr);
 	#endif
 	MPI_Finalize();
-	return EXIT_FAILURE;
+	return 0;
 }
