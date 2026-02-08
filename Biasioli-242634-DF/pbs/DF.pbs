@@ -40,7 +40,9 @@ make -C ../MATRICES all || exit 1
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
 NTHREADS_MAX=8
-JOB_SIZE=500
+JOB_SIZE=500 // Number of rows per mpi process, or per omp thread if MPI+X
+NNZ_PER_ROW=2000
+
 code=$((0))
 
 ######### WEAK SCALING TEST #############
@@ -52,12 +54,11 @@ echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     rows=$(( (k-1) * $JOB_SIZE ))
-    CURRENT_SPARSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
     matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-    echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $CURRENT_SPARSITY)\n"
-    ../MATRICES/matrix_gen "$rows" "$rows" "$CURRENT_SPARSITY" "$matrix" && \
+    echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $NNZ_PER_ROW)\n"
+    ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
     mpiexec -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || code=$((-1))
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
@@ -65,12 +66,11 @@ done
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
-        CURRENT_SPARSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
        matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-       echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $CURRENT_SPARSITY)\n"
-       ../MATRICES/matrix_gen "$rows" "$rows" "$CURRENT_SPARSITY" "$matrix" && \
+       echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $NNZ_PER_ROW)\n"
+       ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || code=$((-1))

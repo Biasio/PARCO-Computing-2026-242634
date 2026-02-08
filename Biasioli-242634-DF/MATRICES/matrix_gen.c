@@ -2,27 +2,40 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <inttypes.h>
 
 int main(int argc, char *argv[]) {
     if (argc != 5) {
-        fprintf(stderr, "Usage: %s <Rows> <Cols> <Sparsity> <Output_File>\n", argv[0]);
+        fprintf(stderr, "Usage: %s <Rows> <Cols> <row_nnz> <Output_File>\n", argv[0]);
+        fprintf(stderr, "  row_nnz: Number of non-zeros per row (1 to Cols)\n");
         return 1;
     }
 
     uint32_t M = (uint32_t)atoi(argv[1]);
     uint32_t N = (uint32_t)atoi(argv[2]);
-    double sparsity = atof(argv[3]);
+    uint32_t K = (uint32_t)atoi(argv[3]);  // Non-zeros per row
     char *filename = argv[4];
 
-    // Calculate non-zeros per row
-    uint32_t K = (uint32_t)(N * sparsity);
-    if (K == 0) K = 1;
-    if (K > N) K = N;
+    // Validate K
+    if (K == 0) {
+        fprintf(stderr, "Error: row_nnz must be at least 1\n");
+        return 1;
+    }
     
+    if (K > N) {
+        fprintf(stderr, "Error: row_nnz (%u) cannot exceed number of columns (%u)\n", K, N);
+        return 1;
+    }
+    
+    // Calculate statistics
     uint64_t total_nnz = (uint64_t)M * K;
+    double density = (double)K / N;  // Actual density (0.0 to 1.0)
     
-    printf("Generating %ux%u matrix with %u NNZ/row, total %llu NNZ\n", 
-           M, N, K, total_nnz);
+    printf("Generating %ux%u matrix:\n", M, N);
+    printf("  - Non-zeros per row: %u\n", K);
+    printf("  - Total non-zeros: %llu\n", total_nnz);
+    printf("  - Density: %.6f%%\n", 100.0 * density);
+    printf("  - Output file: %s\n", filename);
 
     FILE *f = fopen(filename, "w");
     if (!f) {
@@ -30,6 +43,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    // Write Matrix Market header
     fprintf(f, "%%%%MatrixMarket matrix coordinate real general\n");
     fprintf(f, "%u %u %llu\n", M, N, total_nnz);
 
@@ -38,18 +52,27 @@ int main(int argc, char *argv[]) {
     if (stride == 0) stride = 1;
     
     for (uint32_t i = 0; i < M; i++) {
-        // Each row starts at a different offset (deterministic based on row)
+        // Each row starts at a different offset
         uint32_t start = (i * 13) % stride;
         
         for (uint32_t k = 0; k < K; k++) {
             uint32_t col = (start + k * stride) % N;
-            // Simple deterministic value
+            
+            // Simple deterministic value (range: 0.0 to 1.0)
+            // This ensures reproducibility
             double val = (double)((i * 1000 + col) % 1000) / 1000.0;
-            fprintf(f, "%u %u %g\n", i + 1, col + 1, val);
+            
+            // Convert to -1.0 to 1.0 range for better numerical properties
+            val = 2.0 * val - 1.0;
+            
+            fprintf(f, "%u %u %.15g\n", i + 1, col + 1, val);
         }
     }
 
     fclose(f);
-    printf("Done.\n");
+
+    double sparsity = (double) (1.0 - ( (long double) total_nnz / (( long double) M*N)));
+
+    printf("Matrix generation complete: Size %" PRIu32 "x%" PRIu32  ", Sparsity: %.2f\n", M,N,sparsity);
     return 0;
 }

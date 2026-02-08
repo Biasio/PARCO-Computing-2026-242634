@@ -52,12 +52,12 @@ echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
-        CURRENT_SPARSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
+         CURRENT_DENSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $CURRENT_SPARSITY)\n"
-        ../MATRICES/matrix_gen "$rows" "$rows" "$CURRENT_SPARSITY" "$matrix" && \
+        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $ CURRENT_DENSITY)\n"
+        ../MATRICES/matrix_gen "$rows" "$rows" "$ CURRENT_DENSITY" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_debug "$matrix" "$t" "$CSV_PATH" || code=$((-1))
@@ -81,12 +81,12 @@ echo -e "\n\nStart of DEBUG profiling tests\n"
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
         rows=$(( (k-1) * t * $JOB_SIZE)) 
-        CURRENT_SPARSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
+         CURRENT_DENSITY=$(echo "scale=10; $JOB_SIZE / $rows" | bc)
     
         matrix="../MATRICES/weak_scaling/synthetic_$rows.mtx"
 
-        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $CURRENT_SPARSITY)\n"
-        ../MATRICES/matrix_gen "$rows" "$rows" "$CURRENT_SPARSITY" "$matrix" && \
+        echo -e "\n\tRunning MPI for matrix: $matrix (Sparsity: $ CURRENT_DENSITY)\n"
+        ../MATRICES/matrix_gen "$rows" "$rows" "$ CURRENT_DENSITY" "$matrix" && \
         echo -e "\n\tRunning Parallel Profiling\n"
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
             mpiexec -genvlist "OMP_PROC_BIND,OMP_PLACES" \
