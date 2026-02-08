@@ -107,7 +107,7 @@ MPI_Barrier(MPI_COMM_WORLD);
 
 
 	ret_code = compute_and_save_metrics(
-			&MTX_info, &VecB, &ResultVec, my_rank, comm_size, argv);
+			&MTX_info, &VecB, &ResultVec, &CSR_indptr, my_rank, comm_size, argv);
 	if (ret_code != EXIT_SUCCESS) 
 	{
 		#if LOGGING

@@ -144,7 +144,7 @@ NTHREADS_MAX=8
 
 CSV_PATH="$DATA_DIR/profiling.csv"
 
-echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,Rank_ID,T_Comp_Rank,T_Comm_Master,Ratio_Comm_Comp" | tee "$CSV_PATH"
+echo "Matrix_Name,Global_Rows,Global_NNZ,Sparsity_Percent,MPI_Ranks,OMP_Threads,Rank_ID,T_Comp_Rank,T_Comm_Master,Ratio_Comm_Comp,Mem_Load" | tee "$CSV_PATH"
 
 echo -e "\n\nStart of profiling tests\n"
 
