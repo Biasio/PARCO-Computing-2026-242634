@@ -6,8 +6,8 @@
 #include <time.h>
 
 
-#define VAL_MIN 1.0
-#define VAL_MAX 30000.0
+#define VAL_MIN -1000.0
+#define VAL_MAX 1000.0
 
 
 int main(int argc, char *argv[]) {
