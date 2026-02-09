@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q short_cpuQ
 #PBS -l walltime=5:00:00
-#PBS -l select=516:ncpus=1:mem=1gb:net_type=OP:mpiprocs=128:ompthreads=508
+#PBS -l select=71:ncpus=9:mem=3gb:net_type=OP:mpiprocs=128
 
 cd $PBS_O_WORKDIR
 
@@ -39,8 +39,8 @@ mkdir -p ../MATRICES/weak_scaling
 make -C ../MATRICES all || exit 1
 
 
-JOB_SIZE=1000 # Number of rows per mpi process, or per omp thread if MPI+X
-NNZ_PER_ROW=20  # This is the fixed nnz per row, must be <= JOB_SIZE!
+JOB_SIZE=5000 # Number of rows per mpi process, or per omp thread if MPI+X
+NNZ_PER_ROW=30  # This is the fixed nnz per row, must be <= JOB_SIZE!
 
 if (( NNZ_PER_ROW > JOB_SIZE )); then
     echo -e "CRITICAL ERROR: NNZ_PER_ROW ($NNZ_PER_ROW) exceeds JOB_SIZE ($JOB_SIZE).\n"
@@ -88,7 +88,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         echo -e "\n\tRunning MPI+X for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -machinefile "$PBS_NODEFILE" --map-by NODE -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+            mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" --map-by NODE -genvlist "OMP_PROC_BIND,OMP_PLACES" \
             -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
 
         echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
@@ -109,7 +109,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        mpiexec -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
+        mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" 1 "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
     done
 done
@@ -128,7 +128,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
         for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-                mpiexec --ppn 8 --cpu-bind=core -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+                mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
                 -np "$k" ./main_parallel "$matrix" "$t" "$CSV_PATH" || exit 1
             echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
         done
@@ -152,12 +152,12 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 	for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 		for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
 			echo -e "\n\tRunning Serial Profiling\n"
-			mpiexec -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
+			mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
 			echo -e "\t\tDone profiling test for: MPI processes $k\n"
 
 			echo -e "\n\tRunning Parallel Profiling\n"
 			env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-			    mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
+			    mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
 			    -np "$k" ./main_parallel_profiling "$matrix" "$t" "$CSV_PATH"
 			echo -e "\t\tDone profiling test for: MPI processes $k, OMP threads $t\n"
 		done
