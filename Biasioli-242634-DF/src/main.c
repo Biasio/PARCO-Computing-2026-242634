@@ -56,7 +56,7 @@ int main(int argc, char *argv[]) {
 // open csv file stream	
 	if(my_rank==0)
 	{
-		csv_ptr = fopen(argv[3], "a");
+		csv_ptr = fopen(argv[2], "a");
 		if (IsPointerNull(csv_ptr) != EXIT_SUCCESS)
 		{
 			if(my_rank == 0) fprintf(stderr, "ERROR: cannot open csv file");

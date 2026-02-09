@@ -24,7 +24,7 @@ The communications of data is sent with different tags:
 
 int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry);
 
-int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank);
+int Init_checks(int* arg_num, const int comm_count, const int rank);
 
 int COO_to_CSR(MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR_UINT* csr_indptr, const int rank, const int comm_size);
 
