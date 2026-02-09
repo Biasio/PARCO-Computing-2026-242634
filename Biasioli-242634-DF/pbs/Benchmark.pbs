@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q shortCPUQ
 #PBS -l walltime=5:00:00
-#PBS -l select=32:ncpus=16:mem=48gb:mpiprocs=128
+#PBS -l select=12:ncpus=32:mem=32gb:mpiprocs=128
 #:net_type=OP
 cd $PBS_O_WORKDIR
 
@@ -71,15 +71,15 @@ done
 
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=64
-NTHREADS_MAX=8
+NPROCESSES_MAX=128
+NTHREADS_MAX=6
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
     if (( k > 64 )); then
-        NTHREADS_MAX=4        
+        NTHREADS_MAX=2       
     fi
 
-    for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
+    for (( t=2; t <= NTHREADS_MAX; t=t+2 )) do
         
         rows=$(( (k-1) * t * $JOB_SIZE)) 
     
@@ -116,17 +116,17 @@ done
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=128
-NTHREADS_MAX=8
+NTHREADS_MAX=6
 
 for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
     echo -e "\n\tRunning MPI+OMP for matrix: $matrix\n"
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         if (( k > 64 )); then
-            NTHREADS_MAX=4        
+            NTHREADS_MAX=2        
         fi
 
-        for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
+        for (( t=2; t <= NTHREADS_MAX; t=t+2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t"\
                 mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" \
                 -np "$k" ./main_parallel "$matrix" "$CSV_PATH" || exit 1
@@ -140,7 +140,7 @@ done
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
 NPROCESSES_MAX=64
-NTHREADS_MAX=8
+NTHREADS_MAX=6
 
 CSV_PATH="$DATA_DIR/profiling.csv"
 
@@ -150,7 +150,7 @@ echo -e "\n\nStart of profiling tests\n"
 
 for matrix in ../MATRICES/strong_scaling/*.mtx; do
 	for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-		for (( t=2; t <= NTHREADS_MAX; t=t*2 )) do
+		for (( t=2; t <= NTHREADS_MAX; t=t+2 )) do
 			echo -e "\n\tRunning Serial Profiling\n"
 			mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
 			echo -e "\t\tDone profiling test for: MPI processes $k\n"
