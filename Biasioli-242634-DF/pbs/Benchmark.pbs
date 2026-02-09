@@ -2,7 +2,7 @@
 #PBS -N DF_benchmark
 #PBS -o ./pbs.log
 #PBS -e ./pbs.err
-#PBS -q short_cpuQ
+#PBS -q shortCPUQ
 #PBS -l walltime=5:00:00
 #PBS -l select=71:ncpus=9:mem=3gb:net_type=OP:mpiprocs=128
 
