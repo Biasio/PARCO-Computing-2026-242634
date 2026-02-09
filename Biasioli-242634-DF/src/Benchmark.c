@@ -42,19 +42,28 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
             fprintf(log_ptr, "LOGGING main_benchmark: call for collective_Bcast_vector\n");
         #endif
         
-        ret_code =  collective_Bcast_vector(mtx_info, vec_ptr, result_ptr, rank, comm_size);
-        if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
 
         #if LOGGING
             fprintf(log_ptr, "LOGGING main_benchmark: call for collective_scatter_mtx\n");
         #endif
 
-        ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, rank, comm_size);
+        ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, result_ptr, rank, comm_size);
         if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
 
 
         if (rank != 0)
         {
+            #if PROFILING
+                MPI_Barrier(MPI_COMM_WORLD);
+            #endif
+
+            ret_code = vector_halo_list(coo_ptr, mtx_info->nnz, vec_ptr, result_ptr);
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+            #if PROFILING
+                MPI_Barrier(MPI_COMM_WORLD);
+            #endif
+
             #if LOGGING
                 fprintf(log_ptr, "LOGGING main_benchmark: call for COO_to_CSR\n");
             #endif
@@ -119,6 +128,10 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
                 MPI_Barrier(MPI_COMM_WORLD);
                 if(rank==0) t_start = MPI_Wtime();
             #endif
+
+            ret_code = vector_halo_response( mtx_info, vec_ptr, comm_size);
+            if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
             ret_code = master_RX_data(mtx_info, result_ptr, comm_size);
             if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
             

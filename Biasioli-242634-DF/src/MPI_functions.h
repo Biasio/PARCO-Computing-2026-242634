@@ -21,6 +21,8 @@ The communications of data is sent with different tags:
 
 
 #define TAG_SENDBACK 1
+#define TAG_HALO_SIZE 5
+#define TAG_HALO 6
 
 int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry);
 
@@ -32,9 +34,11 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
-int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
 
-int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size);
+int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, VECTOR* result_ptr);
+
+int vector_halo_response(MATRIX_INFO *mtx_info, VECTOR* vec_ptr, const int comm_size);
 
 int master_RX_data(MATRIX_INFO* mtx_info, VECTOR* result_vec, const int comm_size);
 

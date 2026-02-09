@@ -213,25 +213,34 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 
 
-int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
-    double t_start=0;
+    int *vcounts = NULL;
+    int *vdispl = NULL;
+    int buffer;
     uint32_t job_count = 0;
-    uint32_t buffer[2];
+    double t_start=0;
 
+    #if LOGGING
+        fprintf(log_ptr,
+            "LOGGING in collective_scatter_mtx: started transmission of jobs\n");
+    #endif
+
+    
+    uint32_t buf[2];
     if(rank == 0)
     {
         if (mtx_info->col_dim < 1 || mtx_info->row_dim < 1)
         {
             #if LOGGING
                 fprintf(log_ptr,
-                    "ERROR in collective_Bcast_vector, array length < 1\n");
+                    "ERROR in collective_scatter_mtx, array length < 1\n");
             #endif
             return EXIT_FAILURE;
         }
 
-        buffer[0] = mtx_info->col_dim;
-        buffer[1] = mtx_info->row_dim;
+        buf[0] = mtx_info->col_dim;
+        buf[1] = mtx_info->row_dim;
     }
 
     // send vec_b length and result ptr length (=col_dim and =row_dim)
@@ -239,14 +248,14 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     // further communications
     #if LOGGING
         fprintf(log_ptr,
-        "LOGGING in collective_Bcast_vector: bcast for matrix dimensions\n");
+        "LOGGING in collective_scatter_mtx: bcast for matrix dimensions\n");
     #endif
     
     #if PROFILING
         MPI_Barrier(MPI_COMM_WORLD);
         if(rank==0) t_start = MPI_Wtime();
     #endif
-    ret_code = MPI_Bcast( buffer,
+    ret_code = MPI_Bcast( buf,
                 2,
                 MPI_UINT32_T,
                 0,
@@ -261,21 +270,21 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
     {
         #if LOGGING
             fprintf(log_ptr,
-            "ERROR in collective_Bcast_vector, bcast for vec_ptr->length and result_ptr->length failed\n");
+            "ERROR in collective_scatter_mtx, bcast for vec_ptr->length and result_ptr->length failed\n");
         #endif
         goto cleanup;
     }
 
     #if LOGGING
         fprintf(log_ptr,
-            "LOGGING in collective_Bcast_vector: dimensions %" PRIu32 "x%" PRIu32 "\n",
-            buffer[0], buffer[1]);
+            "LOGGING in collective_scatter_mtx: dimensions %" PRIu32 "x%" PRIu32 "\n",
+            buf[0], buf[1]);
     #endif
 
     if (rank != 0)
     {
-        mtx_info->col_dim = buffer[0];
-        mtx_info->row_dim = buffer[1];
+        mtx_info->col_dim = buf[0];
+        mtx_info->row_dim = buf[1];
     }
 
     #if LOGGING
@@ -290,98 +299,14 @@ int collective_Bcast_vector(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* resu
         {
             #if LOGGING
                 fprintf(log_ptr,
-                "ERROR in collective_Bcast_vector: workers_job_size has returned <=0\n");
+                "ERROR in collective_scatter_mtx: workers_job_size has returned <=0\n");
             #endif
             goto cleanup;
         }
-
-        // ranks different from 0
-        // have to allocate the space necessary
-        // for receiving vector data and for result vec
-        ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
-        if (ret_code != EXIT_SUCCESS)  goto cleanup;
-
         //init also result_ptr, size = to the local rows (job_count)
         ret_code = init_VEC(result_ptr, job_count);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
     }
-
-    // send vector data values as bcast
-    #if LOGGING
-        fprintf(log_ptr,
-        "LOGGING in collective_Bcast_vector: bcast for vec_ptr->val\n");
-    #endif
-    #if PROFILING
-        MPI_Barrier(MPI_COMM_WORLD);
-        if(rank==0) t_start = MPI_Wtime();
-    #endif
-    // BCAST vector
-    ret_code = MPI_Bcast( vec_ptr->val,
-                vec_ptr->length,
-                MPI_DOUBLE,
-                0,
-                MPI_COMM_WORLD);
-    
-    #if PROFILING
-        MPI_Barrier(MPI_COMM_WORLD);
-        if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
-    #endif
-
-    if(ret_code != MPI_SUCCESS)
-    {
-        #if LOGGING
-            fprintf(log_ptr,
-            "ERROR in collective_Bcast_vector, bcast for vec_ptr->val failed\n");
-        #endif
-        goto cleanup;
-    }
-
-    #if LOGGING
-        if(rank == 0) sent_count+=comm_size-1;
-        else ++recv_count;
-    #endif
-
-    #if LOGGING
-		fprintf(log_ptr, "LOGGING in collective_Bcast_vector: Vector broadcast completed\n");
-	#endif
-
-    #if LOGGING && EXTENDED_LOGGING
-    if(rank != 0)
-    {
-        fprintf(log_ptr, "EXTENDED_LOGGING collective_Bcast_vector, received:\n");
-        print_VECTOR(vec_ptr);
-    }
-    #endif
-
-    return EXIT_SUCCESS;
-
-    cleanup:
-    #if LOGGING
-        fprintf(log_ptr,
-            "ERROR in collective_Bcast_vector, a function call has returned an error\n");
-    #endif
-    free(vec_ptr->val);
-    free(result_ptr->val);
-
-    vec_ptr->val = NULL;
-    result_ptr->val = NULL;
-
-    return EXIT_FAILURE;
-}
-
-
-
-int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, const int rank, const int comm_size){
-    int ret_code = EXIT_FAILURE;
-    int *vcounts = NULL;
-    int *vdispl = NULL;
-    int buffer;
-    double t_start=0;
-
-    #if LOGGING
-        fprintf(log_ptr,
-            "LOGGING in collective_scatter_mtx: started transmission of jobs\n");
-    #endif
 
 
     if(rank == 0)
@@ -574,6 +499,179 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     free((*coo_ptr));
     *coo_ptr = NULL;
     return EXIT_FAILURE;
+}
+
+
+int cmp_uint32(const void* a, const void* b) {
+    uint32_t A = *(const uint32_t*)a;
+    uint32_t B = *(const uint32_t*)b;
+    // Returns 1 if A > B, -1 if A < B, 0 otherwise
+    return (A > B) - (A < B);
+}
+
+
+int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, VECTOR* result_ptr) {
+    int ret_code = EXIT_SUCCESS;
+    uint32_t* temp_cols = NULL;
+
+    if (nnz > 0)
+    {
+        temp_cols = (uint32_t*)malloc(nnz * sizeof(uint32_t));
+        if (IsPointerNull(temp_cols) != EXIT_SUCCESS) return EXIT_FAILURE;
+    }
+
+    // copy to the temp array
+    for (uint32_t i = 0; i < nnz; ++i) {
+        temp_cols[i] = (*coo_ptr)[i].col;
+    }
+
+    //sort the indices
+    qsort(temp_cols, nnz, sizeof(uint32_t), cmp_uint32);
+
+    uint32_t last_idx = 0;
+    for (uint32_t i = 1; i < nnz; ++i) 
+    {
+        if (temp_cols[i] != (double) temp_cols[last_idx]) 
+        {
+            last_idx++;
+            temp_cols[last_idx] = temp_cols[i];
+        }
+    }
+
+    uint32_t unique_count = last_idx + 1;
+
+    if (init_VEC(vec_ptr, unique_count) != EXIT_SUCCESS) 
+    {
+        return EXIT_FAILURE;
+        free(temp_cols);
+        return EXIT_FAILURE;
+    }
+
+    for (uint32_t i = 0; i < unique_count; ++i) {
+        vec_ptr->val[i] = temp_cols[i];
+    }
+
+    free(temp_cols);
+
+    ret_code = MPI_Send(
+        &unique_count, 
+        1, 
+        MPI_UINT32_T, 
+        0, 
+        TAG_HALO_SIZE, 
+        MPI_COMM_WORLD);
+
+    ret_code = MPI_Send(
+        vec_ptr->val,
+        unique_count,
+        MPI_DOUBLE,
+        0,
+        TAG_HALO,
+        MPI_COMM_WORLD);
+
+    if(ret_code != MPI_SUCCESS) 
+        {ret_code = EXIT_FAILURE; goto cleanup;}
+
+    ret_code = MPI_Recv(vec_ptr->val,
+            vec_ptr->length,
+            MPI_DOUBLE, 
+            0, 
+            TAG_HALO,
+            MPI_COMM_WORLD, 
+            MPI_STATUS_IGNORE);
+
+    if(ret_code != MPI_SUCCESS) 
+        {ret_code = EXIT_FAILURE; goto cleanup;}
+
+    if(ret_code != MPI_SUCCESS)
+    {
+        #if LOGGING
+            fprintf(log_ptr,
+                "ERROR in vector_halo_request: MPI_Send has returned an error\n");
+        #endif
+        return EXIT_FAILURE;
+    }
+   
+    #if LOGGING
+        sent_count+=2;
+        recv_count+=1;
+    #endif
+
+    cleanup:
+    free(vec_ptr->val);
+    vec_ptr->val=NULL;
+    if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+    return EXIT_SUCCESS;
+}
+
+int vector_halo_response(MATRIX_INFO *mtx_info, VECTOR* vec_ptr, const int comm_size) {
+    VECTOR buffer;
+
+    int ret_code = EXIT_SUCCESS;
+    // Iterate through all workers (assuming ranks 1 to comm_size-1 are workers)
+    for (int rank = 1; rank < comm_size; ++rank) 
+    {
+        
+        // 1. Receive the number of indices this worker needs
+        uint32_t req_count = 0;
+       ret_code =  MPI_Recv(&(buffer.length), 
+                    1, 
+                    MPI_UINT32_T, 
+                    rank, 
+                    TAG_HALO_SIZE, 
+                    MPI_COMM_WORLD, 
+                    MPI_STATUS_IGNORE);
+        if(ret_code != MPI_SUCCESS) return EXIT_FAILURE;
+
+        if (buffer.length == 0) continue;
+
+        if (init_VEC(&buffer, buffer.length) != EXIT_SUCCESS) return EXIT_FAILURE;
+
+        ret_code = MPI_Recv(buffer.val,
+            buffer.length,
+            MPI_DOUBLE, 
+            rank,
+            TAG_HALO,
+            MPI_COMM_WORLD, 
+            MPI_STATUS_IGNORE);
+
+        if(ret_code != MPI_SUCCESS) 
+            {ret_code = EXIT_FAILURE; goto cleanup;}
+
+        for (uint32_t i = 0; i < buffer.length; ++i) {
+            uint32_t col = buffer.val[i];
+            
+            if (col < vec_ptr->length)
+            {
+                buffer.val[i] = vec_ptr->val[col];
+            }
+            else {ret_code = EXIT_FAILURE; goto cleanup;}
+        }
+    
+        ret_code = MPI_Send(
+                    buffer.val,
+                    buffer.length, 
+                    MPI_DOUBLE, 
+                    rank, 
+                    TAG_HALO, 
+                    MPI_COMM_WORLD);
+
+        if (ret_code != MPI_SUCCESS) {ret_code = EXIT_FAILURE; goto cleanup;}
+
+
+        #if LOGGING
+        sent_count+=1;
+        recv_count+=2;
+        #endif
+
+        free(buffer.val);
+        buffer.val = NULL;
+    }
+
+    cleanup:
+    free(buffer.val);
+    if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+    return EXIT_SUCCESS;
 }
 
 
