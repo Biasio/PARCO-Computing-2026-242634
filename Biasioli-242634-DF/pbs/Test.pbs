@@ -1,18 +1,21 @@
+
+
 #!/bin/bash
 #PBS -N DF_DEBUG
 #PBS -o ./pbs.log
 #PBS -e ./pbs.err
-#PBS -q short_cpuQ
+#PBS -q shortCPUQ
 #PBS -l walltime=2:00:00
-#PBS -l select=16:ncpus=10:mpiprocs=32:ompthreads=248:mem=32gb
+#PBS -l select=32:ncpus=5:mpiprocs=32:mem=10gb
 
 cd $PBS_O_WORKDIR
 
 #Module loading
-module load gcc91
-gcc() { gcc-9.1.0 "$@"; }
-module load make-4.3
-module load mpich-3.2.1--gcc-9.1.0
+module load OpenMPI/4.1.6-GCC-13.2.0   
+module load GCCcore/13.2.0 
+module loadzlib/1.2.13-GCCcore-13.2.0 
+module load binutils/2.40-GCCcore-13.2.0
+module load GCC/13.2.0
 
 rm ./pbs.err ./pbs.log
 
@@ -72,9 +75,9 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 
         echo -e "\n\tRunning MPI+OMP for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
-        env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-            -np "$k" --map-by NODE ./main_debug "$matrix" "$t" "$CSV_PATH" || exit 1
+        env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t" \
+            mpiexec -machinefile "$PBS_NODEFILE" \
+            -np "$k" --map-by NODE ./main_debug "$matrix" "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
     done
 done
@@ -101,9 +104,9 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         echo -e "\n\tRunning Parallel Profiling\n"
-        env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" \
-            mpiexec -machinefile "$PBS_NODEFILE" -genvlist "OMP_PROC_BIND,OMP_PLACES" \
-            -np "$k" --map-by NODE ./main_debug_profiling "$matrix" "$t" "$CSV_PATH"
+        env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t" \
+            mpiexec -machinefile "$PBS_NODEFILE" -x "OMP_PROC_BIND" -x "OMP_PLACES" \
+            -np "$k" --map-by NODE ./main_debug_profiling "$matrix" "$CSV_PATH"
         echo -e "\t\tDone profiling test for: MPI processes $k, OMP threads $t\n"
     done
 done

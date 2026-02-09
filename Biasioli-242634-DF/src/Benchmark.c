@@ -306,10 +306,14 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
     // Compute AI and FLOPS
     if(rank ==0)
     {
+         int thread_count = 1;
         #if OPENMP
-            int thread_count = omp_get_max_threads();
-        #else
-            int thread_count = 1;
+            char* env_threads = getenv("OMP_NUM_THREADS");
+            if (env_threads != NULL) {
+                thread_count = atoi(env_threads);
+            } else {
+                thread_count = 0;
+            }
         #endif
 
         double Sparsity = 1.0 - ( (double) (mtx_info->nnz) / ((double) (mtx_info->col_dim) * (mtx_info->row_dim)));

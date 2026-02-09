@@ -42,7 +42,9 @@ int create_mpi_coo_type(MPI_Datatype* mpi_coo_entry) {
     return EXIT_FAILURE;
 }
 
-int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank){
+
+
+int Init_checks(int* arg_num, const int comm_count, const int rank){
 		// check for comm size
 	if(comm_count<2)
 	{
@@ -52,33 +54,12 @@ int Init_checks(int* arg_num, char **argv, const int comm_count, const int rank)
 	}
 
 	//check for program arguments
-	if (*arg_num != 4)
+	if (*arg_num != 3)
 	{
         if(rank == 0) fprintf(stderr,
-			            "\nUsage: Program <path-to-mtx-file> <openmp-num-of-threads> <csv-file-path>\n>");
+			            "\nUsage: Program <path-to-mtx-file> <csv-file-path>\n>");
         return EXIT_FAILURE;
 	}
-
-    #if OPENMP
-        ///////////// OpenMP Setup //////////////////
-        long int thread_count = strtol(argv[2], NULL, 10);
-
-        if(omp_get_max_threads() < thread_count)
-        {
-            #if LOGGING
-                fprintf(log_ptr,
-                    "ERROR in Init_checks: thread count is too big, this machine max "
-                    "threads count is: %d.\n", omp_get_max_threads());
-            #endif
-            return EXIT_FAILURE;
-        }
-        omp_set_schedule(omp_sched_dynamic,48);
-        omp_set_num_threads(thread_count);
-        #if LOGGING
-                fprintf(log_ptr,
-                    "The OPENMP thread count is set to %ld\n", thread_count);
-        #endif
-    #endif
 
 	return EXIT_SUCCESS;
 }
