@@ -37,7 +37,7 @@ int init_VEC (VECTOR* ptr, const uint32_t rows){
 	#endif
 
 	ptr->length=rows;
-	ptr->val=(double*)malloc(rows*(sizeof(double)));
+	ptr->val=(double*) calloc(rows, sizeof(double));
 	if( IsPointerNull(ptr->val) != EXIT_SUCCESS )
 	{
 		#if LOGGING

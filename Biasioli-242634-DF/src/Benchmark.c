@@ -47,7 +47,7 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
             fprintf(log_ptr, "LOGGING main_benchmark: call for collective_scatter_mtx\n");
         #endif
 
-        ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, result_ptr, rank, comm_size);
+        ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, vec_ptr, result_ptr, rank, comm_size);
         if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
 
 

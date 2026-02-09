@@ -34,7 +34,7 @@ int master_init_mtx_vec(char** argv, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTO
 
 uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t rows_count);
 
-int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size);
 
 int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, VECTOR* result_ptr);
 

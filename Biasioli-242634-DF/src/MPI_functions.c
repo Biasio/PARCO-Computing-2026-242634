@@ -213,7 +213,7 @@ uint32_t workers_job_size(const int rank, const int comm_size, const uint32_t ro
 
 
 
-int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
+int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, const int rank, const int comm_size){
     int ret_code = EXIT_FAILURE;
     int *vcounts = NULL;
     int *vdispl = NULL;
@@ -303,6 +303,10 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
             #endif
             goto cleanup;
         }
+
+        ret_code = init_VEC(vec_ptr, mtx_info->col_dim);
+        if (ret_code != EXIT_SUCCESS)  goto cleanup;
+        
         //init also result_ptr, size = to the local rows (job_count)
         ret_code = init_VEC(result_ptr, job_count);
         if (ret_code != EXIT_SUCCESS) goto cleanup;
@@ -513,6 +517,7 @@ int cmp_uint32(const void* a, const void* b) {
 int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, VECTOR* result_ptr) {
     int ret_code = EXIT_SUCCESS;
     uint32_t* temp_cols = NULL;
+    VECTOR request_list;
 
     if (nnz > 0)
     {
@@ -531,7 +536,7 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
     uint32_t last_idx = 0;
     for (uint32_t i = 1; i < nnz; ++i) 
     {
-        if (temp_cols[i] != (double) temp_cols[last_idx]) 
+        if (temp_cols[i] != temp_cols[last_idx]) 
         {
             last_idx++;
             temp_cols[last_idx] = temp_cols[i];
@@ -540,18 +545,16 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
 
     uint32_t unique_count = last_idx + 1;
 
-    if (init_VEC(vec_ptr, unique_count) != EXIT_SUCCESS) 
+    if (init_VEC(&request_list, unique_count) != EXIT_SUCCESS) 
     {
-        return EXIT_FAILURE;
         free(temp_cols);
         return EXIT_FAILURE;
     }
 
     for (uint32_t i = 0; i < unique_count; ++i) {
-        vec_ptr->val[i] = temp_cols[i];
+        request_list.val[i] = temp_cols[i];
     }
 
-    free(temp_cols);
 
     ret_code = MPI_Send(
         &unique_count, 
@@ -562,7 +565,7 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
         MPI_COMM_WORLD);
 
     ret_code = MPI_Send(
-        vec_ptr->val,
+        request_list.val,
         unique_count,
         MPI_DOUBLE,
         0,
@@ -572,8 +575,13 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
     if(ret_code != MPI_SUCCESS) 
         {ret_code = EXIT_FAILURE; goto cleanup;}
 
-    ret_code = MPI_Recv(vec_ptr->val,
-            vec_ptr->length,
+    // Keep track of order of data requested
+    for (uint32_t i = 0; i < unique_count; ++i) {
+        temp_cols[i] = request_list.val[i];
+    }
+
+    ret_code = MPI_Recv(request_list.val,
+            request_list.length,
             MPI_DOUBLE, 
             0, 
             TAG_HALO,
@@ -591,6 +599,13 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
         #endif
         return EXIT_FAILURE;
     }
+
+    // Put data into vec_ptr
+    for (uint32_t i = 0; i < unique_count; ++i) 
+    {
+        uint32_t index = temp_cols[i];
+        vec_ptr->val[index] = request_list.val[i];
+    }
    
     #if LOGGING
         sent_count+=2;
@@ -598,11 +613,12 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
     #endif
 
     cleanup:
+    ree(temp_cols);
+    free(request_list.val);
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
-    free(vec_ptr->val);
-    vec_ptr->val=NULL;
     return EXIT_FAILURE;
 }
+
 
 int vector_halo_response(MATRIX_INFO *mtx_info, VECTOR* vec_ptr, const int comm_size) {
     VECTOR buffer;
@@ -611,9 +627,6 @@ int vector_halo_response(MATRIX_INFO *mtx_info, VECTOR* vec_ptr, const int comm_
     // Iterate through all workers (assuming ranks 1 to comm_size-1 are workers)
     for (int rank = 1; rank < comm_size; ++rank) 
     {
-        
-        // 1. Receive the number of indices this worker needs
-        uint32_t req_count = 0;
        ret_code =  MPI_Recv(&(buffer.length), 
                     1, 
                     MPI_UINT32_T, 
