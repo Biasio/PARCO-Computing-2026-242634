@@ -64,7 +64,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 
     echo -e "\n\tRunning MPI for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
     ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
-    mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" --map-by NODE ./main_serial "$matrix" "$CSV_PATH" || exit 1
+    mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" -np "$k" --map-by NODE ./main_serial "$matrix" "$CSV_PATH" || exit 1
     echo -e "\t\tDone test for: MPI processes $k\n"
 done
 
@@ -87,7 +87,7 @@ for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
         echo -e "\n\tRunning MPI+X for matrix: $matrix (nnz_per_row: $NNZ_PER_ROW, rows: $rows)\n"
         ../MATRICES/matrix_gen "$rows" "$rows" "$NNZ_PER_ROW" "$matrix" && \
         env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t"\
-            mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" --map-by NODE \
+            mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" --map-by NODE \
             -np "$k" ./main_parallel "$matrix" "$CSV_PATH" || exit 1
 
         echo -e "\t\tDone test for: MPI processes $k , OMP threads $t\n"
@@ -108,7 +108,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
     echo -e "\n\tRunning MPI for matrix: $matrix\n"
     for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
-        mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" "$CSV_PATH" || exit 1
+        mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial "$matrix" "$CSV_PATH" || exit 1
         echo -e "\t\tDone test for: $matrix, MPI processes $k\n"
     done
 done
@@ -127,7 +127,7 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
         for (( t=2; t <= NTHREADS_MAX; t=t+2 )) do
             env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t"\
-                mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" \
+                mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" \
                 -np "$k" ./main_parallel "$matrix" "$CSV_PATH" || exit 1
             echo -e "\t\tDone test for: MPI processes $k, OMP threads $t\n"
         done
@@ -151,12 +151,12 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 	for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
 		for (( t=2; t <= NTHREADS_MAX; t=t+2 )) do
 			echo -e "\n\tRunning Serial Profiling\n"
-			mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
+			mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" -np "$k" ./main_serial_profiling "$matrix" 1 "$CSV_PATH"
 			echo -e "\t\tDone profiling test for: MPI processes $k\n"
 
 			echo -e "\n\tRunning Parallel Profiling\n"
 			env OMP_PROC_BIND="TRUE" OMP_PLACES="threads" "OMP_NUM_THREADS=$t" \
-			    mpiexec --mca coll_tuned_bcast_algorithm 8 -machinefile "$PBS_NODEFILE" \
+			    mpiexec --mca coll_tuned_bcast_algorithm 9 -machinefile "$PBS_NODEFILE" \
 			    -np "$k" ./main_parallel_profiling "$matrix" "$CSV_PATH"
 			echo -e "\t\tDone profiling test for: MPI processes $k, OMP threads $t\n"
 		done
