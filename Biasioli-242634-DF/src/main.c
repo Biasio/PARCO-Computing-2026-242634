@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
 	#if LOGGING
 		fprintf(log_ptr, "LOGGING main: call for Init_checks\n");
 	#endif
-	ret_code = Init_checks(&argc, argv, comm_size, my_rank);
+	ret_code = Init_checks(&argc, comm_size, my_rank);
 	if (ret_code != EXIT_SUCCESS) goto cleanup;
 
 
