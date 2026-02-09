@@ -613,7 +613,7 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
     #endif
 
     cleanup:
-    ree(temp_cols);
+    free(temp_cols);
     free(request_list.val);
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
     return EXIT_FAILURE;
