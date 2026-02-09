@@ -501,6 +501,8 @@ int collective_scatter_mtx(MPI_Datatype* mpi_coo_entry, MATRIX_INFO* mtx_info, C
     if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
 
     free((*coo_ptr));
+    free(vec_ptr->val);
+    free(result_ptr->val);
     *coo_ptr = NULL;
     return EXIT_FAILURE;
 }
