@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q shortCPUQ
 #PBS -l walltime=5:00:00
-#PBS -l select=12:ncpus=32:mem=32gb:mpiprocs=128
+#PBS -l select=48:ncpus=8:mem=12gb:mpiprocs=128
 #:net_type=OP
 cd $PBS_O_WORKDIR
 
