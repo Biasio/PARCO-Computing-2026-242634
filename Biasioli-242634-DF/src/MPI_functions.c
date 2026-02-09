@@ -598,10 +598,10 @@ int vector_halo_list(COO_ENTRY** coo_ptr, const uint32_t nnz, VECTOR* vec_ptr, V
     #endif
 
     cleanup:
+    if (ret_code != EXIT_FAILURE) return EXIT_SUCCESS;
     free(vec_ptr->val);
     vec_ptr->val=NULL;
-    if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
-    return EXIT_SUCCESS;
+    return EXIT_FAILURE;
 }
 
 int vector_halo_response(MATRIX_INFO *mtx_info, VECTOR* vec_ptr, const int comm_size) {
