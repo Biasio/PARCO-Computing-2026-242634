@@ -4,7 +4,7 @@
 #PBS -e ./pbs.err
 #PBS -q shortCPUQ
 #PBS -l walltime=5:00:00
-#PBS -l select=12:ncpus=14:mem=32gb:mpiprocs=128
+#PBS -l select=12:ncpus=14:mem=28gb:mpiprocs=128
 cd $PBS_O_WORKDIR
 
 #Module loading
@@ -51,7 +51,7 @@ fi
 echo -e "\n\nStart of weak scaling tests\n"
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=128
+NPROCESSES_MAX=1
 
 CSV_PATH="$DATA_DIR/weak_scaling.csv"
 
@@ -70,7 +70,7 @@ done
 
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=128
+NPROCESSES_MAX=1
 NTHREADS_MAX=6
 
 for (( k=2; k <= NPROCESSES_MAX; k=k*2 )) do
@@ -98,7 +98,7 @@ done
 echo -e "\n\nStart of strong scaling tests\n"
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=128
+NPROCESSES_MAX=1
 
 CSV_PATH="$DATA_DIR/strong_scaling.csv"
 
@@ -114,8 +114,8 @@ for matrix in ../MATRICES/strong_scaling/*.mtx; do
 done
 
 #ensure that for each node (select:) there are at least mpiprocs*NTHREADS_MAX cpus
-NPROCESSES_MAX=128
-NTHREADS_MAX=6
+NPROCESSES_MAX=64
+NTHREADS_MAX=4
 
 for matrix in ../MATRICES/strong_scaling/*.mtx; do
 
