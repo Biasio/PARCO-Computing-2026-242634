@@ -5,6 +5,7 @@
 *.err
 *.aux
 *.tex
+*.png
 *.out
 *.synctex.gz
 images/

@@ -49,19 +49,19 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 
         ret_code = collective_scatter_mtx(mpi_coo_entry, mtx_info, coo_ptr, vec_ptr, result_ptr, rank, comm_size);
         if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
-
+            
+        
 
         if (rank != 0)
         {
             #if PROFILING
-                MPI_Barrier(MPI_COMM_WORLD);
+            MPI_Barrier(MPI_COMM_WORLD);
             #endif
-
             ret_code = vector_halo_list(coo_ptr, mtx_info->nnz, vec_ptr, result_ptr);
             if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
-
+        
             #if PROFILING
-                MPI_Barrier(MPI_COMM_WORLD);
+            MPI_Barrier(MPI_COMM_WORLD);
             #endif
 
             #if LOGGING
@@ -131,6 +131,16 @@ int main_benchmark(COO_ENTRY** coo_ptr, VECTOR* vec_ptr, VECTOR* result_ptr, VEC
 
             ret_code = vector_halo_response( mtx_info, vec_ptr, comm_size);
             if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
+
+            #if PROFILING
+            MPI_Barrier(MPI_COMM_WORLD);
+            if(rank==0) SAMPLE[run].Tcomm += MPI_Wtime() - t_start;
+            #endif
+
+            #if PROFILING
+                MPI_Barrier(MPI_COMM_WORLD);
+                if(rank==0) t_start = MPI_Wtime();
+            #endif
 
             ret_code = master_RX_data(mtx_info, result_ptr, comm_size);
             if (ret_code != EXIT_SUCCESS) return EXIT_FAILURE;
@@ -216,14 +226,15 @@ int compute_and_save_metrics(MATRIX_INFO* mtx_info, VECTOR* vec_ptr, VECTOR* res
             {
                 Average.Tcomp += SAMPLE[k].Tcomp;
                 Average.Wtime += SAMPLE[k].Wtime;
-                #if PROFILING
-                    Average.Tcomm += SAMPLE[k].Tcomm;
-                #endif
             }
 
             Average.Tcomp = Average.Tcomp / ROUNDS;
             Average.Wtime = Average.Wtime / ROUNDS;
         #else
+            for(int k=0; k< ROUNDS; ++k)
+            {
+                Average.Tcomm += SAMPLE[k].Tcomm;
+            }
             Average.Tcomm = Average.Tcomm / ROUNDS;
 
             Tcomp_averages = (double*)malloc(comm_size * sizeof(double));
